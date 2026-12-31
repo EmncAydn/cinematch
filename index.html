@@ -232,7 +232,7 @@
   <!-- Main Content -->
   <main class="max-w-5xl mx-auto px-4 py-4 sm:py-5 space-y-4 sm:space-y-5">
 
-    <!-- Desktop Tab Navigation (4 Tabs) -->
+    <!-- Desktop Tab Navigation -->
     <nav id="mainTabBar" class="hidden md:flex items-center justify-center">
       <div class="inline-flex items-center gap-1 p-1 rounded-2xl bg-black/40 border border-lb-green/15 backdrop-blur-md">
         <button type="button" data-main-tab="discover" class="main-tab-btn px-5 py-2 rounded-xl text-sm font-extrabold transition whitespace-nowrap"></button>
@@ -761,7 +761,7 @@
     <span class="font-brand font-bold text-lb-text">Cine<span class="text-lb-green">Match</span></span>
   </footer>
 
-  <!-- Mobile Bottom Navigation (4 Tabs) -->
+  <!-- Mobile Bottom Navigation -->
   <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-lb-bg/92 backdrop-blur-lg border-t border-lb-green/15 pb-[env(safe-area-inset-bottom)]">
     <div class="grid grid-cols-4 h-16 px-1.5 items-center">
       <button type="button" data-main-tab="discover" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 h-12 rounded-xl transition active:scale-95">
@@ -1120,7 +1120,7 @@
         actionRewindTitle: 'Geri Al', actionPassTitle: 'Pas', actionSuperTitle: 'Süper Beğeni', actionLikeTitle: 'Beğen',
         commentLikeTitle: 'Yorumla Beğen', deleteTitle: 'Sil',
         photosHeading: 'Fotoğraflarım', photosSubheading: 'Burada eklediğin fotoğraflar profilinde saklanır ve Keşfet kartında görünür (maks. 6).',
-        photoMaxToast: 'En fazla 6 fotoğraf ekleyebilirsin.', photoAddedToast: 'Fotoğraf eklendi!',
+        photoMaxToast: 'En fazla 6 fotoğraf ekleyebilirsin.', photoUploadingToast: 'Fotoğraf yükleniyor...', photoAddedToast: 'Fotoğraf eklendi ve kaydedildi!',
         prompt2Label: 'Ağladığım ilk film', prompt2Placeholder: 'Ör. Eternal Sunshine...',
         prompt3Label: 'İlk buluşmada asla izlenmemeli', prompt3Placeholder: 'Ör. Requiem for a Dream...',
         safetyHeading: 'Gizlilik & Güvenlik', safetySub: 'Engellenen profilleri sıfırla veya hesabından çıkış yap.',
@@ -1137,6 +1137,7 @@
         supabaseNotReady: 'Supabase bağlantısı hazır değil.', csvInvalidToast: 'CSV formatı tanınmadı.',
         csvLoadedToast: (c) => `${c} film yüklendi!`, filmAddedToast: (t) => `"${t}" eklendi!`,
         matchFirstToast: "Önce Keşfet'ten biriyle eşleş!",
+        chatSendErrorToast: 'Mesaj gönderilemedi. SQL kurulumunu kontrol et.',
         authModalTitle: 'CineMatch Hesabı', authModalSub: 'Arkadaşlarınla gerçek zamanlı eşleşmek için giriş yap.',
         authTabLogin: 'Giriş Yap', authTabSignup: 'Kayıt Ol', authNameLabel: 'Adın', authEmailLabel: 'E-posta', authPasswordLabel: 'Şifre',
         authSubmitLogin: 'Giriş Yap', authSubmitSignup: 'Hesap Oluştur', authNextBtn: 'İleri →', authBackBtn: '← Geri',
@@ -1231,7 +1232,7 @@
         actionRewindTitle: 'Rewind', actionPassTitle: 'Pass', actionSuperTitle: 'Super Like', actionLikeTitle: 'Like',
         commentLikeTitle: 'Like with comment', deleteTitle: 'Remove',
         photosHeading: 'My Photos', photosSubheading: 'Photos you add here are saved to your profile and shown on your Discover card (max 6).',
-        photoMaxToast: 'You can add up to 6 photos.', photoAddedToast: 'Photo added!',
+        photoMaxToast: 'You can add up to 6 photos.', photoUploadingToast: 'Uploading photo...', photoAddedToast: 'Photo added and saved!',
         prompt2Label: 'First movie that made me cry', prompt2Placeholder: 'e.g. Eternal Sunshine...',
         prompt3Label: 'Never watch on a first date', prompt3Placeholder: 'e.g. Requiem for a Dream...',
         safetyHeading: 'Privacy & Safety', safetySub: 'Reset blocked profiles or sign out of your account.',
@@ -1248,6 +1249,7 @@
         supabaseNotReady: 'Supabase connection is not ready.', csvInvalidToast: 'CSV format not recognized.',
         csvLoadedToast: (c) => `${c} films loaded!`, filmAddedToast: (t) => `"${t}" added!`,
         matchFirstToast: 'Match with someone in Discover first!',
+        chatSendErrorToast: 'Could not send message. Check your SQL setup.',
         authModalTitle: 'CineMatch Account', authModalSub: 'Sign in to match with friends in real time.',
         authTabLogin: 'Sign In', authTabSignup: 'Sign Up', authNameLabel: 'Name', authEmailLabel: 'Email', authPasswordLabel: 'Password',
         authSubmitLogin: 'Sign In', authSubmitSignup: 'Create Account', authNextBtn: 'Next →', authBackBtn: '← Back',
@@ -1393,6 +1395,9 @@
       diaryLiked: true,
       posterCache: safeJsonParse(localStorage.getItem(POSTER_CACHE_KEY), {})
     };
+
+    let activeChatChannel = null;
+    let activeChatMatchRecordId = null;
 
     function t() { return I18N[state.lang] || I18N.tr; }
     function haptic(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 15); } catch (e) {} }
@@ -1738,23 +1743,49 @@
     async function syncUserProfileToSupabase() {
       if (!supabaseClient || !state.authUser) return;
       try {
-        await supabaseClient.from('profiles').upsert({
+        const payload = {
           id: state.authUser.id,
           name: state.userProfile.name || 'Sinefil',
           age: state.userProfile.age ? Number(state.userProfile.age) : null,
           city: state.userProfile.city || '',
           bio: state.userProfile.bio || '',
+          prompt2: state.userProfile.prompt2 || '',
+          prompt3: state.userProfile.prompt3 || '',
+          gender: state.userProfile.gender || '',
+          interested_in: state.userProfile.interestedIn || 'everyone',
+          goal: state.userProfile.goal || '',
+          job: state.userProfile.job || '',
+          school: state.userProfile.school || '',
+          height: state.userProfile.height ? String(state.userProfile.height) : '',
           style: state.userProfile.style || 'mainstream',
           genres: Array.isArray(state.userProfile.genres) ? state.userProfile.genres : [],
+          photos: Array.isArray(state.userProfile.photos) ? state.userProfile.photos : [],
           top4: state.top4A || [],
           films: state.personA.films || [],
           updated_at: new Date().toISOString()
-        });
+        };
+        const { error } = await supabaseClient.from('profiles').upsert(payload);
+        if (error) {
+          await supabaseClient.from('profiles').upsert({
+            id: payload.id,
+            name: payload.name,
+            age: payload.age,
+            city: payload.city,
+            bio: payload.bio,
+            style: payload.style,
+            genres: payload.genres,
+            photos: payload.photos,
+            top4: payload.top4,
+            films: payload.films,
+            updated_at: payload.updated_at
+          });
+        }
       } catch (e) {}
     }
 
     async function loadCloudDataForUser() {
       if (!supabaseClient || !state.authUser) {
+        if (activeChatChannel) { try { supabaseClient && supabaseClient.removeChannel(activeChatChannel); } catch (e) {} activeChatChannel = null; activeChatMatchRecordId = null; }
         state.allDiscoverProfiles = DEMO_PROFILES.slice();
         renderDiscoverCard(); renderPrivateMatches(); renderMatchesStrip();
         return;
@@ -1768,8 +1799,17 @@
             age: myProf.age || state.userProfile.age,
             city: myProf.city || state.userProfile.city,
             bio: myProf.bio || state.userProfile.bio,
+            prompt2: myProf.prompt2 || state.userProfile.prompt2 || '',
+            prompt3: myProf.prompt3 || state.userProfile.prompt3 || '',
+            gender: myProf.gender || state.userProfile.gender || '',
+            interestedIn: myProf.interested_in || state.userProfile.interestedIn || 'everyone',
+            goal: myProf.goal || state.userProfile.goal || '',
+            job: myProf.job || state.userProfile.job || '',
+            school: myProf.school || state.userProfile.school || '',
+            height: myProf.height || state.userProfile.height || '',
             style: myProf.style || state.userProfile.style,
-            genres: Array.isArray(myProf.genres) ? myProf.genres : state.userProfile.genres
+            genres: Array.isArray(myProf.genres) ? myProf.genres : state.userProfile.genres,
+            photos: Array.isArray(myProf.photos) ? myProf.photos : (state.userProfile.photos || [])
           };
           if (Array.isArray(myProf.top4) && myProf.top4.length) state.top4A = myProf.top4;
           if (Array.isArray(myProf.films) && myProf.films.length) state.personA.films = myProf.films;
@@ -1779,11 +1819,14 @@
         const mapped = (others || []).map(o => ({
           id: o.id, name: o.name || 'Sinefil', age: o.age || 23, city: o.city || '',
           initial: (o.name || 'S')[0].toUpperCase(), style: o.style || 'mainstream', goal: o.goal || '',
+          job: o.job || '', school: o.school || '', height: o.height || '',
           statusTr: 'Üye', statusEn: 'Member',
           genres: Array.isArray(o.genres) ? o.genres : [],
           archetypeTr: getCinemaArchetype(o), archetypeEn: getCinemaArchetype(o),
           promptTr: o.bio || 'Favori filmim hakkında saatlerce konuşabilirim.',
           promptEn: o.bio || 'I can talk about my favorite film for hours.',
+          prompt2Tr: o.prompt2 || '', prompt2En: o.prompt2 || '',
+          prompt3Tr: o.prompt3 || '', prompt3En: o.prompt3 || '',
           icebreakerTr: `Selam ${o.name}! Film zevkimiz çok benziyor 🍿`,
           icebreakerEn: `Hey ${o.name}! Our film taste matches so well 🍿`,
           top4: Array.isArray(o.top4) ? o.top4 : [],
@@ -1806,7 +1849,7 @@
           saveMatchesLocal();
         }
       } catch (e) {}
-      renderProfileForm(); renderTop4A(); renderDiscoverCard(); renderPrivateMatches(); renderMatchesStrip();
+      renderProfileForm(); renderProfilePhotos(); renderTop4A(); renderDiscoverCard(); renderPrivateMatches(); renderMatchesStrip();
     }
 
     async function handleAuthSubmit() {
@@ -1884,7 +1927,7 @@
       });
 
       if (tab === 'play') { rebuildWheelPool(); drawWheel(); renderSwipeCard(); }
-      else if (tab === 'matches') { renderPrivateMatches(); renderChatMessages(); }
+      else if (tab === 'matches') { renderPrivateMatches(); syncActiveChatRealtime(); renderChatMessages(); }
       else if (tab === 'profile') { renderProfileForm(); renderProfilePhotos(); renderTop4A(); }
       else { renderDiscoverCard(); }
     }
@@ -2296,8 +2339,7 @@
           state.pendingProfileMatch = profile;
           if (!Array.isArray(state.messagesByMatch[profile.id])) state.messagesByMatch[profile.id] = [];
           if (commentNote) {
-            state.messagesByMatch[profile.id].push({ sender: 'me', type: 'text', text: `💬 ${commentNote}`, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
-            saveMessagesLocal();
+            await sendChatMessage(`💬 ${commentNote}`, 'text');
           }
           state.unreadCount += 1;
           updateUnreadBadges();
@@ -2335,15 +2377,81 @@
     }
 
     // =========================================================
-    // MATCHES & REAL-TIME CHAT
+    // MATCHES & REAL-TIME CHAT (SUPABASE REALTIME)
     // =========================================================
+    function formatMsgTime(isoOrDate) {
+      try {
+        const d = isoOrDate ? new Date(isoOrDate) : new Date();
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      } catch (e) { return ''; }
+    }
+
+    async function syncActiveChatRealtime() {
+      const p = getActiveMatchProfile();
+      if (!p || p.isDemo || !supabaseClient || !state.authUser) {
+        if (activeChatChannel && supabaseClient) {
+          try { supabaseClient.removeChannel(activeChatChannel); } catch (e) {}
+          activeChatChannel = null;
+          activeChatMatchRecordId = null;
+        }
+        return;
+      }
+
+      const matchId = state.matchRecordIds[p.id];
+      if (!matchId) return;
+
+      try {
+        const { data: rows } = await supabaseClient
+          .from('messages')
+          .select('*')
+          .eq('match_id', matchId)
+          .order('created_at', { ascending: true });
+        if (Array.isArray(rows)) {
+          state.messagesByMatch[p.id] = rows.map(r => ({
+            id: r.id,
+            sender: r.sender_id === state.authUser.id ? 'me' : 'them',
+            type: r.type || 'text',
+            text: r.text || '',
+            time: formatMsgTime(r.created_at)
+          }));
+          saveMessagesLocal();
+          if (state.activeMatchId === p.id) renderChatMessages();
+        }
+      } catch (e) {}
+
+      if (activeChatMatchRecordId === matchId && activeChatChannel) return;
+      if (activeChatChannel) {
+        try { supabaseClient.removeChannel(activeChatChannel); } catch (e) {}
+      }
+      activeChatMatchRecordId = matchId;
+      activeChatChannel = supabaseClient
+        .channel(`chat-match-${matchId}`)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `match_id=eq.${matchId}` }, (payload) => {
+          const r = payload.new;
+          if (!r) return;
+          if (!Array.isArray(state.messagesByMatch[p.id])) state.messagesByMatch[p.id] = [];
+          if (state.messagesByMatch[p.id].some(m => m.id && m.id === r.id)) return;
+          state.messagesByMatch[p.id].push({
+            id: r.id,
+            sender: r.sender_id === state.authUser.id ? 'me' : 'them',
+            type: r.type || 'text',
+            text: r.text || '',
+            time: formatMsgTime(r.created_at)
+          });
+          saveMessagesLocal();
+          if (state.mainTab === 'matches' && state.activeMatchId === p.id) renderChatMessages();
+          else if (r.sender_id !== state.authUser.id) { state.unreadCount += 1; updateUnreadBadges(); }
+        })
+        .subscribe();
+    }
+
     function setMatchSubTab(sub) {
       state.matchSubTab = sub;
       document.getElementById('matchChatPanel').classList.toggle('hidden', sub !== 'chat');
       document.getElementById('matchInfoPanel').classList.toggle('hidden', sub !== 'info');
       document.getElementById('matchSubTabChat').className = `px-3 py-1 rounded-lg text-xs font-black transition ${sub === 'chat' ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
       document.getElementById('matchSubTabInfo').className = `px-3 py-1 rounded-lg text-xs font-black transition ${sub === 'info' ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
-      if (sub === 'chat') renderChatMessages();
+      if (sub === 'chat') { syncActiveChatRealtime(); renderChatMessages(); }
     }
 
     function renderChatMessages() {
@@ -2389,23 +2497,50 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    function sendChatMessage(text, type) {
+    async function sendChatMessage(text, type) {
       const p = getActiveMatchProfile();
       const clean = String(text || '').trim();
       if (!p || !clean) return;
-      if (!Array.isArray(state.messagesByMatch[p.id])) state.messagesByMatch[p.id] = [];
-      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      state.messagesByMatch[p.id].push({ sender: 'me', type: type || 'text', text: clean, time: now });
-      saveMessagesLocal();
-      renderChatMessages();
+      const msgType = type || 'text';
       const input = document.getElementById('chatInput');
       if (input) input.value = '';
       haptic(12);
 
+      // Real-time Supabase send for real matches
+      if (!p.isDemo && supabaseClient && state.authUser && state.matchRecordIds[p.id]) {
+        try {
+          const { data: inserted, error } = await supabaseClient
+            .from('messages')
+            .insert({ match_id: state.matchRecordIds[p.id], sender_id: state.authUser.id, type: msgType, text: clean })
+            .select()
+            .single();
+          if (error) { showToast(t().chatSendErrorToast); return; }
+          if (!Array.isArray(state.messagesByMatch[p.id])) state.messagesByMatch[p.id] = [];
+          if (inserted && !state.messagesByMatch[p.id].some(m => m.id === inserted.id)) {
+            state.messagesByMatch[p.id].push({
+              id: inserted.id,
+              sender: 'me',
+              type: inserted.type || msgType,
+              text: inserted.text || clean,
+              time: formatMsgTime(inserted.created_at)
+            });
+            saveMessagesLocal();
+            renderChatMessages();
+          }
+          return;
+        } catch (e) { showToast(t().chatSendErrorToast); return; }
+      }
+
+      // Demo / Local fallback
+      if (!Array.isArray(state.messagesByMatch[p.id])) state.messagesByMatch[p.id] = [];
+      state.messagesByMatch[p.id].push({ sender: 'me', type: msgType, text: clean, time: formatMsgTime() });
+      saveMessagesLocal();
+      renderChatMessages();
+
       if (p.isDemo && state.messagesByMatch[p.id].length <= 3) {
         setTimeout(() => {
-          const reply = type === 'film' ? t().demoReplyFilm(clean) : t().demoReplyText;
-          state.messagesByMatch[p.id].push({ sender: 'them', type: 'text', text: reply, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+          const reply = msgType === 'film' ? t().demoReplyFilm(clean) : t().demoReplyText;
+          state.messagesByMatch[p.id].push({ sender: 'them', type: 'text', text: reply, time: formatMsgTime() });
           saveMessagesLocal();
           if (state.mainTab === 'matches' && state.activeMatchId === p.id) renderChatMessages();
           else { state.unreadCount += 1; updateUnreadBadges(); }
@@ -2467,7 +2602,10 @@
       }).join('');
 
       list.querySelectorAll('[data-select-match]').forEach(btn => {
-        btn.addEventListener('click', () => { state.activeMatchId = btn.dataset.selectMatch; renderPrivateMatches(); renderMatchesStrip(); renderChatMessages(); });
+        btn.addEventListener('click', () => {
+          state.activeMatchId = btn.dataset.selectMatch;
+          renderPrivateMatches(); renderMatchesStrip(); syncActiveChatRealtime(); renderChatMessages();
+        });
       });
       list.querySelectorAll('[data-delete-match]').forEach(btn => {
         btn.addEventListener('click', e => { e.stopPropagation(); removeMatch(btn.dataset.deleteMatch); });
@@ -2587,8 +2725,31 @@
     }
 
     // =========================================================
-    // PROFILE PHOTOS, FORM & TOP 4
+    // PROFILE PHOTOS (COMPRESSION + SUPABASE STORAGE + FALLBACK)
     // =========================================================
+    function compressImageFile(file, maxWidth, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const scale = Math.min(1, (maxWidth || 900) / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality || 0.78);
+            canvas.toBlob(blob => resolve({ dataUrl, blob }), 'image/jpeg', quality || 0.78);
+          };
+          img.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     function renderProfilePhotos() {
       const grid = document.getElementById('profilePhotosGrid');
       const count = document.getElementById('photosCount');
@@ -2612,24 +2773,42 @@
         btn.addEventListener('click', () => document.getElementById('profilePhotoFileInput').click());
       });
       grid.querySelectorAll('[data-remove-photo]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           state.userProfile.photos.splice(Number(btn.dataset.removePhoto), 1);
           saveProfileLocal(); renderProfilePhotos();
+          await syncUserProfileToSupabase();
         });
       });
     }
 
-    function handleProfilePhotoSelected(file) {
+    async function handleProfilePhotoSelected(file) {
       if (!file) return;
       if (!Array.isArray(state.userProfile.photos)) state.userProfile.photos = [];
       if (state.userProfile.photos.length >= 6) return showToast(t().photoMaxToast);
-      const reader = new FileReader();
-      reader.onload = () => {
-        state.userProfile.photos.push(String(reader.result));
-        saveProfileLocal(); renderProfilePhotos();
-        showToast(t().photoAddedToast);
-      };
-      reader.readAsDataURL(file);
+
+      showToast(t().photoUploadingToast);
+      let finalUrl = '';
+      try {
+        const { dataUrl, blob } = await compressImageFile(file, 900, 0.78);
+        finalUrl = dataUrl;
+        if (supabaseClient && state.authUser && blob) {
+          const path = `${state.authUser.id}/${Date.now()}.jpg`;
+          const { error: uploadErr } = await supabaseClient.storage
+            .from('profile-photos')
+            .upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+          if (!uploadErr) {
+            const { data: pub } = supabaseClient.storage.from('profile-photos').getPublicUrl(path);
+            if (pub && pub.publicUrl) finalUrl = pub.publicUrl;
+          }
+        }
+      } catch (e) {
+        finalUrl = '';
+      }
+      if (!finalUrl) return;
+      state.userProfile.photos.push(finalUrl);
+      saveProfileLocal(); renderProfilePhotos();
+      await syncUserProfileToSupabase();
+      showToast(t().photoAddedToast);
     }
 
     function renderProfileForm() {
