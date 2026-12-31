@@ -275,15 +275,6 @@
             <p id="discoverPromptText" class="text-xs sm:text-sm font-medium text-lb-text leading-relaxed italic font-serif"></p>
           </div>
         </article>
-
-        <!-- Minimal Swipe Direction Hint (no buttons) -->
-        <div class="flex items-center justify-center pt-1">
-          <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/[0.04] border border-lb-green/15 text-[11px] font-bold text-lb-muted">
-            <span class="text-red-400/90">← <span id="discoverHintLeft"></span></span>
-            <span class="w-1 h-1 rounded-full bg-lb-muted/40"></span>
-            <span class="text-lb-green"><span id="discoverHintRight"></span> →</span>
-          </div>
-        </div>
       </div>
 
       <!-- Empty State -->
@@ -409,14 +400,6 @@
                 <p id="swipeMovieMeta" class="text-xs font-semibold text-lb-muted"></p>
               </div>
             </article>
-            <!-- Minimal Swipe Direction Hint (no buttons) -->
-            <div class="flex items-center justify-center pt-1">
-              <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/[0.04] border border-lb-green/15 text-[11px] font-bold text-lb-muted">
-                <span class="text-red-400/90">← <span id="swipeHintLeft"></span></span>
-                <span class="w-1 h-1 rounded-full bg-lb-muted/40"></span>
-                <span class="text-lb-green"><span id="swipeHintRight"></span> →</span>
-              </div>
-            </div>
           </div>
           <button id="swipeRestartBtn" type="button" class="text-xs font-bold text-lb-muted hover:text-lb-text underline"></button>
         </div>
@@ -715,8 +698,8 @@
     </div>
   </main>
 
-  <footer class="max-w-5xl mx-auto px-4 py-6 text-center text-[11px] text-lb-muted/70">
-    <span class="font-brand font-bold text-lb-text">Cine<span class="text-lb-green">Match</span></span> • Letterboxd CSV &amp; TMDB Ready
+  <footer class="max-w-5xl mx-auto px-4 py-6 flex items-center justify-center text-center text-[11px] text-lb-muted/70">
+    <span class="font-brand font-bold text-lb-text">Cine<span class="text-lb-green">Match</span></span>
   </footer>
 
   <!-- Fixed Mobile Bottom Navigation Bar (Mobile only: md:hidden) -->
@@ -2851,8 +2834,6 @@
       document.getElementById('discoverEmptyTitle').textContent = dict.discoverEmptyTitle;
       document.getElementById('discoverEmptySub').textContent = dict.discoverEmptySub;
       document.getElementById('discoverResetBtn').textContent = dict.discoverResetBtn;
-      document.getElementById('discoverHintLeft').textContent = dict.swipeHintLeft;
-      document.getElementById('discoverHintRight').textContent = dict.swipeHintRight;
 
       const dCard = document.getElementById('discoverCard');
       if (dCard) {
@@ -2896,8 +2877,6 @@
       document.getElementById('spinAgainInlineBtn').textContent = dict.spinAgainBtn;
       document.getElementById('spinAgainModalBtn').textContent = dict.spinAgainBtn;
       document.getElementById('closeWinnerModalBtn').textContent = dict.closeBtn;
-      document.getElementById('swipeHintLeft').textContent = dict.movieHintLeft;
-      document.getElementById('swipeHintRight').textContent = dict.movieHintRight;
       document.getElementById('swipeRestartBtn').textContent = dict.swipeRestart;
 
       document.getElementById('winnerInlineBadge').textContent = dict.winnerBadge;
