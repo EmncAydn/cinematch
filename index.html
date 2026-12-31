@@ -258,6 +258,7 @@
               <div class="min-w-0">
                 <h3 id="discoverNameAge" class="text-lg sm:text-xl font-bold text-lb-text truncate"></h3>
                 <p id="discoverCity" class="text-xs text-lb-muted truncate"></p>
+                <p id="discoverMetaLine" class="hidden text-[11px] text-lb-text/80 truncate mt-0.5"></p>
                 <span id="discoverArchetype" class="inline-block mt-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-lb-blue/15 text-lb-orange border border-lb-orange/30"></span>
               </div>
             </div>
@@ -514,6 +515,34 @@
           <input id="profileBioInput" type="text" maxlength="140" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-sm text-lb-text" />
         </div>
 
+        <!-- Dating App Details -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
+          <div class="space-y-1">
+            <label for="profileGenderInput" id="profileGenderLabel" class="block text-[11px] font-bold uppercase tracking-wider text-lb-muted"></label>
+            <select id="profileGenderInput" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-sm text-lb-text"></select>
+          </div>
+          <div class="space-y-1">
+            <label for="profileInterestedInput" id="profileInterestedLabel" class="block text-[11px] font-bold uppercase tracking-wider text-lb-muted"></label>
+            <select id="profileInterestedInput" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-sm text-lb-text"></select>
+          </div>
+          <div class="space-y-1">
+            <label for="profileGoalInput" id="profileGoalLabel" class="block text-[11px] font-bold uppercase tracking-wider text-lb-muted"></label>
+            <select id="profileGoalInput" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-sm text-lb-text"></select>
+          </div>
+          <div class="space-y-1">
+            <label for="profileJobInput" id="profileJobLabel" class="block text-[11px] font-bold uppercase tracking-wider text-lb-muted"></label>
+            <input id="profileJobInput" type="text" maxlength="60" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-sm text-lb-text" />
+          </div>
+          <div class="space-y-1">
+            <label for="profileSchoolInput" id="profileSchoolLabel" class="block text-[11px] font-bold uppercase tracking-wider text-lb-muted"></label>
+            <input id="profileSchoolInput" type="text" maxlength="60" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-sm text-lb-text" />
+          </div>
+          <div class="space-y-1">
+            <label for="profileHeightInput" id="profileHeightLabel" class="block text-[11px] font-bold uppercase tracking-wider text-lb-muted"></label>
+            <input id="profileHeightInput" type="number" min="130" max="230" placeholder="175" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-sm text-lb-text" />
+          </div>
+        </div>
+
         <!-- Question 1: Watching Style -->
         <div class="space-y-2">
           <div id="profileStyleLabel" class="text-[11px] font-bold uppercase tracking-wider text-lb-green"></div>
@@ -734,7 +763,18 @@
         <button id="authTabLogin" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-black transition"></button>
         <button id="authTabSignup" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-black transition"></button>
       </div>
-      <div class="space-y-3">
+      <!-- Signup Step Indicator -->
+      <div id="authStepIndicator" class="hidden flex items-center justify-between gap-2 text-[10px] font-black uppercase tracking-wider text-lb-muted">
+        <span id="authStepLabel"></span>
+        <div class="flex items-center gap-1">
+          <span class="auth-step-dot w-5 h-1.5 rounded-full bg-lb-green"></span>
+          <span class="auth-step-dot w-5 h-1.5 rounded-full bg-white/15"></span>
+          <span class="auth-step-dot w-5 h-1.5 rounded-full bg-white/15"></span>
+        </div>
+      </div>
+
+      <!-- Step 1: Account Credentials -->
+      <div id="authStep1" class="space-y-3">
         <div id="authNameWrap" class="hidden space-y-1">
           <label for="authNameInput" id="authNameLabel" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted"></label>
           <input id="authNameInput" type="text" class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-xs text-lb-text" />
@@ -748,37 +788,59 @@
           <input id="authPasswordInput" type="password" autocomplete="current-password" class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-xs text-lb-text" />
         </div>
       </div>
+
+      <!-- Step 2: Dating Basics (Signup only) -->
+      <div id="authStep2" class="hidden space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="space-y-1">
+            <label for="authAgeInput" id="authAgeLabel" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted"></label>
+            <input id="authAgeInput" type="number" min="18" max="99" placeholder="24" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-xs text-lb-text" />
+          </div>
+          <div class="space-y-1">
+            <label for="authHeightInput" id="authHeightLabel" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted"></label>
+            <input id="authHeightInput" type="number" min="130" max="230" placeholder="175" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-xs text-lb-text" />
+          </div>
+        </div>
+        <div class="space-y-1">
+          <label for="authCityInput" id="authCityLabel" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted"></label>
+          <input id="authCityInput" type="text" placeholder="İstanbul" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-xs text-lb-text" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="space-y-1">
+            <label for="authGenderInput" id="authGenderLabel" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted"></label>
+            <select id="authGenderInput" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-xs text-lb-text"></select>
+          </div>
+          <div class="space-y-1">
+            <label for="authInterestedInput" id="authInterestedLabel" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted"></label>
+            <select id="authInterestedInput" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-xs text-lb-text"></select>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <label for="authGoalInput" id="authGoalLabel" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted"></label>
+          <select id="authGoalInput" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-xs text-lb-text"></select>
+        </div>
+      </div>
+
+      <!-- Step 3: Job, School & Cinema Bio (Signup only) -->
+      <div id="authStep3" class="hidden space-y-3">
+        <div class="space-y-1">
+          <label for="authJobInput" id="authJobLabel" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted"></label>
+          <input id="authJobInput" type="text" maxlength="60" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-xs text-lb-text" />
+        </div>
+        <div class="space-y-1">
+          <label for="authSchoolInput" id="authSchoolLabel" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted"></label>
+          <input id="authSchoolInput" type="text" maxlength="60" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-xs text-lb-text" />
+        </div>
+        <div class="space-y-1">
+          <label for="authBioInput" id="authBioLabel" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted"></label>
+          <input id="authBioInput" type="text" maxlength="140" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-xs text-lb-text" />
+        </div>
+      </div>
+
       <p id="authErrorMsg" class="hidden text-xs font-bold text-red-400 bg-red-500/10 border border-red-400/30 rounded-xl p-2.5"></p>
-      <button id="authSubmitBtn" type="button" class="w-full py-2.5 rounded-xl bg-lb-green hover:bg-lb-green/90 text-lb-bg text-xs font-black transition"></button>
-    </div>
-  </div>
-
-  <!-- CSV Guide Modal -->
-  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 id="guideModalTitle" class="text-base font-bold text-lb-text"></h3>
-        <button id="closeGuideBtn" type="button" class="text-lb-muted hover:text-lb-text text-xl font-bold leading-none px-1">×</button>
-      </div>
-      <ol id="guideStepsList" class="space-y-2 text-xs text-lb-text list-decimal list-inside leading-relaxed"></ol>
-      <p id="guideModalNote" class="text-[11px] text-lb-muted bg-black/35 rounded-xl p-3"></p>
-      <button id="guideDoneBtn" type="button" class="w-full py-2.5 rounded-xl bg-lb-green text-lb-bg text-xs font-black"></button>
-    </div>
-  </div>
-
-  <!-- Winner Modal -->
-  <div id="winnerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 text-center">
-      <div id="winnerModalEeBadge" class="hidden inline-flex text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-lb-orange/20 text-lb-orange border border-lb-orange/40"></div>
-      <div id="winnerModalPoster" class="w-28 aspect-[2/3] mx-auto rounded-2xl overflow-hidden bg-black/45 border border-lb-green/25 flex items-center justify-center text-4xl shadow-2xl">🎬</div>
-      <div class="space-y-1">
-        <div id="winnerModalLabel" class="text-[10px] font-black uppercase tracking-widest text-lb-green"></div>
-        <h3 id="winnerModalTitle" class="text-2xl font-bold text-lb-text"></h3>
-        <p id="winnerModalMeta" class="text-xs text-lb-muted"></p>
-      </div>
-      <div class="flex flex-col sm:flex-row gap-2">
-        <button id="spinAgainModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-lb-orange hover:bg-lb-orange/90 text-white text-xs font-black transition"></button>
-        <button id="closeWinnerModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-lb-text text-xs font-bold transition"></button>
+      <div class="flex gap-2">
+        <button id="authBackBtn" type="button" class="hidden px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-lb-text text-xs font-bold transition"></button>
+        <button id="authSubmitBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-lb-green hover:bg-lb-green/90 text-lb-bg text-xs font-black transition"></button>
       </div>
     </div>
   </div>
@@ -794,6 +856,35 @@
         <button id="matchSelectBtn" type="button" class="w-full py-2.5 rounded-xl bg-lb-green hover:bg-lb-green/90 text-lb-bg text-xs font-black transition"></button>
         <button id="matchIcebreakerBtn" type="button" class="hidden w-full py-2.5 rounded-xl bg-lb-orange/20 hover:bg-lb-orange/30 border border-lb-orange/40 text-lb-orange text-xs font-black transition"></button>
         <button id="matchContinueBtn" type="button" class="w-full py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-lb-muted hover:text-lb-text text-xs font-bold transition"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Letterboxd CSV Guide Modal -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 space-y-4 border border-lb-green/30">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="guideModalTitle" class="text-lg font-bold text-lb-text">Letterboxd CSV Nasıl İndirilir?</h3>
+        <button id="closeGuideBtn" type="button" class="text-lb-muted hover:text-lb-text text-xl font-bold leading-none px-1">×</button>
+      </div>
+      <ol id="guideStepsList" class="space-y-2 text-xs text-lb-text/90 list-decimal list-inside leading-relaxed"></ol>
+      <p id="guideModalNote" class="text-[11px] text-lb-muted bg-black/35 border border-white/[0.08] rounded-xl p-3"></p>
+      <button id="guideDoneBtn" type="button" class="w-full py-2.5 rounded-xl bg-lb-green hover:bg-lb-green/90 text-lb-bg text-xs font-black transition">Anladım</button>
+    </div>
+  </div>
+
+  <!-- Winner Modal -->
+  <div id="winnerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-6 text-center space-y-4 border border-lb-green/40">
+      <div id="winnerModalPoster" class="w-28 aspect-[2/3] mx-auto rounded-2xl overflow-hidden bg-black/40 border border-lb-green/20 flex items-center justify-center text-4xl">🎬</div>
+      <div class="space-y-1">
+        <span id="winnerModalBadge" class="inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-lb-green/15 text-lb-green border border-lb-green/30"></span>
+        <h3 id="winnerModalTitle" class="text-xl font-bold text-lb-text"></h3>
+        <p id="winnerModalMeta" class="text-xs text-lb-muted"></p>
+      </div>
+      <div class="flex gap-2">
+        <button id="spinAgainModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-lb-orange hover:bg-lb-orange/90 text-white text-xs font-black transition"></button>
+        <button id="closeWinnerModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-lb-text text-xs font-bold transition"></button>
       </div>
     </div>
   </div>
@@ -1138,6 +1229,31 @@
         profileAgeLabel: 'Yaş',
         profileCityLabel: 'Şehir',
         profileBioLabel: 'Sinema İtirafın / Bio',
+        profileGenderLabel: 'Cinsiyet',
+        profileInterestedLabel: 'İlgilendiğin Kişi',
+        profileGoalLabel: 'İlişki Hedefi',
+        profileJobLabel: 'İş / Meslek',
+        profileSchoolLabel: 'Okul / Eğitim',
+        profileHeightLabel: 'Boy (cm)',
+        profileJobPlaceholder: 'Ör. Yazılım Geliştirici',
+        profileSchoolPlaceholder: 'Ör. İTÜ / Boğaziçi',
+        genderOptions: [
+          { id: '', label: 'Belirtilmedi' },
+          { id: 'woman', label: 'Kadın' },
+          { id: 'man', label: 'Erkek' },
+          { id: 'nonbinary', label: 'Non-binary' }
+        ],
+        interestedOptions: [
+          { id: 'everyone', label: 'Herkes' },
+          { id: 'woman', label: 'Kadınlar' },
+          { id: 'man', label: 'Erkekler' }
+        ],
+        goalOptions: [
+          { id: '', label: 'Henüz emin değilim' },
+          { id: 'serious', label: 'Ciddi ilişki' },
+          { id: 'casual', label: 'Akışına bırak / Tanışma' },
+          { id: 'friends', label: 'Sinema arkadaşı' }
+        ],
         profileStyleLabel: '1. Hangi tarz film izlersin?',
         profileGenresLabel: '2. İlgilendiğin türler? (Birden fazla seç)',
         profileQuizHint: 'Değişiklikleri kaydedince Keşfet uyum yüzdeleri ve profilin anında güncellenir.',
@@ -1287,6 +1403,31 @@
         profileAgeLabel: 'Age',
         profileCityLabel: 'City',
         profileBioLabel: 'Cinema Confession / Bio',
+        profileGenderLabel: 'Gender',
+        profileInterestedLabel: 'Interested In',
+        profileGoalLabel: 'Relationship Goal',
+        profileJobLabel: 'Job / Occupation',
+        profileSchoolLabel: 'School / Education',
+        profileHeightLabel: 'Height (cm)',
+        profileJobPlaceholder: 'e.g. Software Developer',
+        profileSchoolPlaceholder: 'e.g. NYU / UCLA',
+        genderOptions: [
+          { id: '', label: 'Prefer not to say' },
+          { id: 'woman', label: 'Woman' },
+          { id: 'man', label: 'Man' },
+          { id: 'nonbinary', label: 'Non-binary' }
+        ],
+        interestedOptions: [
+          { id: 'everyone', label: 'Everyone' },
+          { id: 'woman', label: 'Women' },
+          { id: 'man', label: 'Men' }
+        ],
+        goalOptions: [
+          { id: '', label: 'Still figuring it out' },
+          { id: 'serious', label: 'Long-term relationship' },
+          { id: 'casual', label: 'Casual / Seeing where it goes' },
+          { id: 'friends', label: 'Movie buddy' }
+        ],
         profileStyleLabel: '1. What style of films do you watch?',
         profileGenresLabel: '2. Genres you love? (Select multiple)',
         profileQuizHint: 'Saving updates your match scores and cloud profile instantly.',
@@ -1350,133 +1491,235 @@
       viewMode: 'wheel',
       poolFilter: 'all',
       authMode: 'login',
+      authStep: 1,
       authUser: null,
       userProfile: safeJsonParse(localStorage.getItem('cinematch_user_profile'), {
         name: 'Eren',
         age: 24,
         city: 'İstanbul',
-        bio: 'İyi bir plot twist ve tuzlu mısır ikilisine hayır demem.',
-        style: 'cult',
-        genres: ['scifi', 'thriller', 'drama']
+        bio: '',
+        gender: '',
+        interestedIn: 'everyone',
+        goal: '',
+        job: '',
+        school: '',
+        height: '',
+        style: 'mainstream',
+        genres: ['scifi', 'drama']
       }),
-      top4A: safeJsonParse(localStorage.getItem('cinematch_top4_a'), []),
+      personA: {
+        films: DEMO_A.map(f => ({ ...f })),
+        watchlist: []
+      },
+      personB: {
+        films: DEMO_B.map(f => ({ ...f })),
+        watchlist: []
+      },
+      sharedWatchlist: DEMO_WATCHLIST.map(f => ({ ...f })),
+      top4A: safeJsonParse(localStorage.getItem('cinematch_top4'), []),
+      wheelPool: [],
+      wheelAngle: 0,
+      isSpinning: false,
+      currentWinner: null,
+      swipeIndex: 0,
+      swipeTurn: 'A',
+      swipeVotesA: {},
+      swipeVotesB: {},
       discoverProfiles: DEMO_PROFILES.slice(),
       discoverIndex: 0,
-      matchedProfiles: safeJsonParse(localStorage.getItem('cinematch_matched_profiles'), []),
-      activeMatchId: localStorage.getItem('cinematch_active_match_id') || '',
+      likedIds: safeJsonParse(localStorage.getItem('cinematch_liked_ids'), []),
+      matchedIds: safeJsonParse(localStorage.getItem('cinematch_matched_ids'), []),
       matchRecordIds: {},
-      diariesByMatch: safeJsonParse(localStorage.getItem('cinematch_diaries'), {}),
-      personA: { films: DEMO_A.map(f => ({ ...f })), watchlist: [] },
-      personB: { films: DEMO_B.map(f => ({ ...f })), watchlist: [] },
-      sharedWatchlist: DEMO_WATCHLIST.map(f => ({ ...f })),
-      wheelPool: [],
-      rotation: 0,
-      isSpinning: false,
-      swipeTurn: 'A',
-      swipeIndex: 0,
-      swipeLikesA: [],
-      swipeLikesB: [],
-      winner: null,
-      winnerTmdb: null,
-      diaryRating: 4,
-      diaryLiked: true,
+      activeMatchId: null,
       pendingProfileMatch: null,
       pendingSwipeMatch: null,
-      posterCache: safeJsonParse(localStorage.getItem('cinematch_poster_cache'), {})
+      diariesByMatch: safeJsonParse(localStorage.getItem('cinematch_diaries'), {}),
+      diaryRating: 4,
+      diaryLiked: true,
+      posterCache: safeJsonParse(localStorage.getItem('cinematch_posters'), {})
     };
 
+    // =========================================================
+    // UTILITY HELPERS
+    // =========================================================
     function normalizeTitle(str) {
-      return String(str || '').toLowerCase().trim().replace(/[^a-z0-9ğüşıöç]+/gi, ' ').trim();
+      return String(str || '').toLowerCase().replace(/[^a-z0-9ğüşıöç]/gi, '').trim();
     }
 
-    let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('appToast');
       if (!el) return;
       el.textContent = msg;
       el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
     function copyText(text) {
-      if (!text) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(I18N[state.lang].copiedToast)).catch(() => {});
-      } else {
+      const val = String(text || '');
+      if (!val) return;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
         showToast(I18N[state.lang].copiedToast);
+      } catch (e) {
+        showToast(val);
       }
     }
 
-    function findEasterEgg(title) {
-      const norm = normalizeTitle(title);
-      return EASTER_EGGS.find(ee => ee.keys.some(k => norm.includes(normalizeTitle(k)))) || null;
+    function getProfileById(id) {
+      return state.discoverProfiles.find(p => p.id === id) || DEMO_PROFILES.find(p => p.id === id) || null;
     }
 
-    function triggerEasterEggEffect(ee) {
-      if (!ee) return;
-      const overlay = document.getElementById('easterEggOverlay');
+    function computeCompatibility(profile) {
+      if (!profile) return 75;
+      const myGenres = new Set(state.userProfile.genres || []);
+      const theirGenres = profile.genres || [];
+      let score = 58;
+      if (state.userProfile.style && profile.style === state.userProfile.style) score += 16;
+      const overlap = theirGenres.filter(g => myGenres.has(g)).length;
+      score += Math.min(20, overlap * 7);
+      const myFilms = new Set([...(state.personA.films || []).map(f => normalizeTitle(f.title)), ...(state.top4A || []).map(f => normalizeTitle(typeof f === 'string' ? f : f.title))]);
+      const theirFilms = [...(profile.films || []).map(f => normalizeTitle(f.title)), ...(profile.top4 || []).map(f => normalizeTitle(typeof f === 'string' ? f : f.title))];
+      const filmOverlap = theirFilms.filter(t => t && myFilms.has(t)).length;
+      score += Math.min(18, filmOverlap * 4);
+      return Math.max(48, Math.min(99, score));
+    }
+
+    function parseCsvText(text) {
+      const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) return [];
+      const header = lines[0].split(',').map(h => h.replace(/"/g, '').trim().toLowerCase());
+      const nameIdx = header.findIndex(h => h === 'name' || h === 'title');
+      const yearIdx = header.findIndex(h => h === 'year');
+      const ratingIdx = header.findIndex(h => h === 'rating');
+      if (nameIdx === -1) return [];
+      const out = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || lines[i].split(',');
+        const rawTitle = (cols[nameIdx] || '').replace(/^"|"$/g, '').trim();
+        if (!rawTitle) continue;
+        const year = yearIdx !== -1 ? (cols[yearIdx] || '').replace(/^"|"$/g, '').trim() : '';
+        const ratingRaw = ratingIdx !== -1 ? parseFloat((cols[ratingIdx] || '').replace(/^"|"$/g, '').trim()) : NaN;
+        out.push({ title: rawTitle, year, rating: isNaN(ratingRaw) ? null : ratingRaw });
+      }
+      return out.slice(0, 200);
+    }
+
+    function saveDiaries() {
+      localStorage.setItem('cinematch_diaries', JSON.stringify(state.diariesByMatch));
+    }
+
+    function saveTop4() {
+      localStorage.setItem('cinematch_top4', JSON.stringify(state.top4A));
+    }
+
+    // =========================================================
+    // TMDB PROXY HELPERS
+    // =========================================================
+    async function fetchTmdbSearch(query) {
+      if (!query || query.trim().length < 2) return [];
+      try {
+        const lang = state.lang === 'tr' ? 'tr-TR' : 'en-US';
+        const res = await fetch(`${TMDB_PROXY_URL}?query=${encodeURIComponent(query.trim())}&language=${lang}`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        return Array.isArray(data.results) ? data.results.slice(0, 6) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function fetchPosterForTitle(title) {
+      const key = normalizeTitle(title);
+      if (!key) return null;
+      if (state.posterCache[key]) return state.posterCache[key];
+      try {
+        const results = await fetchTmdbSearch(title);
+        const match = results.find(r => r.poster_path);
+        if (match) {
+          const url = `https://image.tmdb.org/t/p/w342${match.poster_path}`;
+          state.posterCache[key] = url;
+          localStorage.setItem('cinematch_posters', JSON.stringify(state.posterCache));
+          return url;
+        }
+      } catch (e) { /* ignore */ }
+      return null;
+    }
+
+    async function backfillTop4Posters() {
+      const list = state.top4A || [];
+      let changed = false;
+      for (const item of list) {
+        const t = typeof item === 'string' ? item : item.title;
+        if (!t) continue;
+        const p = await fetchPosterForTitle(t);
+        if (p) changed = true;
+      }
+      if (changed) renderTop4A();
+    }
+
+    async function fetchMovieDetailsByTitle(title) {
+      if (!title) return null;
+      const results = await fetchTmdbSearch(title);
+      if (!results.length) return null;
+      const r = results[0];
+      const posterUrl = r.poster_path ? `https://image.tmdb.org/t/p/w342${r.poster_path}` : null;
+      if (posterUrl) {
+        state.posterCache[normalizeTitle(title)] = posterUrl;
+        localStorage.setItem('cinematch_posters', JSON.stringify(state.posterCache));
+      }
+      return {
+        posterUrl,
+        year: r.release_date ? r.release_date.slice(0, 4) : '',
+        rating: typeof r.vote_average === 'number' && r.vote_average > 0 ? r.vote_average.toFixed(1) : '',
+        overview: r.overview || ''
+      };
+    }
+
+    async function backfillProfileTop4Posters(profile, rerenderFn) {
+      if (!profile || !Array.isArray(profile.top4)) return;
+      let changed = false;
+      for (const item of profile.top4.slice(0, 4)) {
+        const t = typeof item === 'string' ? item : item.title;
+        if (!t) continue;
+        const k = normalizeTitle(t);
+        if (state.posterCache[k]) continue;
+        const p = await fetchPosterForTitle(t);
+        if (p) changed = true;
+      }
+      if (changed && typeof rerenderFn === 'function') rerenderFn();
+    }
+
+    function triggerEasterEgg(title) {
+      const norm = normalizeTitle(title);
+      const ee = EASTER_EGGS.find(item => item.keys.some(k => norm.includes(normalizeTitle(k))));
+      if (!ee) return null;
       const banner = document.getElementById('easterEggBanner');
       const badge = document.getElementById('easterEggBadge');
       const quote = document.getElementById('easterEggQuote');
-      if (!overlay || !banner) return;
-
-      badge.textContent = state.lang === 'tr' ? ee.badgeTr : ee.badgeEn;
-      quote.textContent = state.lang === 'tr' ? ee.quoteTr : ee.quoteEn;
-      banner.classList.remove('hidden');
-
-      overlay.innerHTML = '';
-      if (ee.id === 'dune') {
-        overlay.innerHTML = `<div class="ee-dune text-[120px] sm:text-[160px]">🐛</div>`;
-      } else if (ee.id === 'inception') {
-        overlay.innerHTML = `<div class="ee-totem text-[120px] sm:text-[150px]">🌀</div>`;
-      } else if (ee.id === 'killbill') {
-        overlay.innerHTML = `<div class="ee-katana text-[120px] sm:text-[150px]">⚔️</div>`;
-      } else if (ee.id === 'lotr') {
-        overlay.innerHTML = `<div class="ee-ring text-[120px] sm:text-[150px]">💍</div>`;
-      } else if (ee.id === 'fightclub') {
-        overlay.innerHTML = `<div class="ee-soap text-[110px] sm:text-[140px]">🧼</div>`;
-      } else if (ee.id === 'godfather') {
-        for (let i = 0; i < 14; i++) {
-          const span = document.createElement('span');
-          span.className = 'ee-petal absolute text-2xl';
-          span.textContent = '🌹';
-          span.style.left = `${Math.random() * 100}%`;
-          span.style.top = '-24px';
-          span.style.animationDelay = `${Math.random() * 0.9}s`;
-          overlay.appendChild(span);
-        }
-      } else {
-        overlay.innerHTML = `<div class="ee-fade text-[120px] sm:text-[150px]">⚡</div>`;
+      const overlay = document.getElementById('easterEggOverlay');
+      if (badge) badge.textContent = state.lang === 'tr' ? ee.badgeTr : ee.badgeEn;
+      if (quote) quote.textContent = state.lang === 'tr' ? ee.quoteTr : ee.quoteEn;
+      if (banner) {
+        banner.classList.remove('hidden');
+        clearTimeout(banner._timer);
+        banner._timer = setTimeout(() => banner.classList.add('hidden'), 2900);
       }
-      overlay.classList.remove('hidden');
-
-      setTimeout(() => {
-        overlay.classList.add('hidden');
-        overlay.innerHTML = '';
-      }, 2800);
-      setTimeout(() => banner.classList.add('hidden'), 3600);
-    }
-
-    function playWinSound() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const notes = [523.25, 659.25, 783.99];
-        notes.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.06, ctx.currentTime + i * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.35);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.08);
-          osc.stop(ctx.currentTime + i * 0.08 + 0.36);
-        });
-      } catch (e) {}
+      if (overlay) {
+        const emojiMap = { dune: '🐛', inception: '🌀', killbill: '⚔️', starwars: '⚡', godfather: '🌹', lotr: '💍', fightclub: '🧼' };
+        const clsMap = { dune: 'ee-dune', inception: 'ee-totem', killbill: 'ee-katana', starwars: 'ee-fade', godfather: 'ee-petal', lotr: 'ee-ring', fightclub: 'ee-soap' };
+        overlay.innerHTML = `<div class="text-8xl ${clsMap[ee.id] || 'ee-fade'}">${emojiMap[ee.id] || '🎬'}</div>`;
+        overlay.classList.remove('hidden');
+        setTimeout(() => { overlay.classList.add('hidden'); overlay.innerHTML = ''; }, 2700);
+      }
+      return ee;
     }
 
     function launchConfetti() {
@@ -1485,158 +1728,182 @@
       const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      const colors = ['#e5b869', '#f43f5e', '#e11d48', '#f5f0e8', '#fbbf24'];
-      const particles = Array.from({ length: 70 }, () => ({
+      const colors = ['#e5b869', '#f43f5e', '#e11d48', '#f5f0e8', '#fb7185'];
+      const particles = Array.from({ length: 85 }, () => ({
         x: Math.random() * canvas.width,
         y: -20 - Math.random() * 140,
-        vx: (Math.random() - 0.5) * 4,
-        vy: 3 + Math.random() * 5,
-        size: 5 + Math.random() * 6,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.2
+        r: 4 + Math.random() * 5,
+        dx: -2 + Math.random() * 4,
+        dy: 3 + Math.random() * 4,
+        color: colors[Math.floor(Math.random() * colors.length)]
       }));
-      let frame = 0;
+      let frames = 0;
       function tick() {
-        frame++;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         particles.forEach(p => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.rot += p.vrot;
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
+          p.x += p.dx;
+          p.y += p.dy;
           ctx.fillStyle = p.color;
-          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
-          ctx.restore();
+          ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
         });
-        if (frame < 95) requestAnimationFrame(tick);
+        frames++;
+        if (frames < 110) requestAnimationFrame(tick);
         else ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
-      requestAnimationFrame(tick);
-    }
-
-    function parseCsvText(text) {
-      const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
-      if (lines.length < 2) return [];
-      const parseRow = (row) => {
-        const res = [];
-        let cur = '';
-        let inQuotes = false;
-        for (let i = 0; i < row.length; i++) {
-          const ch = row[i];
-          if (ch === '"') inQuotes = !inQuotes;
-          else if (ch === ',' && !inQuotes) {
-            res.push(cur.trim());
-            cur = '';
-          } else cur += ch;
-        }
-        res.push(cur.trim());
-        return res;
-      };
-      const headers = parseRow(lines[0]).map(h => h.toLowerCase());
-      const nameIdx = headers.findIndex(h => h === 'name' || h === 'title');
-      const yearIdx = headers.findIndex(h => h === 'year');
-      const ratingIdx = headers.findIndex(h => h === 'rating');
-      if (nameIdx < 0) return [];
-      const out = [];
-      for (let i = 1; i < lines.length; i++) {
-        const cols = parseRow(lines[i]);
-        const title = (cols[nameIdx] || '').replace(/^"|"$/g, '').trim();
-        if (!title) continue;
-        const year = yearIdx >= 0 ? (cols[yearIdx] || '').trim() : '';
-        const rating = ratingIdx >= 0 && cols[ratingIdx] ? parseFloat(cols[ratingIdx]) : null;
-        out.push({ title, year, rating: isNaN(rating) ? null : rating });
-      }
-      return out;
+      tick();
     }
 
     // =========================================================
-    // TMDB PROXY HELPERS
+    // AUTH & SUPABASE SYNC
     // =========================================================
-    async function searchTmdbMovies(query) {
-      if (!query || query.trim().length < 2) return [];
-      try {
-        const lang = state.lang === 'tr' ? 'tr-TR' : 'en-US';
-        const url = `${TMDB_PROXY_URL}?query=${encodeURIComponent(query.trim())}&language=${encodeURIComponent(lang)}`;
-        const res = await fetch(url);
-        if (!res.ok) return [];
-        const data = await res.json();
-        const results = Array.isArray(data.results) ? data.results : [];
-        return results.slice(0, 6).map(m => ({
-          id: m.id,
-          title: m.title || m.original_title || '',
-          year: m.release_date ? m.release_date.slice(0, 4) : '',
-          vote: m.vote_average ? m.vote_average.toFixed(1) : '',
-          overview: m.overview || '',
-          poster: m.poster_path ? `https://image.tmdb.org/t/p/w185${m.poster_path}` : ''
-        }));
-      } catch (e) {
-        return [];
+    function updateAuthUI() {
+      const dict = I18N[state.lang];
+      const openBtn = document.getElementById('authOpenBtn');
+      const bar = document.getElementById('cloudStatusBar');
+      const statusText = document.getElementById('cloudStatusText');
+      const signOutBtn = document.getElementById('authSignOutBtn');
+      if (state.authUser) {
+        if (openBtn) openBtn.textContent = dict.authBtnAccount;
+        if (bar) bar.classList.remove('hidden');
+        if (statusText) statusText.textContent = dict.authLoggedInAs(state.userProfile.name || 'User', state.authUser.email || '');
+        if (signOutBtn) signOutBtn.textContent = dict.authSignOut;
+      } else {
+        if (openBtn) openBtn.textContent = dict.authBtnLogin;
+        if (bar) bar.classList.add('hidden');
       }
     }
 
-    async function fetchPosterForTitle(title) {
-      if (!title) return '';
-      if (state.posterCache[title]) return state.posterCache[title];
+    async function syncUserProfileToSupabase() {
+      if (!supabaseClient || !state.authUser) return;
       try {
-        const results = await searchTmdbMovies(title);
-        if (results.length && results[0].poster) {
-          const url = results[0].poster.replace('/w185', '/w342');
-          state.posterCache[title] = url;
-          localStorage.setItem('cinematch_poster_cache', JSON.stringify(state.posterCache));
-          return url;
-        }
-      } catch (e) {}
-      return '';
-    }
-
-    async function fetchTmdbDetails(film) {
-      if (!film || !film.title) return;
-      try {
-        const results = await searchTmdbMovies(film.title);
-        if (results.length) {
-          const best = results[0];
-          const tmdb = {
-            title: best.title || film.title,
-            year: best.year || film.year || '',
-            vote: best.vote || '',
-            overview: best.overview || '',
-            poster: best.poster ? best.poster.replace('/w185', '/w342') : ''
-          };
-          if (tmdb.poster) {
-            state.posterCache[film.title] = tmdb.poster;
-            localStorage.setItem('cinematch_poster_cache', JSON.stringify(state.posterCache));
-          }
-          if (state.winner && state.winner.title === film.title) {
-            state.winnerTmdb = tmdb;
-            renderWinnerUI(film, tmdb, false);
-          }
-        } else {
-          renderWinnerUI(film, null, false);
+        const { error } = await supabaseClient.from('profiles').upsert({
+          id: state.authUser.id,
+          name: state.userProfile.name || 'User',
+          age: state.userProfile.age || 24,
+          city: state.userProfile.city || 'İstanbul',
+          bio: state.userProfile.bio || '',
+          style: state.userProfile.style || 'mainstream',
+          genres: state.userProfile.genres || [],
+          top4: state.top4A || [],
+          films: state.personA.films || [],
+          updated_at: new Date().toISOString()
+        });
+        if (error) {
+          showToast(error.message || 'Profil senkronize edilemedi.');
         }
       } catch (e) {
-        renderWinnerUI(film, null, false);
+        showToast(e && e.message ? e.message : 'Profil senkronize edilemedi.');
       }
     }
 
-    function backfillTop4Posters() {
-      const titles = new Set();
-      state.top4A.forEach(item => titles.add(typeof item === 'string' ? item : item.title));
-      getAllProfiles().forEach(p => (p.top4 || []).forEach(t => titles.add(typeof t === 'string' ? t : t.title)));
-      titles.forEach(t => {
-        if (t && !state.posterCache[t]) fetchPosterForTitle(t);
-      });
+    async function loadCloudDataForUser() {
+      if (!supabaseClient || !state.authUser) return;
+      try {
+        const { data: myProfile } = await supabaseClient
+          .from('profiles')
+          .select('*')
+          .eq('id', state.authUser.id)
+          .single();
+        if (myProfile) {
+          state.userProfile.name = myProfile.name || state.userProfile.name;
+          state.userProfile.age = myProfile.age || state.userProfile.age;
+          state.userProfile.city = myProfile.city || state.userProfile.city;
+          state.userProfile.bio = myProfile.bio || state.userProfile.bio;
+          state.userProfile.style = myProfile.style || state.userProfile.style;
+          state.userProfile.genres = Array.isArray(myProfile.genres) ? myProfile.genres : state.userProfile.genres;
+          if (Array.isArray(myProfile.top4) && myProfile.top4.length) {
+            state.top4A = myProfile.top4;
+            saveTop4();
+          }
+          if (Array.isArray(myProfile.films) && myProfile.films.length) {
+            state.personA.films = myProfile.films;
+          }
+          localStorage.setItem('cinematch_user_profile', JSON.stringify(state.userProfile));
+        }
+
+        const { data: others } = await supabaseClient
+          .from('profiles')
+          .select('*')
+          .neq('id', state.authUser.id);
+        if (Array.isArray(others) && others.length) {
+          const remoteProfiles = others.map(p => ({
+            id: p.id,
+            name: p.name || 'CineMatch User',
+            age: p.age || 24,
+            city: p.city || 'İstanbul',
+            initial: (p.name || 'C').charAt(0).toUpperCase(),
+            style: p.style || 'mainstream',
+            genres: Array.isArray(p.genres) ? p.genres : [],
+            archetypeTr: 'CineMatch Üyesi',
+            archetypeEn: 'CineMatch Member',
+            promptTr: p.bio || 'İyi bir film gecesine asla hayır demem.',
+            promptEn: p.bio || 'Never say no to a great movie night.',
+            icebreakerTr: `Selam ${p.name}! Top 4 listen çok iyi görünüyor 🍿 İlk film gecemizi çark belirlesin mi?`,
+            icebreakerEn: `Hey ${p.name}! Great Top 4 🍿 Shall we let the wheel pick our first movie?`,
+            top4: Array.isArray(p.top4) ? p.top4 : [],
+            films: Array.isArray(p.films) ? p.films : [],
+            isDemo: false
+          }));
+          state.discoverProfiles = [...remoteProfiles, ...DEMO_PROFILES];
+          state.discoverIndex = 0;
+        }
+
+        const { data: matches } = await supabaseClient
+          .from('matches')
+          .select('*')
+          .or(`user_a.eq.${state.authUser.id},user_b.eq.${state.authUser.id}`);
+        if (Array.isArray(matches)) {
+          matches.forEach(m => {
+            const otherId = m.user_a === state.authUser.id ? m.user_b : m.user_a;
+            if (!state.matchedIds.includes(otherId)) state.matchedIds.push(otherId);
+            state.matchRecordIds[otherId] = m.id;
+          });
+          localStorage.setItem('cinematch_matched_ids', JSON.stringify(state.matchedIds));
+
+          const matchIds = matches.map(m => m.id).filter(Boolean);
+          if (matchIds.length) {
+            const { data: diaryRows } = await supabaseClient
+              .from('diary')
+              .select('*')
+              .in('match_id', matchIds)
+              .order('created_at', { ascending: false });
+            if (Array.isArray(diaryRows)) {
+              const idToUser = {};
+              matches.forEach(m => {
+                idToUser[m.id] = m.user_a === state.authUser.id ? m.user_b : m.user_a;
+              });
+              diaryRows.forEach(row => {
+                const otherId = idToUser[row.match_id];
+                if (!otherId) return;
+                if (!Array.isArray(state.diariesByMatch[otherId])) state.diariesByMatch[otherId] = [];
+                if (!state.diariesByMatch[otherId].some(e => e.id === row.id)) {
+                  state.diariesByMatch[otherId].push({
+                    id: row.id,
+                    title: row.title,
+                    rating: row.rating || 4,
+                    liked: row.liked !== false,
+                    note: row.note || '',
+                    date: row.watch_date || ''
+                  });
+                }
+              });
+              saveDiaries();
+            }
+          }
+        }
+      } catch (e) { /* ignore */ }
+      updateAuthUI();
+      renderProfileForm();
+      renderTop4A();
+      renderPersonLists();
+      rebuildWheelPool();
+      renderDiscoverCard();
+      renderPrivateMatchesSection();
+      renderDiary();
     }
 
-    // =========================================================
-    // NAVIGATION, AUTH & CLOUD SYNC
-    // =========================================================
     function setMainTab(tab) {
-      if (state.mainTab && state.mainTab !== 'profile' && tab === 'profile') {
-        state.previousTab = state.mainTab;
-      }
+      if (tab !== 'profile' && state.mainTab !== tab) state.previousTab = tab;
       state.mainTab = tab;
       document.getElementById('tabDiscover').classList.toggle('hidden', tab !== 'discover');
       document.getElementById('tabPlay').classList.toggle('hidden', tab !== 'play');
@@ -1644,725 +1911,255 @@
 
       document.querySelectorAll('.main-tab-btn').forEach(btn => {
         const active = btn.dataset.mainTab === tab;
-        const isHeaderProfile = btn.closest('header') !== null;
-        if (isHeaderProfile) {
-          btn.className = `main-tab-btn hidden md:flex shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition whitespace-nowrap items-center gap-1 border ${active ? 'bg-lb-green text-lb-bg border-lb-green' : 'bg-white/[0.05] text-lb-text border-white/[0.1] hover:bg-white/[0.1]'}`;
-        } else {
-          btn.className = `main-tab-btn px-5 py-2 rounded-xl text-sm font-extrabold transition whitespace-nowrap ${active ? 'bg-lb-green text-lb-bg shadow-lg shadow-lb-green/20' : 'text-lb-muted hover:text-lb-text'}`;
-        }
+        btn.classList.toggle('bg-lb-green', active);
+        btn.classList.toggle('text-lb-bg', active);
+        btn.classList.toggle('text-lb-muted', !active);
       });
-
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         const active = btn.dataset.mainTab === tab;
-        btn.className = `mobile-nav-btn flex flex-col items-center justify-center gap-0.5 h-12 rounded-xl transition active:scale-95 ${active ? 'text-lb-green bg-lb-green/10' : 'text-lb-muted'}`;
+        btn.classList.toggle('text-lb-green', active);
+        btn.classList.toggle('bg-lb-green/10', active);
+        btn.classList.toggle('text-lb-muted', !active);
       });
-
-      if (tab === 'play' && state.viewMode === 'wheel') requestAnimationFrame(drawWheel);
-      if (tab === 'discover') renderDiscoverCard();
+      if (tab === 'play' && state.viewMode === 'wheel') drawWheel();
       if (tab === 'profile') {
         renderProfileForm();
-        renderTop4();
+        renderTop4A();
         renderPrivateMatchesSection();
+        renderDiary();
       }
     }
 
-    function setAuthMode(mode) {
-      state.authMode = mode;
-      const dict = I18N[state.lang];
-      const loginTab = document.getElementById('authTabLogin');
-      const signupTab = document.getElementById('authTabSignup');
-      loginTab.textContent = dict.authTabLogin;
-      signupTab.textContent = dict.authTabSignup;
-      loginTab.className = `flex-1 py-1.5 rounded-lg text-xs font-black transition ${mode === 'login' ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
-      signupTab.className = `flex-1 py-1.5 rounded-lg text-xs font-black transition ${mode === 'signup' ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
-      document.getElementById('authNameWrap').classList.toggle('hidden', mode !== 'signup');
-      document.getElementById('authSubmitBtn').textContent = mode === 'login' ? dict.authSubmitLogin : dict.authSubmitSignup;
-    }
+    function attachSwipeGesture(cardEl, onSwipe) {
+      if (!cardEl || cardEl._swipeBound) return;
+      cardEl._swipeBound = true;
+      let startX = 0;
+      let currentX = 0;
+      let dragging = false;
+      const badgeL = cardEl.querySelector('.swipe-badge-left');
+      const badgeR = cardEl.querySelector('.swipe-badge-right');
 
-    function updateAuthUI() {
-      const dict = I18N[state.lang];
-      const authBtn = document.getElementById('authOpenBtn');
-      const bar = document.getElementById('cloudStatusBar');
-      const text = document.getElementById('cloudStatusText');
-      const signOutBtn = document.getElementById('authSignOutBtn');
-      if (signOutBtn) signOutBtn.textContent = dict.authSignOut;
-
-      if (state.authUser) {
-        authBtn.textContent = state.userProfile.name || dict.authBtnAccount;
-        bar.classList.remove('hidden');
-        text.textContent = dict.authLoggedInAs(state.userProfile.name || 'Üye', state.authUser.email || '');
-      } else {
-        authBtn.textContent = dict.authBtnLogin;
-        bar.classList.add('hidden');
-      }
-    }
-
-    async function syncUserProfileToSupabase() {
-      if (!supabaseClient || !state.authUser) return;
-      try {
-        await supabaseClient.from('profiles').upsert({
-          id: state.authUser.id,
-          name: state.userProfile.name || 'Üye',
-          age: state.userProfile.age || 24,
-          city: state.userProfile.city || '',
-          bio: state.userProfile.bio || '',
-          style: state.userProfile.style || 'cult',
-          genres: Array.isArray(state.userProfile.genres) ? state.userProfile.genres : [],
-          top4: state.top4A,
-          films: state.personA.films,
-          updated_at: new Date().toISOString()
-        });
-      } catch (e) {}
-    }
-
-    async function loadCloudDataForUser() {
-      if (!supabaseClient || !state.authUser) return;
-      try {
-        const { data: myProf } = await supabaseClient
-          .from('profiles')
-          .select('*')
-          .eq('id', state.authUser.id)
-          .maybeSingle();
-
-        if (myProf) {
-          state.userProfile = {
-            name: myProf.name || state.userProfile.name,
-            age: myProf.age || state.userProfile.age,
-            city: myProf.city || state.userProfile.city,
-            bio: myProf.bio || '',
-            style: myProf.style || 'cult',
-            genres: Array.isArray(myProf.genres) ? myProf.genres : []
-          };
-          localStorage.setItem('cinematch_user_profile', JSON.stringify(state.userProfile));
-          if (Array.isArray(myProf.top4)) {
-            state.top4A = myProf.top4;
-            localStorage.setItem('cinematch_top4_a', JSON.stringify(state.top4A));
-          }
-          if (Array.isArray(myProf.films) && myProf.films.length) {
-            state.personA.films = myProf.films;
-          }
+      const start = (clientX) => {
+        dragging = true;
+        startX = clientX;
+        currentX = 0;
+        cardEl.classList.add('is-dragging');
+      };
+      const move = (clientX) => {
+        if (!dragging) return;
+        currentX = clientX - startX;
+        const rot = Math.max(-18, Math.min(18, currentX / 16));
+        cardEl.style.transform = `translateX(${currentX}px) rotate(${rot}deg)`;
+        const ratio = Math.min(1, Math.abs(currentX) / 90);
+        if (badgeL) badgeL.style.opacity = currentX < -15 ? String(ratio) : '0';
+        if (badgeR) badgeR.style.opacity = currentX > 15 ? String(ratio) : '0';
+      };
+      const end = () => {
+        if (!dragging) return;
+        dragging = false;
+        cardEl.classList.remove('is-dragging');
+        if (badgeL) badgeL.style.opacity = '0';
+        if (badgeR) badgeR.style.opacity = '0';
+        if (currentX > 85) {
+          onSwipe('right');
+        } else if (currentX < -85) {
+          onSwipe('left');
+        } else {
+          cardEl.style.transform = '';
         }
+      };
 
-        const { data: others } = await supabaseClient
-          .from('profiles')
-          .select('*')
-          .neq('id', state.authUser.id);
+      cardEl.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button, input, select, textarea, a')) return;
+        start(e.clientX);
+      });
+      window.addEventListener('mousemove', (e) => move(e.clientX));
+      window.addEventListener('mouseup', () => end());
 
-        if (Array.isArray(others) && others.length) {
-          const mapped = others.map(o => ({
-            id: o.id,
-            name: o.name || 'Üye',
-            age: o.age || 24,
-            city: o.city || 'İstanbul',
-            initial: (o.name || 'U').slice(0, 1).toUpperCase(),
-            style: o.style || 'cult',
-            genres: Array.isArray(o.genres) ? o.genres : [],
-            archetypeTr: o.style === 'arthouse' ? 'Arthouse Sever' : o.style === 'mainstream' ? 'Gişe Sever' : 'Sinefil',
-            archetypeEn: o.style === 'arthouse' ? 'Arthouse Fan' : o.style === 'mainstream' ? 'Blockbuster Fan' : 'Cinephile',
-            promptTr: o.bio || 'Sinema gecesine her zaman varım.',
-            promptEn: o.bio || 'Always down for a movie night.',
-            icebreakerTr: `Selam ${o.name || ''}! Top 4 listen çok iyiymiş 🍿`,
-            icebreakerEn: `Hey ${o.name || ''}! Love your Top 4 list 🍿`,
-            top4: Array.isArray(o.top4) ? o.top4.map(t => typeof t === 'string' ? t : t.title) : [],
-            films: Array.isArray(o.films) && o.films.length ? o.films : DEMO_B,
-            isDemo: false
-          }));
-          state.discoverProfiles = [...mapped, ...DEMO_PROFILES];
-        }
-
-        const { data: matches } = await supabaseClient
-          .from('matches')
-          .select('*')
-          .or(`user_a.eq.${state.authUser.id},user_b.eq.${state.authUser.id}`);
-
-        if (Array.isArray(matches)) {
-          matches.forEach(m => {
-            const partnerId = m.user_a === state.authUser.id ? m.user_b : m.user_a;
-            state.matchRecordIds[partnerId] = m.id;
-            if (!state.matchedProfiles.includes(partnerId)) {
-              state.matchedProfiles.push(partnerId);
-            }
-          });
-          localStorage.setItem('cinematch_matched_profiles', JSON.stringify(state.matchedProfiles));
-        }
-
-        updateAuthUI();
-        renderPersonLists();
-        renderTop4();
-        renderProfileForm();
-        renderDiscoverCard();
-        renderMatchesStrip();
-        renderPrivateMatchesSection();
-        await loadDiaryFromSupabase();
-      } catch (e) {}
-    }
-
-    function getActiveDiaryList() {
-      const key = state.activeMatchId || 'default';
-      if (!Array.isArray(state.diariesByMatch[key])) state.diariesByMatch[key] = [];
-      return state.diariesByMatch[key];
-    }
-
-    function saveDiaries() {
-      localStorage.setItem('cinematch_diaries', JSON.stringify(state.diariesByMatch));
-    }
-
-    async function loadDiaryFromSupabase() {
-      const key = state.activeMatchId || 'default';
-      const remoteMatchId = state.matchRecordIds[key];
-      if (!supabaseClient || !state.authUser || !remoteMatchId) return;
-      try {
-        const { data } = await supabaseClient
-          .from('diary')
-          .select('*')
-          .eq('match_id', remoteMatchId)
-          .order('created_at', { ascending: false });
-        if (Array.isArray(data)) {
-          state.diariesByMatch[key] = data.map(d => ({
-            id: d.id,
-            title: d.title,
-            rating: d.rating || 4,
-            liked: d.liked !== false,
-            note: d.note || '',
-            date: d.watch_date || ''
-          }));
-          saveDiaries();
-          renderDiary();
-        }
-      } catch (e) {}
-    }
-
-    function autoLogApprovedFilm(film) {
-      if (!film || !film.title) return;
-      const key = state.activeMatchId || 'default';
-      const list = getActiveDiaryList();
-      if (list.some(d => normalizeTitle(d.title) === normalizeTitle(film.title))) return;
-      const dateStr = new Date().toLocaleDateString(state.lang === 'tr' ? 'tr-TR' : 'en-US');
-      list.unshift({ id: Date.now(), title: film.title, rating: 4, liked: true, note: '', date: dateStr });
-      saveDiaries();
-      renderDiary();
-      showToast(I18N[state.lang].diaryAutoToast(film.title));
-    }
-
-    // =========================================================
-    // DISCOVER DECK & COMPATIBILITY
-    // =========================================================
-    function getAllProfiles() {
-      return state.discoverProfiles && state.discoverProfiles.length ? state.discoverProfiles : DEMO_PROFILES;
-    }
-
-    function getProfileById(id) {
-      return getAllProfiles().find(p => p.id === id) || DEMO_PROFILES.find(p => p.id === id) || null;
-    }
-
-    function computeQuizCompatibility(profile) {
-      if (!profile) return 75;
-      let score = 55;
-      if (profile.style && state.userProfile.style && profile.style === state.userProfile.style) score += 18;
-      const myGenres = Array.isArray(state.userProfile.genres) ? state.userProfile.genres : [];
-      const theirGenres = Array.isArray(profile.genres) ? profile.genres : [];
-      const overlap = myGenres.filter(g => theirGenres.includes(g)).length;
-      score += Math.min(22, overlap * 8);
-      return Math.min(98, Math.max(42, score));
+      cardEl.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches[0]) start(e.touches[0].clientX);
+      }, { passive: true });
+      cardEl.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) move(e.touches[0].clientX);
+      }, { passive: true });
+      cardEl.addEventListener('touchend', () => end());
     }
 
     function renderDiscoverCard() {
-      const dict = I18N[state.lang];
-      const profiles = getAllProfiles();
       const stage = document.getElementById('discoverStage');
-      const emptyBox = document.getElementById('discoverEmptyBox');
+      const empty = document.getElementById('discoverEmptyBox');
       const badge = document.getElementById('discoverCountBadge');
-      const remaining = Math.max(0, profiles.length - state.discoverIndex);
+      const card = document.getElementById('discoverCard');
+      const remaining = Math.max(0, state.discoverProfiles.length - state.discoverIndex);
       if (badge) badge.textContent = String(remaining);
 
-      if (state.discoverIndex >= profiles.length) {
-        stage.classList.add('hidden');
-        emptyBox.classList.remove('hidden');
+      if (remaining === 0) {
+        if (stage) stage.classList.add('hidden');
+        if (empty) empty.classList.remove('hidden');
         return;
       }
+      if (stage) stage.classList.remove('hidden');
+      if (empty) empty.classList.add('hidden');
+      if (card) {
+        card.classList.remove('swipe-left', 'swipe-right');
+        card.style.transform = '';
+      }
 
-      stage.classList.remove('hidden');
-      emptyBox.classList.add('hidden');
+      const p = state.discoverProfiles[state.discoverIndex];
+      document.getElementById('discoverAvatar').textContent = p.initial || (p.name || 'C').charAt(0).toUpperCase();
+      document.getElementById('discoverNameAge').textContent = `${p.name}, ${p.age || 24}`;
+      document.getElementById('discoverCity').textContent = p.city || '';
+      const metaLine = document.getElementById('discoverMetaLine');
+      if (metaLine) {
+        const metaParts = [p.job, p.school, p.height ? `${p.height} cm` : ''].filter(Boolean);
+        metaLine.textContent = metaParts.join(' • ');
+        metaLine.classList.toggle('hidden', metaParts.length === 0);
+      }
+      document.getElementById('discoverArchetype').textContent = state.lang === 'tr' ? (p.archetypeTr || 'Sinefil') : (p.archetypeEn || 'Cinephile');
+      document.getElementById('discoverCompat').textContent = `${computeCompatibility(p)}%`;
+      document.getElementById('discoverPromptText').textContent = `"${state.lang === 'tr' ? (p.promptTr || '') : (p.promptEn || '')}"`;
 
-      const profile = profiles[state.discoverIndex];
-      const card = document.getElementById('discoverCard');
-      card.classList.remove('swipe-left', 'swipe-right');
-
-      document.getElementById('discoverAvatar').textContent = profile.initial || (profile.name || 'C').slice(0, 1).toUpperCase();
-      document.getElementById('discoverNameAge').textContent = `${profile.name}, ${profile.age}`;
-      document.getElementById('discoverCity').textContent = profile.city || '';
-      document.getElementById('discoverArchetype').textContent = state.lang === 'tr' ? profile.archetypeTr : profile.archetypeEn;
-      document.getElementById('discoverCompat').textContent = `${computeQuizCompatibility(profile)}%`;
-      document.getElementById('discoverCompatLabel').textContent = dict.discoverCompatLabel;
-      document.getElementById('discoverTop4Label').textContent = dict.discoverTop4Label;
-      document.getElementById('discoverTop4LockBadge').textContent = state.matchedProfiles.includes(profile.id) ? '🔓' : '';
-      document.getElementById('discoverPromptTitle').textContent = dict.discoverPromptTitle;
-      document.getElementById('discoverPromptText').textContent = `"${state.lang === 'tr' ? profile.promptTr : profile.promptEn}"`;
-
+      const top4 = Array.isArray(p.top4) ? p.top4.slice(0, 4) : [];
       const grid = document.getElementById('discoverTop4Grid');
-      grid.innerHTML = '';
-      (profile.top4 || []).slice(0, 4).forEach(item => {
-        const title = typeof item === 'string' ? item : item.title;
-        const slot = document.createElement('div');
-        slot.className = 'aspect-[2/3] rounded-xl overflow-hidden bg-black/45 border border-lb-green/15 flex items-center justify-center relative';
-        slot.title = title;
-        if (state.posterCache[title]) {
-          slot.innerHTML = `<img src="${state.posterCache[title]}" alt="${title}" class="w-full h-full object-cover" />`;
-        } else {
-          slot.innerHTML = `<div class="text-center p-1"><div class="text-lg">🎬</div><div class="text-[9px] text-lb-muted font-bold leading-tight mt-0.5">${title}</div></div>`;
-          fetchPosterForTitle(title).then(url => {
-            if (url) slot.innerHTML = `<img src="${url}" alt="${title}" class="w-full h-full object-cover" />`;
-          });
-        }
-        grid.appendChild(slot);
+      if (grid) {
+        grid.innerHTML = top4.map(item => {
+          const title = typeof item === 'string' ? item : item.title;
+          const poster = state.posterCache[normalizeTitle(title)];
+          return `<div class="aspect-[2/3] rounded-xl overflow-hidden bg-black/45 border border-lb-green/20 flex items-center justify-center p-1 text-center text-[9px] font-bold text-lb-text/80">${poster ? `<img src="${poster}" alt="${title}" class="w-full h-full object-cover" />` : `<span>${title}</span>`}</div>`;
+        }).join('');
+      }
+      backfillProfileTop4Posters(p, () => {
+        const current = state.discoverProfiles[state.discoverIndex];
+        if (current && current.id === p.id) renderDiscoverCard();
       });
     }
 
-    // =========================================================
-    // TOUCH & MOUSE SWIPE HELPER (Drag support for cards)
-    // =========================================================
-    function attachSwipeGesture(cardEl, onSwipe) {
-      if (!cardEl) return;
-      let startX = 0;
-      let startY = 0;
-      let deltaX = 0;
-      let isDragging = false;
-      let isHorizontal = null;
-
-      const leftBadge = cardEl.querySelector('.swipe-badge-left');
-      const rightBadge = cardEl.querySelector('.swipe-badge-right');
-
-      const resetVisuals = () => {
-        cardEl.classList.remove('is-dragging');
-        cardEl.style.transform = '';
-        cardEl.style.opacity = '';
-        if (leftBadge) leftBadge.style.opacity = '0';
-        if (rightBadge) rightBadge.style.opacity = '0';
-      };
-
-      const startDrag = (clientX, clientY) => {
-        startX = clientX;
-        startY = clientY;
-        deltaX = 0;
-        isDragging = true;
-        isHorizontal = null;
-      };
-
-      const moveDrag = (clientX, clientY) => {
-        if (!isDragging) return;
-        const dx = clientX - startX;
-        const dy = clientY - startY;
-        if (isHorizontal === null) {
-          if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
-            isHorizontal = Math.abs(dx) >= Math.abs(dy);
-          }
-        }
-        if (isHorizontal) {
-          deltaX = dx;
-          cardEl.classList.add('is-dragging');
-          const rot = Math.max(-14, Math.min(14, dx * 0.05));
-          cardEl.style.transform = `translateX(${dx}px) rotate(${rot}deg)`;
-          cardEl.style.opacity = String(Math.max(0.55, 1 - Math.abs(dx) / 380));
-          const ratio = Math.min(1, Math.abs(dx) / 70);
-          if (dx > 0) {
-            if (rightBadge) rightBadge.style.opacity = String(ratio);
-            if (leftBadge) leftBadge.style.opacity = '0';
-          } else {
-            if (leftBadge) leftBadge.style.opacity = String(ratio);
-            if (rightBadge) rightBadge.style.opacity = '0';
-          }
-        }
-      };
-
-      const endDrag = () => {
-        if (!isDragging) return;
-        isDragging = false;
-        const finalDx = deltaX;
-        const horizontal = isHorizontal;
-        deltaX = 0;
-        isHorizontal = null;
-        resetVisuals();
-        if (horizontal && Math.abs(finalDx) > 75) {
-          onSwipe(finalDx > 0 ? 'right' : 'left');
-        }
-      };
-
-      // Touch Events (Mobile)
-      cardEl.addEventListener('touchstart', (e) => {
-        if (e.touches.length !== 1) return;
-        startDrag(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-      cardEl.addEventListener('touchmove', (e) => {
-        if (e.touches.length !== 1) return;
-        moveDrag(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-      cardEl.addEventListener('touchend', endDrag, { passive: true });
-      cardEl.addEventListener('touchcancel', endDrag, { passive: true });
-
-      // Mouse Events (Desktop)
-      cardEl.addEventListener('mousedown', (e) => {
-        if (e.button !== 0) return;
-        startDrag(e.clientX, e.clientY);
-      });
-      window.addEventListener('mousemove', (e) => {
-        if (!isDragging) return;
-        moveDrag(e.clientX, e.clientY);
-      });
-      window.addEventListener('mouseup', () => {
-        if (!isDragging) return;
-        endDrag();
-      });
-    }
-
-    async function handleDiscoverAction(direction) {
-      const profiles = getAllProfiles();
-      if (state.discoverIndex >= profiles.length) return;
-      const profile = profiles[state.discoverIndex];
+    async function handleDiscoverAction(dir) {
+      const p = state.discoverProfiles[state.discoverIndex];
+      if (!p) return;
       const card = document.getElementById('discoverCard');
-      card.classList.add(direction === 'right' ? 'swipe-right' : 'swipe-left');
+      if (card) card.classList.add(dir === 'right' ? 'swipe-right' : 'swipe-left');
 
-      setTimeout(async () => {
-        state.discoverIndex++;
-        let isMatch = false;
-
-        if (!profile.isDemo && supabaseClient && state.authUser) {
-          await supabaseClient.from('likes').upsert({
-            from_user_id: state.authUser.id,
-            to_user_id: profile.id,
-            direction: direction === 'right' ? 'like' : 'pass'
-          }, { onConflict: 'from_user_id,to_user_id' });
-
-          if (direction === 'right') {
-            const { data: reciprocal } = await supabaseClient
+      if (dir === 'right') {
+        if (!state.likedIds.includes(p.id)) {
+          state.likedIds.push(p.id);
+          localStorage.setItem('cinematch_liked_ids', JSON.stringify(state.likedIds));
+        }
+        let isMutual = Boolean(p.isDemo);
+        if (supabaseClient && state.authUser && !p.isDemo) {
+          try {
+            await supabaseClient.from('likes').upsert({
+              from_user_id: state.authUser.id,
+              to_user_id: p.id,
+              direction: 'like'
+            });
+            const { data: revLike } = await supabaseClient
               .from('likes')
-              .select('id')
-              .eq('from_user_id', profile.id)
+              .select('*')
+              .eq('from_user_id', p.id)
               .eq('to_user_id', state.authUser.id)
               .eq('direction', 'like')
               .maybeSingle();
-
-            if (reciprocal) {
-              isMatch = true;
-              const [ua, ub] = [state.authUser.id, profile.id].sort();
-              const { data: matchRow } = await supabaseClient
+            if (revLike) {
+              isMutual = true;
+              const pair = [state.authUser.id, p.id].sort();
+              const { data: newMatch } = await supabaseClient
                 .from('matches')
-                .upsert({ user_a: ua, user_b: ub }, { onConflict: 'user_a,user_b' })
+                .upsert({ user_a: pair[0], user_b: pair[1] }, { onConflict: 'user_a,user_b' })
                 .select()
-                .maybeSingle();
-              if (matchRow && matchRow.id) state.matchRecordIds[profile.id] = matchRow.id;
-            } else {
-              showToast(I18N[state.lang].likeSentToast(profile.name));
+                .single();
+              if (newMatch && newMatch.id) state.matchRecordIds[p.id] = newMatch.id;
             }
-          }
-        } else if (direction === 'right') {
-          isMatch = true;
+          } catch (e) { /* ignore */ }
         }
-
-        if (isMatch) {
-          if (!state.matchedProfiles.includes(profile.id)) {
-            state.matchedProfiles.push(profile.id);
-            localStorage.setItem('cinematch_matched_profiles', JSON.stringify(state.matchedProfiles));
+        if (isMutual) {
+          if (!state.matchedIds.includes(p.id)) {
+            state.matchedIds.push(p.id);
+            localStorage.setItem('cinematch_matched_ids', JSON.stringify(state.matchedIds));
           }
-          state.activeMatchId = profile.id;
-          localStorage.setItem('cinematch_active_match_id', profile.id);
-          renderMatchesStrip();
-          renderPrivateMatchesSection();
-          state.pendingProfileMatch = profile;
+          state.pendingProfileMatch = p;
           state.pendingSwipeMatch = null;
-          const dict = I18N[state.lang];
-          const score = computeQuizCompatibility(profile);
-          document.getElementById('matchOverlayTitle').textContent = dict.matchTitle;
-          document.getElementById('matchOverlaySub').textContent = dict.profileMatchSub(profile.name);
-          document.getElementById('matchOverlayMovie').textContent = `${profile.name}, ${profile.age} • ${score}%`;
-          document.getElementById('matchSelectBtn').textContent = dict.profileMatchSpinBtn;
+          document.getElementById('matchOverlayTitle').textContent = I18N[state.lang].matchTitle;
+          document.getElementById('matchOverlaySub').textContent = I18N[state.lang].profileMatchSub(p.name);
+          document.getElementById('matchOverlayMovie').textContent = `${p.name} • ${computeCompatibility(p)}%`;
+          document.getElementById('matchSelectBtn').textContent = I18N[state.lang].profileMatchSpinBtn;
           const iceBtn = document.getElementById('matchIcebreakerBtn');
-          iceBtn.textContent = dict.profileMatchIcebreakerBtn;
+          iceBtn.textContent = I18N[state.lang].profileMatchIcebreakerBtn;
           iceBtn.classList.remove('hidden');
-          document.getElementById('matchContinueBtn').textContent = dict.profileMatchContinueBtn;
+          document.getElementById('matchContinueBtn').textContent = I18N[state.lang].profileMatchContinueBtn;
           document.getElementById('matchOverlay').classList.remove('hidden');
-          playWinSound();
           launchConfetti();
+        } else {
+          showToast(I18N[state.lang].likeSentToast(p.name));
         }
+      } else if (supabaseClient && state.authUser && !p.isDemo) {
+        try {
+          await supabaseClient.from('likes').upsert({
+            from_user_id: state.authUser.id,
+            to_user_id: p.id,
+            direction: 'pass'
+          });
+        } catch (e) { /* ignore */ }
+      }
+      setTimeout(() => {
+        state.discoverIndex++;
         renderDiscoverCard();
-      }, 240);
+        renderPrivateMatchesSection();
+      }, 280);
     }
 
-    function loadMatchIntoWheel(profile) {
-      if (!profile) return;
-      state.activeMatchId = profile.id;
-      localStorage.setItem('cinematch_active_match_id', profile.id);
-      document.getElementById('personAName').value = state.userProfile.name || 'Eren';
-      document.getElementById('personBName').value = profile.name;
-      state.personB.films = (profile.films || DEMO_B).map(f => ({ ...f }));
-      if (!state.personA.films.length) state.personA.films = DEMO_A.map(f => ({ ...f }));
+    function addFilmToWheel(item) {
+      if (!item || !item.title) return;
+      state.personA.films.push({ title: item.title, year: item.year || '', rating: null });
       renderPersonLists();
       rebuildWheelPool();
       updateCompatibilityUI();
-      setMainTab('play');
-    }
-
-    function renderMatchesStrip() {
-      const strip = document.getElementById('matchesStrip');
-      const list = document.getElementById('matchesStripList');
-      if (!strip || !list) return;
-      if (!state.matchedProfiles.length) {
-        strip.classList.add('hidden');
-        return;
-      }
-      strip.classList.remove('hidden');
-      list.innerHTML = '';
-      state.matchedProfiles.forEach(id => {
-        const p = getProfileById(id);
-        if (!p) return;
-        const active = state.activeMatchId === p.id;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `px-3 py-1 rounded-full text-xs font-bold border transition ${active ? 'bg-lb-green text-lb-bg border-lb-green' : 'bg-lb-green/10 text-lb-green border-lb-green/35 hover:bg-lb-green/20'}`;
-        btn.textContent = p.name;
-        btn.addEventListener('click', () => loadMatchIntoWheel(p));
-        list.appendChild(btn);
-      });
-    }
-
-    // =========================================================
-    // PROFILE, TOP 4 & PRIVATE MATCHES
-    // =========================================================
-    function renderProfileForm() {
-      const dict = I18N[state.lang];
-      const u = state.userProfile || {};
-      document.getElementById('profileNameInput').value = u.name || '';
-      document.getElementById('profileAgeInput').value = u.age || '';
-      document.getElementById('profileCityInput').value = u.city || '';
-      document.getElementById('profileBioInput').value = u.bio || '';
-
-      const styleWrap = document.getElementById('profileStyleOptions');
-      styleWrap.innerHTML = '';
-      dict.styles.forEach(s => {
-        const active = u.style === s.id;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-lb-green text-lb-bg border-lb-green' : 'bg-black/35 text-lb-muted border-white/[0.1] hover:text-lb-text'}`;
-        btn.textContent = s[state.lang];
-        btn.addEventListener('click', () => {
-          state.userProfile.style = s.id;
-          renderProfileForm();
-        });
-        styleWrap.appendChild(btn);
-      });
-
-      const genreWrap = document.getElementById('profileGenreOptions');
-      genreWrap.innerHTML = '';
-      const selected = Array.isArray(u.genres) ? u.genres : [];
-      dict.genres.forEach(g => {
-        const active = selected.includes(g.id);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-lb-orange text-white border-lb-orange' : 'bg-black/35 text-lb-muted border-white/[0.1] hover:text-lb-text'}`;
-        btn.textContent = g[state.lang];
-        btn.addEventListener('click', () => {
-          if (!Array.isArray(state.userProfile.genres)) state.userProfile.genres = [];
-          const idx = state.userProfile.genres.indexOf(g.id);
-          if (idx >= 0) state.userProfile.genres.splice(idx, 1);
-          else state.userProfile.genres.push(g.id);
-          renderProfileForm();
-        });
-        genreWrap.appendChild(btn);
-      });
-    }
-
-    function normalizeTop4Item(item) {
-      if (typeof item === 'string') return { title: item, poster: state.posterCache[item] || '' };
-      return { title: item.title || '', poster: item.poster || state.posterCache[item.title] || '' };
-    }
-
-    function renderTop4() {
-      const grid = document.getElementById('top4GridA');
-      const count = document.getElementById('top4CountA');
-      if (!grid || !count) return;
-      state.top4A = state.top4A.map(normalizeTop4Item).slice(0, 4);
-      count.textContent = `${state.top4A.length} / 4`;
-      grid.innerHTML = '';
-
-      for (let i = 0; i < 4; i++) {
-        const item = state.top4A[i];
-        const slot = document.createElement('div');
-        slot.className = 'aspect-[2/3] rounded-xl overflow-hidden bg-black/40 border border-lb-green/15 flex items-center justify-center relative group';
-        if (item) {
-          slot.title = item.title;
-          if (item.poster) {
-            slot.innerHTML = `<img src="${item.poster}" alt="${item.title}" class="w-full h-full object-cover" />`;
-          } else {
-            slot.innerHTML = `<span class="text-2xl text-lb-muted/70">🎬</span>`;
-          }
-          const del = document.createElement('button');
-          del.type = 'button';
-          del.className = 'absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 text-white text-xs font-bold flex items-center justify-center opacity-85 hover:bg-red-500 transition';
-          del.textContent = '×';
-          del.addEventListener('click', () => {
-            state.top4A.splice(i, 1);
-            localStorage.setItem('cinematch_top4_a', JSON.stringify(state.top4A));
-            renderTop4();
-            syncUserProfileToSupabase();
-          });
-          slot.appendChild(del);
-        } else {
-          slot.innerHTML = `<span class="text-lg text-lb-muted/40">+</span>`;
-        }
-        grid.appendChild(slot);
-      }
-    }
-
-    async function addTop4Film(selectedFilm = null) {
-      if (state.top4A.length >= 4) return;
-      const input = document.getElementById('top4InputA');
-      const title = (selectedFilm && selectedFilm.title) || input.value.trim();
-      if (!title) return;
-      let poster = (selectedFilm && selectedFilm.poster) ? selectedFilm.poster.replace('/w185', '/w342') : (state.posterCache[title] || '');
-      if (!poster) poster = await fetchPosterForTitle(title);
-      state.top4A.push({ title, poster });
-      localStorage.setItem('cinematch_top4_a', JSON.stringify(state.top4A));
-      input.value = '';
-      document.getElementById('top4DropdownA').classList.add('hidden');
-      renderTop4();
       syncUserProfileToSupabase();
     }
 
-    function renderPrivateMatchesSection() {
-      const dict = I18N[state.lang];
-      const listEl = document.getElementById('privateMatchesList');
-      const countEl = document.getElementById('privateMatchesCount');
-      const detailPanel = document.getElementById('matchedDetailPanel');
-      if (!listEl || !countEl || !detailPanel) return;
-
-      countEl.textContent = String(state.matchedProfiles.length);
-      listEl.innerHTML = '';
-
-      if (!state.matchedProfiles.length) {
-        const span = document.createElement('span');
-        span.className = 'text-xs text-lb-muted';
-        span.textContent = dict.noMatchesYet;
-        listEl.appendChild(span);
-        detailPanel.classList.add('hidden');
-        return;
-      }
-
-      if (!state.activeMatchId || !state.matchedProfiles.includes(state.activeMatchId)) {
-        state.activeMatchId = state.matchedProfiles[0];
-      }
-
-      state.matchedProfiles.forEach(id => {
-        const p = getProfileById(id);
-        if (!p) return;
-        const score = computeQuizCompatibility(p);
-        const active = state.activeMatchId === p.id;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-lb-green text-lb-bg border-lb-green shadow-lg shadow-lb-green/20' : 'bg-lb-green/10 text-lb-green border-lb-green/35 hover:bg-lb-green/20'}`;
-        btn.textContent = `${p.name} (${score}%)`;
-        btn.addEventListener('click', () => {
-          state.activeMatchId = p.id;
-          localStorage.setItem('cinematch_active_match_id', p.id);
-          renderPrivateMatchesSection();
-          loadDiaryFromSupabase();
-          renderDiary();
-          updateCompatibilityUI();
-        });
-        listEl.appendChild(btn);
-      });
-
-      const activeProfile = getProfileById(state.activeMatchId);
-      if (!activeProfile) {
-        detailPanel.classList.add('hidden');
-        return;
-      }
-
-      detailPanel.classList.remove('hidden');
-      const score = computeQuizCompatibility(activeProfile);
-      document.getElementById('matchedPersonHeading').textContent = `${activeProfile.name}, ${activeProfile.age}`;
-      document.getElementById('matchedPersonMeta').textContent = `${activeProfile.city} • ${score}% ${dict.discoverCompatLabel}`;
-      document.getElementById('matchedTop4Title').textContent = `${activeProfile.name} — ${dict.matchedTop4Suffix}`;
-
-      document.getElementById('personBName').value = activeProfile.name;
-      state.personB.films = (activeProfile.films || DEMO_B).map(f => ({ ...f }));
-      if (!state.personA.films.length) state.personA.films = DEMO_A.map(f => ({ ...f }));
-
-      const grid = document.getElementById('matchedTop4Grid');
-      grid.innerHTML = '';
-      (activeProfile.top4 || []).slice(0, 4).forEach(title => {
-        const slot = document.createElement('div');
-        slot.className = 'aspect-[2/3] rounded-xl overflow-hidden bg-black/40 border border-lb-green/15 flex items-center justify-center relative';
-        slot.title = title;
-        if (state.posterCache[title]) {
-          slot.innerHTML = `<img src="${state.posterCache[title]}" alt="${title}" class="w-full h-full object-cover" />`;
-        } else {
-          slot.innerHTML = `<div class="text-center p-1"><div class="text-xl">🎬</div><div class="text-[9px] text-lb-muted font-bold leading-tight mt-0.5">${title}</div></div>`;
-          fetchPosterForTitle(title).then(url => {
-            if (url) slot.innerHTML = `<img src="${url}" alt="${title}" class="w-full h-full object-cover" />`;
-          });
-        }
-        grid.appendChild(slot);
-      });
-
-      updateCompatibilityUI();
-      renderDiary();
-    }
-
     // =========================================================
-    // PERSON LISTS, WHEEL POOL & COMPATIBILITY
+    // WHEEL, SWIPE & MATCH PLAYGROUND
     // =========================================================
     function renderPersonLists() {
-      const renderSide = (side, listId, countId, colorClass) => {
-        const container = document.getElementById(listId);
-        const films = side === 'A' ? state.personA.films : state.personB.films;
-        document.getElementById(countId).textContent = String(films.length);
-        container.innerHTML = '';
-        films.forEach((f, idx) => {
-          const pill = document.createElement('span');
-          pill.className = `inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-black/40 border border-white/[0.08] ${colorClass}`;
-          pill.innerHTML = `<span class="truncate max-w-[130px]">${f.title}</span><button type="button" class="hover:text-red-400 font-black ml-0.5">×</button>`;
-          pill.querySelector('button').addEventListener('click', () => {
-            films.splice(idx, 1);
-            renderPersonLists();
-            rebuildWheelPool();
-            updateCompatibilityUI();
-            if (side === 'A') syncUserProfileToSupabase();
-          });
-          container.appendChild(pill);
-        });
+      const renderSide = (list, containerId, countId, side) => {
+        const el = document.getElementById(containerId);
+        const cnt = document.getElementById(countId);
+        if (cnt) cnt.textContent = String(list.length);
+        if (!el) return;
+        el.innerHTML = list.map((f, idx) => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/[0.05] border border-white/[0.08] text-[10px] font-bold text-lb-text"><span>${f.title}</span><button type="button" onclick="removeFilm('${side}', ${idx})" class="text-lb-muted hover:text-red-400">×</button></span>`).join('');
       };
-      renderSide('A', 'filmListA', 'countA', 'text-lb-green');
-      renderSide('B', 'filmListB', 'countB', 'text-lb-orange');
+      renderSide(state.personA.films, 'filmListA', 'countA', 'A');
+      renderSide(state.personB.films, 'filmListB', 'countB', 'B');
     }
 
-    function getSharedFilms() {
-      const mapB = new Map(state.personB.films.map(f => [normalizeTitle(f.title), f]));
-      return state.personA.films.filter(f => mapB.has(normalizeTitle(f.title))).map(a => ({
-        title: a.title,
-        year: a.year,
-        ratingA: a.rating,
-        ratingB: mapB.get(normalizeTitle(a.title)).rating
-      }));
-    }
+    window.removeFilm = function(side, idx) {
+      const arr = side === 'A' ? state.personA.films : state.personB.films;
+      arr.splice(idx, 1);
+      renderPersonLists();
+      rebuildWheelPool();
+      updateCompatibilityUI();
+      if (side === 'A') syncUserProfileToSupabase();
+    };
 
     function rebuildWheelPool() {
-      const shared = getSharedFilms();
+      const setA = new Set(state.personA.films.map(f => normalizeTitle(f.title)));
+      const setB = new Set(state.personB.films.map(f => normalizeTitle(f.title)));
       let pool = [];
       if (state.poolFilter === 'shared') {
-        pool = shared.map(s => ({ title: s.title, year: s.year }));
+        pool = state.personA.films.filter(f => setB.has(normalizeTitle(f.title)));
       } else if (state.poolFilter === 'watchlist') {
         pool = state.sharedWatchlist.slice();
       } else {
         const seen = new Set();
-        [...state.personA.films, ...state.personB.films].forEach(f => {
-          const key = normalizeTitle(f.title);
-          if (!seen.has(key)) {
-            seen.add(key);
-            pool.push({ title: f.title, year: f.year || '' });
+        [...state.personA.films, ...state.personB.films, ...state.sharedWatchlist].forEach(f => {
+          const k = normalizeTitle(f.title);
+          if (k && !seen.has(k)) {
+            seen.add(k);
+            pool.push(f);
           }
         });
       }
-      if (!pool.length) pool = DEMO_A.map(f => ({ title: f.title, year: f.year }));
-      state.wheelPool = pool.slice(0, 20);
+      state.wheelPool = pool.length ? pool : DEMO_A.slice();
       drawWheel();
       resetSwipeState();
     }
@@ -2376,402 +2173,481 @@
       rebuildWheelPool();
     }
 
-    function addFilmToWheel(film) {
-      if (!film || !film.title) return;
-      const norm = normalizeTitle(film.title);
-      if (!state.personA.films.some(f => normalizeTitle(f.title) === norm)) {
-        state.personA.films.push({ title: film.title, year: film.year || '', rating: null });
-      }
-      renderPersonLists();
-      rebuildWheelPool();
-      updateCompatibilityUI();
-      syncUserProfileToSupabase();
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const isWheel = mode === 'wheel';
+      document.getElementById('wheelView').classList.toggle('hidden', !isWheel);
+      document.getElementById('swipeView').classList.toggle('hidden', isWheel);
+      document.getElementById('modeWheelBtn').className = `px-3 py-1.5 rounded-lg text-xs font-black transition ${isWheel ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
+      document.getElementById('modeSwipeBtn').className = `px-3 py-1.5 rounded-lg text-xs font-black transition ${!isWheel ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
+      if (isWheel) drawWheel();
+      else renderSwipeUI();
     }
 
-    function updateCompatibilityUI() {
-      const dict = I18N[state.lang];
-      const nameA = document.getElementById('personAName').value.trim() || state.userProfile.name || dict.personALabel;
-      const nameB = document.getElementById('personBName').value.trim() || dict.personBLabel;
-      const shared = getSharedFilms();
-      const totalUnique = new Set([...state.personA.films, ...state.personB.films].map(f => normalizeTitle(f.title))).size || 1;
-      const activeProf = getProfileById(state.activeMatchId);
-      const score = activeProf ? computeQuizCompatibility(activeProf) : Math.min(98, Math.max(35, Math.round((shared.length / Math.min(totalUnique, 8)) * 100)));
-
-      document.getElementById('compatScore').textContent = `${score}%`;
-      document.getElementById('compatBar').style.width = `${score}%`;
-      document.getElementById('compatBadge').textContent = score >= 80 ? dict.compatBadgeHigh : score >= 60 ? dict.compatBadgeMid : dict.compatBadgeLow;
-      document.getElementById('compatInsight').textContent = dict.compatInsight(shared.length, totalUnique);
-
-      const archB = activeProf ? (state.lang === 'tr' ? activeProf.archetypeTr : activeProf.archetypeEn) : 'Sinefil';
-      const styleObj = dict.styles.find(s => s.id === state.userProfile.style);
-      const personality = `${styleObj ? styleObj[state.lang] : 'Kült'} + ${archB}`;
-      document.getElementById('personalityValue').textContent = personality;
-
-      const commonLove = shared.find(s => s.ratingA >= 4 && s.ratingB >= 4);
-      const debate = shared.find(s => s.ratingA != null && s.ratingB != null && Math.abs(s.ratingA - s.ratingB) >= 2);
-      const redFlag = shared.find(s => s.ratingA != null && s.ratingB != null && s.ratingA <= 2.5 && s.ratingB <= 2.5);
-      const hlWrap = document.getElementById('ratingHighlights');
-      hlWrap.classList.toggle('hidden', !commonLove && !debate && !redFlag);
-      document.getElementById('commonLoveRow').classList.toggle('hidden', !commonLove);
-      if (commonLove) document.getElementById('commonLoveValue').textContent = `${commonLove.title} (${commonLove.ratingA}★ / ${commonLove.ratingB}★)`;
-      document.getElementById('debateRow').classList.toggle('hidden', !debate);
-      if (debate) document.getElementById('debateValue').textContent = `${debate.title} (${debate.ratingA}★ vs ${debate.ratingB}★)`;
-      document.getElementById('redFlagRow').classList.toggle('hidden', !redFlag);
-      if (redFlag) document.getElementById('redFlagValue').textContent = `${redFlag.title} (${redFlag.ratingA}★ / ${redFlag.ratingB}★)`;
-
-      const sharedEl = document.getElementById('sharedList');
-      sharedEl.innerHTML = '';
-      if (!shared.length) {
-        sharedEl.innerHTML = `<span class="text-xs text-lb-muted">${dict.sharedEmpty}</span>`;
-      } else {
-        shared.slice(0, 10).forEach(s => {
-          const pill = document.createElement('span');
-          pill.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-lb-green/10 text-lb-green border border-lb-green/25';
-          pill.textContent = s.title;
-          sharedEl.appendChild(pill);
-        });
-      }
-
-      const vibeObj = dict.vibes.find(v => v.id === state.vibe) || dict.vibes[0];
-      document.getElementById('starterText').textContent = vibeObj.starter;
-
-      document.getElementById('storyPreviewVibe').textContent = vibeObj.label;
-      document.getElementById('storyPreviewNames').textContent = `${nameA} × ${nameB}`;
-      document.getElementById('storyPreviewScore').textContent = `${score}%`;
-      document.getElementById('storyPreviewPersonality').textContent = personality;
-      document.getElementById('storyPreviewMovie').textContent = state.winner ? ((state.winnerTmdb && state.winnerTmdb.title) || state.winner.title) : (shared[0] ? shared[0].title : 'Dune');
-      document.getElementById('storyPreviewStarter').textContent = vibeObj.starter;
-      const oneLiner = (document.getElementById('oneLinerInput').value || '').trim();
-      const olEl = document.getElementById('storyPreviewOneLiner');
-      olEl.classList.toggle('hidden', !oneLiner);
-      olEl.textContent = oneLiner ? `"${oneLiner}"` : '';
-    }
-
-    // =========================================================
-    // CANVAS SPINNING WHEEL
-    // =========================================================
     function drawWheel() {
       const canvas = document.getElementById('wheelCanvas');
       if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const size = Math.max(240, Math.round(rect.width || 300));
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = size * dpr;
-      canvas.height = size * dpr;
+      const size = Math.min(340, canvas.parentElement ? canvas.parentElement.clientWidth || 300 : 300);
+      canvas.width = size;
+      canvas.height = size;
       const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-
       const cx = size / 2;
       const cy = size / 2;
-      const r = cx - 6;
-      const items = state.wheelPool.length ? state.wheelPool : [{ title: 'Dune' }, { title: 'Inception' }];
-      const arc = (2 * Math.PI) / items.length;
+      const r = size / 2 - 4;
+      const pool = state.wheelPool.length ? state.wheelPool : DEMO_A;
+      const slice = (Math.PI * 2) / pool.length;
 
       ctx.clearRect(0, 0, size, size);
-      items.forEach((item, i) => {
-        const start = state.rotation + i * arc;
-        const end = start + arc;
+      pool.forEach((item, i) => {
+        const start = state.wheelAngle + i * slice;
+        const end = start + slice;
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.arc(cx, cy, r, start, end);
         ctx.closePath();
         ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
         ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#0c0b0e';
+        ctx.strokeStyle = 'rgba(245, 240, 232, 0.25)';
+        ctx.lineWidth = 1.5;
         ctx.stroke();
 
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.rotate(start + arc / 2);
+        ctx.rotate(start + slice / 2);
         ctx.textAlign = 'right';
         ctx.fillStyle = '#f5f0e8';
-        ctx.font = `bold ${items.length > 10 ? 10 : 12}px "Plus Jakarta Sans", sans-serif`;
-        const label = item.title.length > 16 ? item.title.slice(0, 15) + '…' : item.title;
-        ctx.fillText(label, r - 14, 4);
+        ctx.font = 'bold 11px "Plus Jakarta Sans", sans-serif';
+        const label = item.title.length > 18 ? item.title.slice(0, 17) + '…' : item.title;
+        ctx.fillText(label, r - 12, 4);
         ctx.restore();
       });
 
       ctx.beginPath();
-      ctx.arc(cx, cy, 24, 0, 2 * Math.PI);
+      ctx.arc(cx, cy, 18, 0, Math.PI * 2);
       ctx.fillStyle = '#0c0b0e';
       ctx.fill();
-      ctx.lineWidth = 3;
       ctx.strokeStyle = '#e5b869';
+      ctx.lineWidth = 3;
       ctx.stroke();
     }
 
     function spinWheel() {
       if (state.isSpinning || !state.wheelPool.length) return;
       state.isSpinning = true;
-      document.getElementById('winnerModal').classList.add('hidden');
-      const spinAngle = Math.PI * 2 * (5 + Math.random() * 4) + Math.random() * Math.PI * 2;
-      const startRot = state.rotation;
-      const duration = 3600;
+      const targetExtra = Math.PI * 2 * (5 + Math.random() * 4);
+      const startAngle = state.wheelAngle;
       const startTime = performance.now();
+      const duration = 3200;
 
       function animate(now) {
-        const elapsed = now - startTime;
-        const progress = Math.min(1, elapsed / duration);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        state.rotation = startRot + spinAngle * eased;
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        state.wheelAngle = startAngle + targetExtra * eased;
         drawWheel();
-        if (progress < 1) {
+        if (t < 1) {
           requestAnimationFrame(animate);
         } else {
           state.isSpinning = false;
-          const arc = (2 * Math.PI) / state.wheelPool.length;
-          const pointerAngle = (Math.PI * 1.5 - (state.rotation % (2 * Math.PI)) + Math.PI * 4) % (2 * Math.PI);
-          const idx = Math.floor(pointerAngle / arc) % state.wheelPool.length;
+          const slice = (Math.PI * 2) / state.wheelPool.length;
+          const normalized = ((Math.PI * 1.5 - state.wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+          const idx = Math.floor(normalized / slice) % state.wheelPool.length;
           selectWinnerFilm(state.wheelPool[idx]);
         }
       }
       requestAnimationFrame(animate);
     }
 
-    function selectWinnerFilm(film) {
-      if (!film) return;
-      state.winner = film;
-      state.winnerTmdb = null;
-      playWinSound();
-      launchConfetti();
-      renderWinnerUI(film, null, true);
-      autoLogApprovedFilm(film);
-      const ee = findEasterEgg(film.title);
-      if (ee) triggerEasterEggEffect(ee);
-      document.getElementById('winnerModal').classList.remove('hidden');
-      fetchTmdbDetails(film);
-    }
-
-    function renderWinnerUI(film, tmdb, loading = false) {
-      const dict = I18N[state.lang];
-      const title = (tmdb && tmdb.title) || film.title;
-      const year = (tmdb && tmdb.year) || film.year || '';
-      const vote = tmdb && tmdb.vote ? `★ ${tmdb.vote}` : '';
-      const meta = [year, vote].filter(Boolean).join(' • ');
-      const overview = (tmdb && tmdb.overview) || (loading ? '...' : '');
-      const posterHtml = tmdb && tmdb.poster
-        ? `<img src="${tmdb.poster}" alt="${title}" class="w-full h-full object-cover" />`
-        : '🎬';
-
-      document.getElementById('winnerInlineCard').classList.remove('hidden');
-      document.getElementById('winnerInlinePoster').innerHTML = posterHtml;
-      document.getElementById('winnerInlineTitle').textContent = title;
-      document.getElementById('winnerInlineMeta').textContent = meta;
-      document.getElementById('winnerInlineOverview').textContent = overview;
-
-      const ee = findEasterEgg(film.title);
-      const inlineEe = document.getElementById('winnerInlineEeBadge');
-      const modalEe = document.getElementById('winnerModalEeBadge');
-      if (ee) {
-        const bText = state.lang === 'tr' ? ee.badgeTr : ee.badgeEn;
-        inlineEe.textContent = bText;
-        inlineEe.classList.remove('hidden');
-        modalEe.textContent = bText;
-        modalEe.classList.remove('hidden');
-      } else {
-        inlineEe.classList.add('hidden');
-        modalEe.classList.add('hidden');
-      }
-
-      document.getElementById('winnerModalPoster').innerHTML = posterHtml;
-      document.getElementById('winnerModalTitle').textContent = title;
-      document.getElementById('winnerModalMeta').textContent = meta;
-
-      const vibeObj = dict.vibes.find(v => v.id === state.vibe) || dict.vibes[0];
-      document.getElementById('icebreakerText').textContent = state.lang === 'tr'
-        ? `Bu gece "${title}" seçildi! ${vibeObj.starter}`
-        : `"${title}" got picked for tonight! ${vibeObj.starter}`;
-
-      updateCompatibilityUI();
-    }
-
-    // =========================================================
-    // SWIPE MODE
-    // =========================================================
-    function setViewMode(mode) {
-      state.viewMode = mode;
-      document.getElementById('wheelView').classList.toggle('hidden', mode !== 'wheel');
-      document.getElementById('swipeView').classList.toggle('hidden', mode !== 'swipe');
-      const wBtn = document.getElementById('modeWheelBtn');
-      const sBtn = document.getElementById('modeSwipeBtn');
-      wBtn.className = `px-3 py-1.5 rounded-lg text-xs font-black transition ${mode === 'wheel' ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
-      sBtn.className = `px-3 py-1.5 rounded-lg text-xs font-black transition ${mode === 'swipe' ? 'bg-lb-orange text-white' : 'text-lb-muted hover:text-lb-text'}`;
-      if (mode === 'wheel') requestAnimationFrame(drawWheel);
-      else renderSwipeUI();
-    }
-
     function resetSwipeState() {
-      state.swipeTurn = 'A';
       state.swipeIndex = 0;
-      state.swipeLikesA = [];
-      state.swipeLikesB = [];
+      state.swipeTurn = 'A';
+      state.swipeVotesA = {};
+      state.swipeVotesB = {};
       renderSwipeUI();
     }
 
-    function renderSwipeUI() {
+    async function renderSwipeUI() {
       const dict = I18N[state.lang];
-      const nameA = document.getElementById('personAName').value.trim() || dict.personALabel;
-      const nameB = document.getElementById('personBName').value.trim() || dict.personBLabel;
-      const turnEl = document.getElementById('swipeTurnBadge');
-      const cardEl = document.getElementById('swipeCardBox');
-      const posterEl = document.getElementById('swipeMoviePoster');
-      const titleEl = document.getElementById('swipeMovieTitle');
-      const metaEl = document.getElementById('swipeMovieMeta');
-      const progEl = document.getElementById('swipeProgress');
-      if (!turnEl || !titleEl) return;
-
-      if (cardEl) cardEl.classList.remove('swipe-left', 'swipe-right');
-      turnEl.textContent = dict.swipeTurn(state.swipeTurn === 'A' ? nameA : nameB);
-
-      if (state.swipeIndex >= state.wheelPool.length) {
-        if (posterEl) posterEl.innerHTML = '🍿';
-        titleEl.textContent = dict.swipeDoneTitle;
-        metaEl.textContent = dict.swipeDoneSub;
-        progEl.textContent = `${state.wheelPool.length} / ${state.wheelPool.length}`;
+      const pool = state.wheelPool || [];
+      const card = document.getElementById('swipeCardBox');
+      if (card) {
+        card.classList.remove('swipe-left', 'swipe-right');
+        card.style.transform = '';
+      }
+      const turnName = state.swipeTurn === 'A'
+        ? (document.getElementById('personAName').value.trim() || state.userProfile.name)
+        : (document.getElementById('personBName').value.trim() || 'Partner');
+      document.getElementById('swipeTurnBadge').textContent = dict.swipeTurn(turnName);
+      document.getElementById('swipeProgress').textContent = `${Math.min(state.swipeIndex + 1, pool.length)} / ${pool.length}`;
+      if (state.swipeIndex >= pool.length) {
+        document.getElementById('swipeMoviePoster').innerHTML = '🍿';
+        document.getElementById('swipeMovieTitle').textContent = dict.swipeDoneTitle;
+        document.getElementById('swipeMovieMeta').textContent = dict.swipeDoneSub;
         return;
       }
-
-      const film = state.wheelPool[state.swipeIndex];
-      titleEl.textContent = film.title;
-      metaEl.textContent = film.year || '';
-      progEl.textContent = `${state.swipeIndex + 1} / ${state.wheelPool.length}`;
-
-      if (posterEl) {
-        if (state.posterCache[film.title]) {
-          posterEl.innerHTML = `<img src="${state.posterCache[film.title]}" alt="${film.title}" class="w-full h-full object-cover" />`;
-        } else {
-          posterEl.innerHTML = '🎬';
-          fetchPosterForTitle(film.title).then(url => {
-            const current = state.wheelPool[state.swipeIndex];
-            if (url && current && current.title === film.title) {
-              posterEl.innerHTML = `<img src="${url}" alt="${film.title}" class="w-full h-full object-cover" />`;
-            }
-          });
-        }
+      const film = pool[state.swipeIndex];
+      document.getElementById('swipeMovieTitle').textContent = film.title;
+      document.getElementById('swipeMovieMeta').textContent = film.year ? String(film.year) : '';
+      const posterEl = document.getElementById('swipeMoviePoster');
+      posterEl.innerHTML = '🎬';
+      const posterUrl = await fetchPosterForTitle(film.title);
+      if (posterUrl && state.wheelPool[state.swipeIndex] && state.wheelPool[state.swipeIndex].title === film.title) {
+        posterEl.innerHTML = `<img src="${posterUrl}" alt="${film.title}" class="w-full h-full object-cover" />`;
       }
     }
 
-    let isSwipeAnimating = false;
     function handleSwipeAction(dir) {
-      if (isSwipeAnimating || state.swipeIndex >= state.wheelPool.length) return;
-      isSwipeAnimating = true;
-      const film = state.wheelPool[state.swipeIndex];
-      const cardEl = document.getElementById('swipeCardBox');
-      if (cardEl) cardEl.classList.add(dir === 'right' ? 'swipe-right' : 'swipe-left');
+      const pool = state.wheelPool || [];
+      if (state.swipeIndex >= pool.length) return;
+      const film = pool[state.swipeIndex];
+      const card = document.getElementById('swipeCardBox');
+      if (card) card.classList.add(dir === 'right' ? 'swipe-right' : 'swipe-left');
+
+      const key = normalizeTitle(film.title);
+      if (state.swipeTurn === 'A') state.swipeVotesA[key] = dir;
+      else state.swipeVotesB[key] = dir;
+
+      if (dir === 'right' && state.swipeVotesA[key] === 'right' && state.swipeVotesB[key] === 'right') {
+        state.pendingSwipeMatch = film;
+        state.pendingProfileMatch = null;
+        document.getElementById('matchOverlayTitle').textContent = I18N[state.lang].matchTitle;
+        document.getElementById('matchOverlaySub').textContent = I18N[state.lang].swipeMatchSub();
+        document.getElementById('matchOverlayMovie').textContent = film.title;
+        document.getElementById('matchSelectBtn').textContent = I18N[state.lang].swipeMatchSelectBtn;
+        document.getElementById('matchIcebreakerBtn').classList.add('hidden');
+        document.getElementById('matchContinueBtn').textContent = I18N[state.lang].closeBtn;
+        document.getElementById('matchOverlay').classList.remove('hidden');
+        launchConfetti();
+      }
 
       setTimeout(() => {
-        if (dir === 'right') {
-          if (state.swipeTurn === 'A') {
-            state.swipeLikesA.push(normalizeTitle(film.title));
-          } else {
-            state.swipeLikesB.push(normalizeTitle(film.title));
-            if (state.swipeLikesA.includes(normalizeTitle(film.title))) {
-              state.pendingSwipeMatch = film;
-              state.pendingProfileMatch = null;
-              const dict = I18N[state.lang];
-              document.getElementById('matchOverlayTitle').textContent = dict.matchTitle;
-              document.getElementById('matchOverlaySub').textContent = dict.swipeMatchSub();
-              document.getElementById('matchOverlayMovie').textContent = film.title;
-              document.getElementById('matchSelectBtn').textContent = dict.swipeMatchSelectBtn;
-              document.getElementById('matchIcebreakerBtn').classList.add('hidden');
-              document.getElementById('matchContinueBtn').textContent = dict.closeBtn;
-              document.getElementById('matchOverlay').classList.remove('hidden');
-              playWinSound();
-              launchConfetti();
-            }
-          }
-        }
-        state.swipeIndex++;
-        if (state.swipeIndex >= state.wheelPool.length && state.swipeTurn === 'A') {
+        if (state.swipeTurn === 'A') {
           state.swipeTurn = 'B';
-          state.swipeIndex = 0;
+        } else {
+          state.swipeTurn = 'A';
+          state.swipeIndex++;
         }
-        isSwipeAnimating = false;
         renderSwipeUI();
-      }, 240);
+      }, 260);
+    }
+
+    async function selectWinnerFilm(film) {
+      if (!film) return;
+      state.currentWinner = film;
+      const ee = triggerEasterEgg(film.title);
+      const card = document.getElementById('winnerInlineCard');
+      card.classList.remove('hidden');
+      document.getElementById('winnerInlineTitle').textContent = film.title;
+      document.getElementById('winnerInlineMeta').textContent = film.year ? String(film.year) : '';
+      document.getElementById('winnerInlineOverview').textContent = '';
+      document.getElementById('winnerInlinePoster').innerHTML = '🎬';
+      const eeBadge = document.getElementById('winnerInlineEeBadge');
+      if (ee) {
+        eeBadge.textContent = state.lang === 'tr' ? ee.badgeTr : ee.badgeEn;
+        eeBadge.classList.remove('hidden');
+      } else {
+        eeBadge.classList.add('hidden');
+      }
+      const vibeObj = I18N[state.lang].vibes.find(v => v.id === state.vibe) || I18N[state.lang].vibes[0];
+      document.getElementById('icebreakerText').textContent = `"${film.title}" — ${vibeObj.starter}`;
+      updateDiaryControlsUI();
+      updateCompatibilityUI();
+      launchConfetti();
+
+      const details = await fetchMovieDetailsByTitle(film.title);
+      if (details && state.currentWinner && state.currentWinner.title === film.title) {
+        if (details.posterUrl) {
+          document.getElementById('winnerInlinePoster').innerHTML = `<img src="${details.posterUrl}" alt="${film.title}" class="w-full h-full object-cover" />`;
+        }
+        const metaParts = [details.year || film.year, details.rating ? `TMDB ★ ${details.rating}` : ''].filter(Boolean);
+        document.getElementById('winnerInlineMeta').textContent = metaParts.join(' • ');
+        if (details.overview) {
+          document.getElementById('winnerInlineOverview').textContent = details.overview;
+        }
+      }
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function loadMatchIntoWheel(profile) {
+      if (!profile) return;
+      state.activeMatchId = profile.id;
+      document.getElementById('personBName').value = profile.name || 'Partner';
+      state.personB.films = Array.isArray(profile.films) && profile.films.length ? profile.films.map(f => ({ ...f })) : DEMO_B.map(f => ({ ...f }));
+      renderPersonLists();
+      rebuildWheelPool();
+      updateCompatibilityUI();
+      setMainTab('play');
     }
 
     // =========================================================
-    // DIARY & STORY CARD PNG EXPORT
+    // PROFILE, TOP 4 REORDERING, MATCHES & DIARY
     // =========================================================
+    function renderProfileForm() {
+      const dict = I18N[state.lang];
+      const u = state.userProfile;
+      document.getElementById('profileNameInput').value = u.name || '';
+      document.getElementById('profileAgeInput').value = u.age || '';
+      document.getElementById('profileCityInput').value = u.city || '';
+      document.getElementById('profileBioInput').value = u.bio || '';
+      document.getElementById('profileJobInput').value = u.job || '';
+      document.getElementById('profileSchoolInput').value = u.school || '';
+      document.getElementById('profileHeightInput').value = u.height || '';
+
+      const fillSel = (id, opts, val) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = opts.map(o => `<option value="${o.id}" ${o.id === (val || '') ? 'selected' : ''}>${o.label}</option>`).join('');
+      };
+      fillSel('profileGenderInput', dict.genderOptions, u.gender || '');
+      fillSel('profileInterestedInput', dict.interestedOptions, u.interestedIn || 'everyone');
+      fillSel('profileGoalInput', dict.goalOptions, u.goal || '');
+
+      const styleWrap = document.getElementById('profileStyleOptions');
+      styleWrap.innerHTML = dict.styles.map(s => {
+        const active = u.style === s.id;
+        return `<button type="button" onclick="selectProfileStyle('${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-lb-green text-lb-bg border-lb-green' : 'bg-white/[0.04] text-lb-muted border-white/[0.1] hover:text-lb-text'}">${state.lang === 'tr' ? s.tr : s.en}</button>`;
+      }).join('');
+
+      const genreWrap = document.getElementById('profileGenreOptions');
+      const selectedGenres = new Set(u.genres || []);
+      genreWrap.innerHTML = dict.genres.map(g => {
+        const active = selectedGenres.has(g.id);
+        return `<button type="button" onclick="toggleProfileGenre('${g.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-lb-orange text-white border-lb-orange' : 'bg-white/[0.04] text-lb-muted border-white/[0.1] hover:text-lb-text'}">${state.lang === 'tr' ? g.tr : g.en}</button>`;
+      }).join('');
+    }
+
+    window.selectProfileStyle = function(id) {
+      state.userProfile.style = id;
+      renderProfileForm();
+    };
+
+    window.toggleProfileGenre = function(id) {
+      const set = new Set(state.userProfile.genres || []);
+      if (set.has(id)) set.delete(id);
+      else set.add(id);
+      state.userProfile.genres = Array.from(set);
+      renderProfileForm();
+    };
+
+    function renderTop4A() {
+      const grid = document.getElementById('top4GridA');
+      const cnt = document.getElementById('top4CountA');
+      if (cnt) cnt.textContent = `${state.top4A.length} / 4`;
+      if (!grid) return;
+      grid.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const item = state.top4A[i];
+        const title = item ? (typeof item === 'string' ? item : item.title) : '';
+        const poster = title ? state.posterCache[normalizeTitle(title)] : null;
+        const slot = document.createElement('div');
+        slot.className = 'relative aspect-[2/3] rounded-xl overflow-hidden bg-black/45 border border-lb-green/20 flex flex-col items-center justify-center p-1 text-center group';
+        if (title) {
+          slot.draggable = true;
+          slot.ondragstart = (e) => e.dataTransfer.setData('text/plain', String(i));
+          slot.ondragover = (e) => e.preventDefault();
+          slot.ondrop = (e) => {
+            e.preventDefault();
+            const fromIdx = parseInt(e.dataTransfer.getData('text/plain'), 10);
+            if (!isNaN(fromIdx) && fromIdx !== i) moveTop4Film(fromIdx, i);
+          };
+          slot.innerHTML = `
+            <span class="absolute top-1 left-1 z-10 text-[9px] font-black px-1.5 py-0.5 rounded bg-black/75 text-lb-green">#${i + 1}</span>
+            <button type="button" onclick="removeTop4Film(${i})" class="absolute top-1 right-1 z-10 w-5 h-5 rounded-full bg-black/75 text-white text-[10px] font-bold hover:bg-red-500">×</button>
+            ${poster ? `<img src="${poster}" alt="${title}" class="absolute inset-0 w-full h-full object-cover" />` : `<span class="text-[10px] font-bold text-lb-text px-1">${title}</span>`}
+            <div class="absolute bottom-1 inset-x-1 z-10 flex justify-between gap-1">
+              <button type="button" onclick="moveTop4Film(${i}, ${Math.max(0, i - 1)})" class="px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px] ${i === 0 ? 'opacity-30 pointer-events-none' : ''}">‹</button>
+              <button type="button" onclick="moveTop4Film(${i}, ${Math.min(state.top4A.length - 1, i + 1)})" class="px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px] ${i >= state.top4A.length - 1 ? 'opacity-30 pointer-events-none' : ''}">›</button>
+            </div>`;
+        } else {
+          slot.innerHTML = `<span class="text-[10px] font-bold text-lb-muted/50">#${i + 1}</span>`;
+        }
+        grid.appendChild(slot);
+      }
+    }
+
+    window.moveTop4Film = function(from, to) {
+      if (from === to || from < 0 || to < 0 || from >= state.top4A.length || to >= state.top4A.length) return;
+      const [moved] = state.top4A.splice(from, 1);
+      state.top4A.splice(to, 0, moved);
+      saveTop4();
+      renderTop4A();
+      syncUserProfileToSupabase();
+    };
+
+    window.removeTop4Film = function(idx) {
+      state.top4A.splice(idx, 1);
+      saveTop4();
+      renderTop4A();
+      syncUserProfileToSupabase();
+    };
+
+    async function addTop4Film(item) {
+      if (state.top4A.length >= 4) return;
+      const input = document.getElementById('top4InputA');
+      const title = item && item.title ? item.title : (input ? input.value.trim() : '');
+      if (!title) return;
+      if (item && item.posterFull) {
+        state.posterCache[normalizeTitle(title)] = item.posterFull;
+        localStorage.setItem('cinematch_posters', JSON.stringify(state.posterCache));
+      }
+      state.top4A.push(title);
+      if (input) input.value = '';
+      saveTop4();
+      renderTop4A();
+      await fetchPosterForTitle(title);
+      renderTop4A();
+      syncUserProfileToSupabase();
+    }
+
+    function renderPrivateMatchesSection() {
+      const dict = I18N[state.lang];
+      const listEl = document.getElementById('privateMatchesList');
+      const cntEl = document.getElementById('privateMatchesCount');
+      const strip = document.getElementById('matchesStrip');
+      const stripList = document.getElementById('matchesStripList');
+      const matches = state.matchedIds.map(id => getProfileById(id)).filter(Boolean);
+
+      if (cntEl) cntEl.textContent = String(matches.length);
+      if (strip) strip.classList.toggle('hidden', matches.length === 0);
+      if (stripList) {
+        stripList.innerHTML = matches.map(p => `<button type="button" onclick="selectActiveMatch('${p.id}')" class="px-2.5 py-1 rounded-full bg-lb-green/15 border border-lb-green/30 text-[11px] font-bold text-lb-green hover:bg-lb-green/25">${p.name}</button>`).join('');
+      }
+      if (!listEl) return;
+      if (!matches.length) {
+        listEl.innerHTML = `<p class="text-xs text-lb-muted">${dict.noMatchesYet}</p>`;
+        document.getElementById('matchedDetailPanel').classList.add('hidden');
+        return;
+      }
+      listEl.innerHTML = matches.map(p => {
+        const active = state.activeMatchId === p.id;
+        return `<button type="button" onclick="selectActiveMatch('${p.id}')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition ${active ? 'bg-lb-green text-lb-bg border-lb-green' : 'bg-white/[0.04] text-lb-text border-white/[0.1] hover:border-lb-green/40'}">${p.name} • ${computeCompatibility(p)}%</button>`;
+      }).join('');
+      if (!state.activeMatchId && matches[0]) selectActiveMatch(matches[0].id);
+      else if (state.activeMatchId) updateCompatibilityUI();
+    }
+
+    window.selectActiveMatch = function(id) {
+      state.activeMatchId = id;
+      const p = getProfileById(id);
+      if (!p) return;
+      document.getElementById('matchedDetailPanel').classList.remove('hidden');
+      document.getElementById('matchedPersonHeading').textContent = `${p.name}, ${p.age || 24}`;
+      document.getElementById('matchedPersonMeta').textContent = p.city || '';
+      document.getElementById('matchedTop4Title').textContent = `${p.name} — ${I18N[state.lang].matchedTop4Suffix}`;
+      const grid = document.getElementById('matchedTop4Grid');
+      grid.innerHTML = (p.top4 || []).slice(0, 4).map(item => {
+        const t = typeof item === 'string' ? item : item.title;
+        const poster = state.posterCache[normalizeTitle(t)];
+        return `<div class="aspect-[2/3] rounded-xl overflow-hidden bg-black/45 border border-lb-green/20 flex items-center justify-center p-1 text-center text-[9px] font-bold text-lb-text">${poster ? `<img src="${poster}" alt="${t}" class="w-full h-full object-cover" />` : `<span>${t}</span>`}</div>`;
+      }).join('');
+      backfillProfileTop4Posters(p, () => {
+        if (state.activeMatchId === p.id) {
+          grid.innerHTML = (p.top4 || []).slice(0, 4).map(item => {
+            const t = typeof item === 'string' ? item : item.title;
+            const poster = state.posterCache[normalizeTitle(t)];
+            return `<div class="aspect-[2/3] rounded-xl overflow-hidden bg-black/45 border border-lb-green/20 flex items-center justify-center p-1 text-center text-[9px] font-bold text-lb-text">${poster ? `<img src="${poster}" alt="${t}" class="w-full h-full object-cover" />` : `<span>${t}</span>`}</div>`;
+          }).join('');
+        }
+      });
+      updateCompatibilityUI();
+      renderDiary();
+    };
+
+    function updateCompatibilityUI() {
+      const dict = I18N[state.lang];
+      const p = getProfileById(state.activeMatchId);
+      const score = p ? computeCompatibility(p) : 82;
+      const scoreEl = document.getElementById('compatScore');
+      if (scoreEl) scoreEl.textContent = `${score}%`;
+      const bar = document.getElementById('compatBar');
+      if (bar) bar.style.width = `${score}%`;
+      const badge = document.getElementById('compatBadge');
+      if (badge) badge.textContent = score >= 85 ? dict.compatBadgeHigh : score >= 68 ? dict.compatBadgeMid : dict.compatBadgeLow;
+
+      const setB = new Set(state.personB.films.map(f => normalizeTitle(f.title)));
+      const shared = state.personA.films.filter(f => setB.has(normalizeTitle(f.title)));
+      const insight = document.getElementById('compatInsight');
+      if (insight) insight.textContent = dict.compatInsight(shared.length, state.wheelPool.length);
+
+      const sharedEl = document.getElementById('sharedList');
+      if (sharedEl) {
+        sharedEl.innerHTML = shared.length
+          ? shared.map(f => `<span class="px-2 py-0.5 rounded-lg bg-lb-green/15 border border-lb-green/30 text-[10px] font-bold text-lb-green">${f.title}</span>`).join('')
+          : `<span class="text-[11px] text-lb-muted">${dict.sharedEmpty}</span>`;
+      }
+
+      // Rating Highlights (Common Love, Debate, Red Flag)
+      const mapB = {};
+      state.personB.films.forEach(f => { mapB[normalizeTitle(f.title)] = f; });
+      let commonLove = null;
+      let debate = null;
+      let redFlag = null;
+      state.personA.films.forEach(fa => {
+        const fb = mapB[normalizeTitle(fa.title)];
+        if (!fb || fa.rating == null || fb.rating == null) return;
+        const diff = Math.abs(fa.rating - fb.rating);
+        if (!commonLove && fa.rating >= 4 && fb.rating >= 4) commonLove = `${fa.title} (${fa.rating}★ / ${fb.rating}★)`;
+        if (!debate && diff >= 2) debate = `${fa.title} (${fa.rating}★ vs ${fb.rating}★)`;
+        if (!redFlag && fa.rating <= 2.5 && fb.rating <= 2.5) redFlag = `${fa.title} (${fa.rating}★ / ${fb.rating}★)`;
+      });
+      const hlWrap = document.getElementById('ratingHighlights');
+      const hasAnyHl = Boolean(commonLove || debate || redFlag);
+      if (hlWrap) hlWrap.classList.toggle('hidden', !hasAnyHl);
+      const setHlRow = (rowId, valId, text) => {
+        const r = document.getElementById(rowId);
+        const v = document.getElementById(valId);
+        if (r) r.classList.toggle('hidden', !text);
+        if (v) v.textContent = text || '';
+      };
+      setHlRow('commonLoveRow', 'commonLoveValue', commonLove);
+      setHlRow('debateRow', 'debateValue', debate);
+      setHlRow('redFlagRow', 'redFlagValue', redFlag);
+
+      const vibeObj = dict.vibes.find(v => v.id === state.vibe) || dict.vibes[0];
+      const nameA = document.getElementById('personAName').value.trim() || state.userProfile.name || 'A';
+      const nameB = p ? p.name : (document.getElementById('personBName').value.trim() || 'B');
+      const pers = p ? (state.lang === 'tr' ? p.archetypeTr : p.archetypeEn) : 'Sinefil';
+
+      document.getElementById('personalityValue').textContent = pers;
+      document.getElementById('starterText').textContent = vibeObj.starter;
+      document.getElementById('storyPreviewVibe').textContent = vibeObj.label;
+      document.getElementById('storyPreviewNames').textContent = `${nameA} × ${nameB}`;
+      document.getElementById('storyPreviewScore').textContent = `${score}%`;
+      document.getElementById('storyPreviewPersonality').textContent = pers;
+      document.getElementById('storyPreviewMovie').textContent = state.currentWinner ? state.currentWinner.title : 'CineMatch';
+      const oneLiner = document.getElementById('oneLinerInput').value.trim();
+      const oneLinerEl = document.getElementById('storyPreviewOneLiner');
+      oneLinerEl.textContent = oneLiner ? `"${oneLiner}"` : '';
+      oneLinerEl.classList.toggle('hidden', !oneLiner);
+      document.getElementById('storyPreviewStarter').textContent = vibeObj.starter;
+    }
+
     function updateDiaryControlsUI() {
       const picker = document.getElementById('diaryStarPicker');
       if (picker) {
-        picker.innerHTML = '';
-        for (let i = 1; i <= 5; i++) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `text-base transition ${i <= state.diaryRating ? 'text-lb-green' : 'text-lb-muted/40'}`;
-          btn.textContent = '★';
-          btn.addEventListener('click', () => {
-            state.diaryRating = i;
-            updateDiaryControlsUI();
-          });
-          picker.appendChild(btn);
-        }
+        picker.innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" onclick="setDiaryRating(${n})" class="text-base ${n <= state.diaryRating ? 'text-lb-green' : 'text-lb-muted/40'}">★</button>`).join('');
       }
       const likeBtn = document.getElementById('diaryLikeToggle');
       if (likeBtn) {
-        likeBtn.className = `px-2.5 py-1.5 rounded-xl border text-xs font-bold transition ${state.diaryLiked ? 'bg-lb-orange/20 border-lb-orange/40 text-lb-orange' : 'bg-black/30 border-white/[0.1] text-lb-muted'}`;
+        likeBtn.className = `px-2.5 py-1.5 rounded-xl border text-xs font-bold transition ${state.diaryLiked ? 'bg-lb-orange/20 border-lb-orange/50 text-lb-orange' : 'border-white/[0.1] text-lb-muted'}`;
       }
     }
 
-    function renderDiary() {
-      const dict = I18N[state.lang];
-      const listEl = document.getElementById('diaryList');
-      const badgeEl = document.getElementById('diaryCountBadge');
-      if (!listEl || !badgeEl) return;
-      const entries = getActiveDiaryList();
-      badgeEl.textContent = String(entries.length);
-      listEl.innerHTML = '';
-      if (!entries.length) {
-        listEl.innerHTML = `<p class="text-xs text-lb-muted">${dict.diaryEmpty}</p>`;
-        return;
-      }
-      entries.forEach(entry => {
-        const row = document.createElement('div');
-        row.className = 'bg-black/35 border border-lb-green/15 rounded-xl p-3 flex items-start justify-between gap-3';
-        const stars = '★'.repeat(entry.rating || 4) + '☆'.repeat(Math.max(0, 5 - (entry.rating || 4)));
-        row.innerHTML = `
-          <div class="min-w-0 flex-1 space-y-0.5">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-sm font-extrabold text-lb-text truncate">${entry.title}</span>
-              <span class="text-xs font-bold text-lb-green">${stars}</span>
-              ${entry.liked ? '<span class="text-xs text-lb-orange">♥</span>' : ''}
-              <span class="text-[10px] font-semibold text-lb-muted">${entry.date}</span>
-            </div>
-            ${entry.note ? `<p class="text-xs italic text-lb-muted leading-snug">"${entry.note}"</p>` : ''}
-          </div>
-          <button type="button" class="diary-del text-lb-muted hover:text-red-400 text-lg font-bold leading-none px-1 shrink-0" aria-label="Remove">×</button>
-        `;
-        row.querySelector('.diary-del').addEventListener('click', async () => {
-          const key = state.activeMatchId || 'default';
-          state.diariesByMatch[key] = getActiveDiaryList().filter(d => d.id !== entry.id);
-          saveDiaries();
-          renderDiary();
-          if (supabaseClient && state.authUser && state.matchRecordIds[key] && typeof entry.id === 'number') {
-            await supabaseClient.from('diary').delete().eq('id', entry.id);
-          }
-        });
-        listEl.appendChild(row);
-      });
-    }
+    window.setDiaryRating = function(n) {
+      state.diaryRating = n;
+      updateDiaryControlsUI();
+    };
 
     async function addCurrentFilmToDiary() {
-      if (!state.winner) return;
-      const title = (state.winnerTmdb && state.winnerTmdb.title) || state.winner.title;
-      const note = (document.getElementById('oneLinerInput').value || '').trim();
-      const dateStr = new Date().toLocaleDateString(state.lang === 'tr' ? 'tr-TR' : 'en-US');
+      if (!state.currentWinner) return;
       const key = state.activeMatchId || 'default';
       if (!Array.isArray(state.diariesByMatch[key])) state.diariesByMatch[key] = [];
       const entry = {
         id: Date.now(),
-        title,
+        title: state.currentWinner.title,
         rating: state.diaryRating,
         liked: state.diaryLiked,
-        note,
-        date: dateStr
+        note: document.getElementById('oneLinerInput').value.trim(),
+        date: new Date().toLocaleDateString(state.lang === 'tr' ? 'tr-TR' : 'en-US')
       };
       state.diariesByMatch[key].unshift(entry);
       saveDiaries();
@@ -2780,150 +2656,184 @@
 
       const remoteMatchId = state.matchRecordIds[key];
       if (supabaseClient && state.authUser && remoteMatchId) {
-        const { data } = await supabaseClient.from('diary').insert({
+        await supabaseClient.from('diary').insert({
           match_id: remoteMatchId,
           title: entry.title,
           rating: entry.rating,
           liked: entry.liked,
           note: entry.note,
           watch_date: entry.date
-        }).select().single();
-        if (data && data.id) {
-          entry.id = data.id;
-          saveDiaries();
-        }
+        });
       }
     }
 
-    function downloadStoryCard() {
-      const c = document.createElement('canvas');
-      c.width = 1080;
-      c.height = 1920;
-      const ctx = c.getContext('2d');
-
-      const grad = ctx.createLinearGradient(0, 0, 0, 1920);
-      grad.addColorStop(0, '#2a121d');
-      grad.addColorStop(0.5, '#120f14');
-      grad.addColorStop(1, '#0c0b0e');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 1080, 1920);
-
-      const drawDot = (x, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, 220, 18, 0, Math.PI * 2); ctx.fill(); };
-      drawDot(365, '#e11d48');
-      drawDot(412, '#e5b869');
-
-      ctx.font = '700 76px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#f5f0e8';
-      ctx.fillText('Cine', 450, 245);
-      const cw = ctx.measureText('Cine').width;
-      ctx.fillStyle = '#e5b869';
-      ctx.fillText('Match', 450 + cw, 245);
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#f43f5e';
-      ctx.font = '700 34px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(document.getElementById('storyPreviewVibe').textContent, 540, 360);
-
-      ctx.fillStyle = '#f5f0e8';
-      ctx.font = '700 58px "Playfair Display", Georgia, serif';
-      ctx.fillText(document.getElementById('storyPreviewNames').textContent, 540, 520);
-
-      ctx.fillStyle = '#e5b869';
-      ctx.font = '900 210px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(document.getElementById('storyPreviewScore').textContent, 540, 770);
-
-      ctx.fillStyle = '#f43f5e';
-      ctx.font = '800 40px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(document.getElementById('storyPreviewPersonality').textContent, 540, 860);
-
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.strokeStyle = 'rgba(229,184,105,0.28)';
-      ctx.lineWidth = 3;
-      ctx.fillRect(110, 960, 860, 340);
-      ctx.strokeRect(110, 960, 860, 340);
-
-      ctx.fillStyle = '#e5b869';
-      ctx.font = '800 30px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(I18N[state.lang].storyMovieTag.toUpperCase(), 540, 1045);
-
-      ctx.fillStyle = '#f5f0e8';
-      ctx.font = '700 58px "Playfair Display", Georgia, serif';
-      const mv = document.getElementById('storyPreviewMovie').textContent;
-      ctx.fillText(mv.length > 26 ? mv.slice(0, 25) + '…' : mv, 540, 1140);
-
-      const ol = (document.getElementById('oneLinerInput').value || '').trim();
-      if (ol) {
-        ctx.fillStyle = '#e5b869';
-        ctx.font = 'italic 34px "Playfair Display", Georgia, serif';
-        ctx.fillText(`"${ol.slice(0, 46)}"`, 540, 1230);
+    function renderDiary() {
+      const key = state.activeMatchId || 'default';
+      const list = state.diariesByMatch[key] || [];
+      const el = document.getElementById('diaryList');
+      const badge = document.getElementById('diaryCountBadge');
+      if (badge) badge.textContent = String(list.length);
+      if (!el) return;
+      if (!list.length) {
+        el.innerHTML = `<p class="text-xs text-lb-muted">${I18N[state.lang].diaryEmpty}</p>`;
+        return;
       }
-
-      ctx.fillStyle = '#f43f5e';
-      ctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(I18N[state.lang].storyPromptLabel.toUpperCase(), 540, 1460);
-
-      ctx.fillStyle = '#b5aba2';
-      ctx.font = '600 36px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(document.getElementById('storyPreviewStarter').textContent.slice(0, 52), 540, 1530);
-
-      const link = document.createElement('a');
-      link.download = 'cinematch-story-card.png';
-      link.href = c.toDataURL('image/png');
-      link.click();
+      el.innerHTML = list.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-black/35 border border-white/[0.06] rounded-xl px-3 py-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-lb-text truncate">${item.title} ${item.liked ? '♥' : ''}</div>
+            <div class="text-[10px] text-lb-muted">${'★'.repeat(item.rating || 4)} • ${item.date || ''}${item.note ? ` • "${item.note}"` : ''}</div>
+          </div>
+          <button type="button" onclick="deleteDiaryItem(${idx})" class="text-lb-muted hover:text-red-400 text-sm px-1">×</button>
+        </div>`).join('');
     }
 
-    // =========================================================
-    // AUTOCOMPLETE (Wheel & Top 4)
-    // =========================================================
+    window.deleteDiaryItem = function(idx) {
+      const key = state.activeMatchId || 'default';
+      if (!Array.isArray(state.diariesByMatch[key])) return;
+      state.diariesByMatch[key].splice(idx, 1);
+      saveDiaries();
+      renderDiary();
+    };
+
     function attachAutocomplete(inputEl, dropdownEl, onSelect) {
+      if (!inputEl || !dropdownEl) return;
       let timer = null;
       inputEl.addEventListener('input', () => {
-        const q = inputEl.value.trim();
         clearTimeout(timer);
+        const q = inputEl.value.trim();
         if (q.length < 2) {
           dropdownEl.classList.add('hidden');
-          dropdownEl.innerHTML = '';
           return;
         }
         timer = setTimeout(async () => {
-          let items = await searchTmdbMovies(q);
-          if (!items.length) {
-            const normQ = normalizeTitle(q);
-            items = AUTOCOMPLETE_MOVIES.filter(m => normalizeTitle(m.title).includes(normQ)).slice(0, 6);
-          }
-          dropdownEl.innerHTML = '';
+          const local = AUTOCOMPLETE_MOVIES
+            .filter(m => m.title.toLowerCase().includes(q.toLowerCase()))
+            .slice(0, 5)
+            .map(m => ({
+              title: m.title,
+              year: m.year || '',
+              posterThumb: state.posterCache[normalizeTitle(m.title)] || null,
+              posterFull: state.posterCache[normalizeTitle(m.title)] || null
+            }));
+          const remote = await fetchTmdbSearch(q);
+          const items = remote.length
+            ? remote.map(r => ({
+                title: r.title,
+                year: (r.release_date || '').slice(0, 4),
+                posterThumb: r.poster_path ? `https://image.tmdb.org/t/p/w92${r.poster_path}` : (state.posterCache[normalizeTitle(r.title)] || null),
+                posterFull: r.poster_path ? `https://image.tmdb.org/t/p/w342${r.poster_path}` : (state.posterCache[normalizeTitle(r.title)] || null)
+              }))
+            : local;
           if (!items.length) {
             dropdownEl.classList.add('hidden');
             return;
           }
-          items.forEach(item => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'w-full px-3 py-2 flex items-center gap-2.5 text-left hover:bg-white/[0.08] transition';
-            btn.innerHTML = `
-              <div class="w-7 h-10 rounded overflow-hidden bg-black/50 shrink-0 flex items-center justify-center text-xs">${item.poster ? `<img src="${item.poster}" class="w-full h-full object-cover" />` : '🎬'}</div>
-              <div class="min-w-0 flex-1">
-                <div class="text-xs font-bold text-lb-text truncate">${item.title}</div>
-                <div class="text-[10px] text-lb-muted">${item.year || ''} ${item.vote ? `• ★ ${item.vote}` : ''}</div>
+          dropdownEl.innerHTML = items.map(it => `
+            <button type="button" class="w-full text-left px-3 py-2 text-xs text-lb-text hover:bg-lb-green/15 transition flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${it.posterThumb
+                  ? `<img src="${it.posterThumb}" alt="${it.title}" class="w-7 h-10 rounded-md object-cover shrink-0 border border-white/10 bg-black/40" />`
+                  : `<span class="w-7 h-10 rounded-md bg-black/40 border border-white/10 flex items-center justify-center text-sm shrink-0">🎬</span>`}
+                <span class="truncate font-semibold">${it.title}</span>
               </div>
-            `;
+              <span class="text-lb-muted shrink-0 text-[11px]">${it.year || ''}</span>
+            </button>`).join('');
+          dropdownEl.classList.remove('hidden');
+          dropdownEl.querySelectorAll('button').forEach((btn, idx) => {
             btn.addEventListener('click', () => {
-              onSelect(item);
+              onSelect(items[idx]);
               dropdownEl.classList.add('hidden');
             });
-            dropdownEl.appendChild(btn);
           });
-          dropdownEl.classList.remove('hidden');
-        }, 180);
+        }, 220);
       });
       document.addEventListener('click', (e) => {
         if (!inputEl.contains(e.target) && !dropdownEl.contains(e.target)) dropdownEl.classList.add('hidden');
       });
     }
 
+    function downloadStoryCard() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 720;
+      canvas.height = 1280;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 1280);
+      grad.addColorStop(0, '#25131c');
+      grad.addColorStop(0.5, '#131015');
+      grad.addColorStop(1, '#0c0a0d');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 720, 1280);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#e5b869';
+      ctx.font = 'bold 48px "Space Grotesk", sans-serif';
+      ctx.fillText('CineMatch', 360, 220);
+
+      ctx.fillStyle = '#f5f0e8';
+      ctx.font = 'bold 34px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(document.getElementById('storyPreviewNames').textContent || 'CineMatch', 360, 420);
+
+      ctx.fillStyle = '#e5b869';
+      ctx.font = 'bold 120px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(document.getElementById('storyPreviewScore').textContent || '85%', 360, 580);
+
+      ctx.fillStyle = '#f43f5e';
+      ctx.font = 'bold 30px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(document.getElementById('storyPreviewMovie').textContent || '', 360, 720);
+
+      ctx.fillStyle = '#b5aba2';
+      ctx.font = '24px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(document.getElementById('storyPreviewStarter').textContent || '', 360, 820);
+
+      const link = document.createElement('a');
+      link.download = 'cinematch-story.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function renderAuthStepUI() {
+      const dict = I18N[state.lang];
+      const isSignup = state.authMode === 'signup';
+      const step = isSignup ? state.authStep : 1;
+
+      document.getElementById('authStepIndicator').classList.toggle('hidden', !isSignup);
+      document.getElementById('authStep1').classList.toggle('hidden', step !== 1);
+      document.getElementById('authStep2').classList.toggle('hidden', step !== 2);
+      document.getElementById('authStep3').classList.toggle('hidden', step !== 3);
+      document.getElementById('authNameWrap').classList.toggle('hidden', !(isSignup && step === 1));
+      document.getElementById('authBackBtn').classList.toggle('hidden', !(isSignup && step > 1));
+      document.getElementById('authBackBtn').textContent = dict.profileBackBtn;
+
+      if (isSignup) {
+        document.getElementById('authStepLabel').textContent = state.lang === 'tr' ? `Adım ${step} / 3` : `Step ${step} / 3`;
+        document.querySelectorAll('.auth-step-dot').forEach((dot, idx) => {
+          dot.className = `auth-step-dot w-5 h-1.5 rounded-full transition ${idx < step ? 'bg-lb-green' : 'bg-white/15'}`;
+        });
+        document.getElementById('authSubmitBtn').textContent = step < 3
+          ? (state.lang === 'tr' ? 'Devam Et →' : 'Continue →')
+          : dict.authSubmitSignup;
+      } else {
+        document.getElementById('authSubmitBtn').textContent = dict.authSubmitLogin;
+      }
+    }
+
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      state.authStep = 1;
+      const dict = I18N[state.lang];
+      const loginTab = document.getElementById('authTabLogin');
+      const signupTab = document.getElementById('authTabSignup');
+      loginTab.textContent = dict.authTabLogin;
+      signupTab.textContent = dict.authTabSignup;
+      loginTab.className = `flex-1 py-1.5 rounded-lg text-xs font-black transition ${mode === 'login' ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
+      signupTab.className = `flex-1 py-1.5 rounded-lg text-xs font-black transition ${mode === 'signup' ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
+      document.getElementById('authErrorMsg').classList.add('hidden');
+      renderAuthStepUI();
+    }
+
     // =========================================================
-    // LANGUAGE APPLICATION
+    // LANGUAGE APPLICATION (i18n)
     // =========================================================
     function applyLanguage() {
       const dict = I18N[state.lang];
@@ -2932,41 +2842,50 @@
       document.getElementById('langTrBtn').className = `px-2.5 py-1 rounded-lg text-[11px] font-black transition ${state.lang === 'tr' ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
       document.getElementById('langEnBtn').className = `px-2.5 py-1 rounded-lg text-[11px] font-black transition ${state.lang === 'en' ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
 
-      const subtitleEl = document.getElementById('headerSubtitle');
-      if (subtitleEl) subtitleEl.textContent = dict.headerSubtitle;
       document.getElementById('guideBtnText').textContent = dict.guideBtn;
-      document.getElementById('authModalTitle').textContent = dict.authModalTitle;
-      document.getElementById('authModalSub').textContent = dict.authModalSub;
-      document.getElementById('authNameLabel').textContent = dict.authNameLabel;
-      document.getElementById('authEmailLabel').textContent = dict.authEmailLabel;
-      document.getElementById('authPasswordLabel').textContent = dict.authPasswordLabel;
-      setAuthMode(state.authMode);
-      updateAuthUI();
-
-      document.querySelector('#mainTabBar [data-main-tab="discover"]').textContent = dict.tabDiscover;
-      document.querySelector('#mainTabBar [data-main-tab="play"]').textContent = dict.tabPlay;
-      document.querySelector('header [data-main-tab="profile"]').textContent = dict.tabProfile;
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        const t = btn.dataset.mainTab;
+        btn.textContent = t === 'discover' ? dict.tabDiscover : t === 'play' ? dict.tabPlay : dict.tabProfile;
+      });
       document.getElementById('mobNavDiscoverLabel').textContent = dict.mobDiscover;
       document.getElementById('mobNavPlayLabel').textContent = dict.mobPlay;
       document.getElementById('mobNavProfileLabel').textContent = dict.mobProfile;
 
       document.getElementById('discoverHeading').textContent = dict.discoverHeading;
       document.getElementById('discoverSubheading').textContent = dict.discoverSubheading;
+      document.getElementById('discoverCompatLabel').textContent = dict.discoverCompatLabel;
+      document.getElementById('discoverTop4Label').textContent = dict.discoverTop4Label;
+      document.getElementById('discoverPromptTitle').textContent = dict.discoverPromptTitle;
       document.getElementById('discoverEmptyTitle').textContent = dict.discoverEmptyTitle;
       document.getElementById('discoverEmptySub').textContent = dict.discoverEmptySub;
       document.getElementById('discoverResetBtn').textContent = dict.discoverResetBtn;
-      const dhl = document.getElementById('discoverHintLeft');
-      const dhr = document.getElementById('discoverHintRight');
-      if (dhl) dhl.textContent = dict.swipeHintLeft;
-      if (dhr) dhr.textContent = dict.swipeHintRight;
-      const shl = document.getElementById('swipeHintLeft');
-      const shr = document.getElementById('swipeHintRight');
-      if (shl) shl.textContent = dict.movieHintLeft;
-      if (shr) shr.textContent = dict.movieHintRight;
-      document.getElementById('matchesStripLabel').textContent = dict.matchesStripLabel;
+      document.getElementById('discoverHintLeft').textContent = dict.swipeHintLeft;
+      document.getElementById('discoverHintRight').textContent = dict.swipeHintRight;
 
+      const dCard = document.getElementById('discoverCard');
+      if (dCard) {
+        const bL = dCard.querySelector('.swipe-badge-left');
+        const bR = dCard.querySelector('.swipe-badge-right');
+        if (bL) bL.textContent = state.lang === 'tr' ? '✕ PAS' : '✕ PASS';
+        if (bR) bR.textContent = state.lang === 'tr' ? '♥ BEĞEN' : '♥ LIKE';
+      }
+      const sCard = document.getElementById('swipeCardBox');
+      if (sCard) {
+        const bL = sCard.querySelector('.swipe-badge-left');
+        const bR = sCard.querySelector('.swipe-badge-right');
+        if (bL) bL.textContent = state.lang === 'tr' ? '✕ PAS' : '✕ SKIP';
+        if (bR) bR.textContent = state.lang === 'tr' ? '♥ İZLE' : '♥ WATCH';
+      }
+
+      document.getElementById('matchesStripLabel').textContent = dict.matchesStripLabel;
       document.getElementById('vibeHeading').textContent = dict.vibeHeading;
       document.getElementById('loadDemoBtn').textContent = dict.loadDemoBtn;
+      const vibeWrap = document.getElementById('vibeButtons');
+      vibeWrap.innerHTML = dict.vibes.map(v => {
+        const active = state.vibe === v.id;
+        return `<button type="button" onclick="setVibe('${v.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-lb-orange text-white border-lb-orange' : 'bg-white/[0.04] text-lb-muted border-white/[0.1] hover:text-lb-text'}">${v.label}</button>`;
+      }).join('');
+
       document.getElementById('personALabel').textContent = dict.personALabel;
       document.getElementById('personBLabel').textContent = dict.personBLabel;
       document.getElementById('csvLabelA').textContent = dict.csvLabel;
@@ -2975,25 +2894,56 @@
       document.getElementById('manualInputB').placeholder = dict.manualPlaceholder;
       document.getElementById('modeWheelBtn').textContent = dict.modeWheel;
       document.getElementById('modeSwipeBtn').textContent = dict.modeSwipe;
-      document.querySelector('[data-pool-filter="all"]').textContent = dict.poolAll;
-      document.querySelector('[data-pool-filter="shared"]').textContent = dict.poolShared;
-      document.querySelector('[data-pool-filter="watchlist"]').textContent = dict.poolWatchlist;
+      document.querySelectorAll('.pool-filter-btn').forEach(btn => {
+        const f = btn.dataset.poolFilter;
+        btn.textContent = f === 'all' ? dict.poolAll : f === 'shared' ? dict.poolShared : dict.poolWatchlist;
+      });
       document.getElementById('quickFilmInput').placeholder = dict.quickPlaceholder;
       document.getElementById('quickFilmAddBtn').textContent = dict.quickAddBtn;
       document.getElementById('spinBtn').textContent = dict.spinBtn;
       document.getElementById('spinAgainInlineBtn').textContent = dict.spinAgainBtn;
       document.getElementById('spinAgainModalBtn').textContent = dict.spinAgainBtn;
       document.getElementById('closeWinnerModalBtn').textContent = dict.closeBtn;
+      document.getElementById('swipeHintLeft').textContent = dict.movieHintLeft;
+      document.getElementById('swipeHintRight').textContent = dict.movieHintRight;
       document.getElementById('swipeRestartBtn').textContent = dict.swipeRestart;
 
       document.getElementById('winnerInlineBadge').textContent = dict.winnerBadge;
-      document.getElementById('winnerModalLabel').textContent = dict.winnerBadge;
+      document.getElementById('winnerModalBadge').textContent = dict.winnerBadge;
       document.getElementById('icebreakerLabel').textContent = dict.icebreakerLabel;
       document.getElementById('copyIcebreakerBtn').textContent = dict.copyBtn;
       document.getElementById('oneLinerLabel').textContent = dict.oneLinerLabel;
       document.getElementById('oneLinerInput').placeholder = dict.oneLinerPlaceholder;
       document.getElementById('saveToDiaryBtn').textContent = dict.saveToDiaryBtn;
 
+      document.getElementById('profileBackText').textContent = dict.profileBackBtn;
+      document.getElementById('profileHeading').textContent = dict.profileHeading;
+      document.getElementById('profileSubheading').textContent = dict.profileSubheading;
+      document.getElementById('profileNameLabel').textContent = dict.profileNameLabel;
+      document.getElementById('profileAgeLabel').textContent = dict.profileAgeLabel;
+      document.getElementById('profileCityLabel').textContent = dict.profileCityLabel;
+      document.getElementById('profileBioLabel').textContent = dict.profileBioLabel;
+      document.getElementById('profileGenderLabel').textContent = dict.profileGenderLabel;
+      document.getElementById('profileInterestedLabel').textContent = dict.profileInterestedLabel;
+      document.getElementById('profileGoalLabel').textContent = dict.profileGoalLabel;
+      document.getElementById('profileJobLabel').textContent = dict.profileJobLabel;
+      document.getElementById('profileSchoolLabel').textContent = dict.profileSchoolLabel;
+      document.getElementById('profileHeightLabel').textContent = dict.profileHeightLabel;
+      document.getElementById('profileJobInput').placeholder = dict.profileJobPlaceholder;
+      document.getElementById('profileSchoolInput').placeholder = dict.profileSchoolPlaceholder;
+      document.getElementById('profileStyleLabel').textContent = dict.profileStyleLabel;
+      document.getElementById('profileGenresLabel').textContent = dict.profileGenresLabel;
+      document.getElementById('profileQuizHint').textContent = dict.profileQuizHint;
+      document.getElementById('saveProfileBtn').textContent = dict.saveProfileBtn;
+
+      document.getElementById('top4Heading').textContent = dict.top4Heading;
+      document.getElementById('top4Subheading').textContent = dict.top4Subheading;
+      document.getElementById('top4TitleA').textContent = `${state.userProfile.name || 'Ben'} — Top 4`;
+      document.getElementById('top4InputA').placeholder = dict.top4Placeholder;
+
+      document.getElementById('privateMatchesHeading').textContent = dict.privateMatchesHeading;
+      document.getElementById('privateMatchesSubheading').textContent = dict.privateMatchesSubheading;
+      document.getElementById('matchedOpenWheelBtn').textContent = dict.matchedOpenWheelBtn;
       document.getElementById('compatHeading').textContent = dict.compatHeading;
       document.getElementById('personalityLabel').textContent = dict.personalityLabel;
       document.getElementById('commonLoveLabel').textContent = dict.commonLoveLabel;
@@ -3004,24 +2954,6 @@
       document.getElementById('storyMovieTag').textContent = dict.storyMovieTag;
       document.getElementById('storyPromptLabel').textContent = dict.storyPromptLabel;
 
-      document.getElementById('profileHeading').textContent = dict.profileHeading;
-      document.getElementById('profileSubheading').textContent = dict.profileSubheading;
-      document.getElementById('profileNameLabel').textContent = dict.profileNameLabel;
-      document.getElementById('profileAgeLabel').textContent = dict.profileAgeLabel;
-      document.getElementById('profileCityLabel').textContent = dict.profileCityLabel;
-      document.getElementById('profileBioLabel').textContent = dict.profileBioLabel;
-      document.getElementById('profileStyleLabel').textContent = dict.profileStyleLabel;
-      document.getElementById('profileGenresLabel').textContent = dict.profileGenresLabel;
-      document.getElementById('profileQuizHint').textContent = dict.profileQuizHint;
-      document.getElementById('saveProfileBtn').textContent = dict.saveProfileBtn;
-      document.getElementById('profileBackText').textContent = dict.profileBackBtn;
-      document.getElementById('top4Heading').textContent = dict.top4Heading;
-      document.getElementById('top4Subheading').textContent = dict.top4Subheading;
-      document.getElementById('top4TitleA').textContent = `${state.userProfile.name || dict.personALabel} — Top 4`;
-      document.getElementById('top4InputA').placeholder = dict.top4Placeholder;
-      document.getElementById('privateMatchesHeading').textContent = dict.privateMatchesHeading;
-      document.getElementById('privateMatchesSubheading').textContent = dict.privateMatchesSubheading;
-      document.getElementById('matchedOpenWheelBtn').textContent = dict.matchedOpenWheelBtn;
       document.getElementById('diaryHeading').textContent = dict.diaryHeading;
       document.getElementById('diarySubheading').textContent = dict.diarySubheading;
       document.getElementById('diaryManualInput').placeholder = dict.diaryManualPlaceholder;
@@ -3032,55 +2964,70 @@
       document.getElementById('guideModalNote').textContent = dict.guideNote;
       document.getElementById('guideDoneBtn').textContent = dict.guideDone;
 
-      const vibeWrap = document.getElementById('vibeButtons');
-      vibeWrap.innerHTML = '';
-      dict.vibes.forEach(v => {
-        const active = state.vibe === v.id;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-lb-green text-lb-bg border-lb-green' : 'bg-black/35 text-lb-muted border-white/[0.1] hover:text-lb-text'}`;
-        btn.textContent = v.label;
-        btn.addEventListener('click', () => {
-          state.vibe = v.id;
-          applyLanguage();
-        });
-        vibeWrap.appendChild(btn);
-      });
-
-      setViewMode(state.viewMode);
+      document.getElementById('authModalTitle').textContent = dict.authModalTitle;
+      document.getElementById('authModalSub').textContent = dict.authModalSub;
+      document.getElementById('authNameLabel').textContent = dict.authNameLabel;
+      document.getElementById('authEmailLabel').textContent = dict.authEmailLabel;
+      document.getElementById('authPasswordLabel').textContent = dict.authPasswordLabel;
+      document.getElementById('authAgeLabel').textContent = dict.profileAgeLabel;
+      document.getElementById('authHeightLabel').textContent = dict.profileHeightLabel;
+      document.getElementById('authCityLabel').textContent = dict.profileCityLabel;
+      document.getElementById('authGenderLabel').textContent = dict.profileGenderLabel;
+      document.getElementById('authInterestedLabel').textContent = dict.profileInterestedLabel;
+      document.getElementById('authGoalLabel').textContent = dict.profileGoalLabel;
+      document.getElementById('authJobLabel').textContent = dict.profileJobLabel;
+      document.getElementById('authSchoolLabel').textContent = dict.profileSchoolLabel;
+      document.getElementById('authBioLabel').textContent = dict.profileBioLabel;
+      document.getElementById('authJobInput').placeholder = dict.profileJobPlaceholder;
+      document.getElementById('authSchoolInput').placeholder = dict.profileSchoolPlaceholder;
+      const fillAuthSelect = (id, options, selectedVal) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        sel.innerHTML = options.map(o => `<option value="${o.id}" ${o.id === (selectedVal || '') ? 'selected' : ''}>${o.label}</option>`).join('');
+      };
+      fillAuthSelect('authGenderInput', dict.genderOptions, state.userProfile.gender || '');
+      fillAuthSelect('authInterestedInput', dict.interestedOptions, state.userProfile.interestedIn || 'everyone');
+      fillAuthSelect('authGoalInput', dict.goalOptions, state.userProfile.goal || '');
+      setAuthMode(state.authMode);
+      updateAuthUI();
       setPoolFilter(state.poolFilter);
-      renderMatchesStrip();
-      renderDiscoverCard();
+      setViewMode(state.viewMode);
       renderProfileForm();
-      renderTop4();
+      renderTop4A();
+      renderDiscoverCard();
       renderPrivateMatchesSection();
-      updateCompatibilityUI();
-      updateDiaryControlsUI();
       renderDiary();
-
-      if (state.winner) fetchTmdbDetails(state.winner);
     }
 
+    window.setVibe = function(id) {
+      state.vibe = id;
+      applyLanguage();
+      updateCompatibilityUI();
+    };
+
     // =========================================================
-    // INIT EVENT LISTENERS
+    // INITIALIZATION
     // =========================================================
     document.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('personAName').value = state.userProfile.name || 'Eren';
       document.getElementById('personBName').value = 'Deniz';
 
-      // Auth Modal Events
+      // Auth Modal Controls
       const authModal = document.getElementById('authModal');
       document.getElementById('authOpenBtn').addEventListener('click', () => {
-        if (state.authUser) {
-          setMainTab('profile');
-        } else {
-          setAuthMode('login');
-          authModal.classList.remove('hidden');
-        }
+        setAuthMode(state.authUser ? 'login' : state.authMode);
+        authModal.classList.remove('hidden');
       });
       document.getElementById('closeAuthBtn').addEventListener('click', () => authModal.classList.add('hidden'));
       document.getElementById('authTabLogin').addEventListener('click', () => setAuthMode('login'));
       document.getElementById('authTabSignup').addEventListener('click', () => setAuthMode('signup'));
+      document.getElementById('authBackBtn').addEventListener('click', () => {
+        if (state.authMode === 'signup' && state.authStep > 1) {
+          state.authStep--;
+          document.getElementById('authErrorMsg').classList.add('hidden');
+          renderAuthStepUI();
+        }
+      });
 
       document.getElementById('authSubmitBtn').addEventListener('click', async () => {
         if (!supabaseClient) return;
@@ -3089,6 +3036,26 @@
         const name = document.getElementById('authNameInput').value.trim();
         const errEl = document.getElementById('authErrorMsg');
         errEl.classList.add('hidden');
+
+        if (state.authMode === 'signup' && state.authStep < 3) {
+          if (state.authStep === 1 && (!name || !email || !password)) {
+            errEl.textContent = state.lang === 'tr' ? 'Ad, e-posta ve şifre gerekli.' : 'Name, email, and password are required.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (state.authStep === 2) {
+            const ageVal = parseInt(document.getElementById('authAgeInput').value, 10);
+            if (!ageVal || ageVal < 18) {
+              errEl.textContent = state.lang === 'tr' ? 'Lütfen geçerli bir yaş gir (18+).' : 'Please enter a valid age (18+).';
+              errEl.classList.remove('hidden');
+              return;
+            }
+          }
+          state.authStep++;
+          renderAuthStepUI();
+          return;
+        }
+
         if (!email || !password) {
           errEl.textContent = state.lang === 'tr' ? 'E-posta ve şifre gerekli.' : 'Email and password are required.';
           errEl.classList.remove('hidden');
@@ -3098,16 +3065,24 @@
           if (state.authMode === 'signup') {
             const { data, error } = await supabaseClient.auth.signUp({ email, password });
             if (error) throw error;
-            if (name) {
-              state.userProfile.name = name;
-              localStorage.setItem('cinematch_user_profile', JSON.stringify(state.userProfile));
-            }
+            state.userProfile.name = name || state.userProfile.name;
+            state.userProfile.age = parseInt(document.getElementById('authAgeInput').value, 10) || 24;
+            state.userProfile.height = document.getElementById('authHeightInput').value.trim();
+            state.userProfile.city = document.getElementById('authCityInput').value.trim() || 'İstanbul';
+            state.userProfile.gender = document.getElementById('authGenderInput').value;
+            state.userProfile.interestedIn = document.getElementById('authInterestedInput').value;
+            state.userProfile.goal = document.getElementById('authGoalInput').value;
+            state.userProfile.job = document.getElementById('authJobInput').value.trim();
+            state.userProfile.school = document.getElementById('authSchoolInput').value.trim();
+            state.userProfile.bio = document.getElementById('authBioInput').value.trim();
+            localStorage.setItem('cinematch_user_profile', JSON.stringify(state.userProfile));
             if (data.user) {
               state.authUser = data.user;
               await syncUserProfileToSupabase();
               await loadCloudDataForUser();
             }
             authModal.classList.add('hidden');
+            setMainTab('profile');
             showToast(I18N[state.lang].authSuccessSignup);
           } else {
             const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
@@ -3307,6 +3282,12 @@
         state.userProfile.age = parseInt(document.getElementById('profileAgeInput').value, 10) || 24;
         state.userProfile.city = document.getElementById('profileCityInput').value.trim() || 'İstanbul';
         state.userProfile.bio = document.getElementById('profileBioInput').value.trim();
+        state.userProfile.gender = document.getElementById('profileGenderInput').value;
+        state.userProfile.interestedIn = document.getElementById('profileInterestedInput').value;
+        state.userProfile.goal = document.getElementById('profileGoalInput').value;
+        state.userProfile.job = document.getElementById('profileJobInput').value.trim();
+        state.userProfile.school = document.getElementById('profileSchoolInput').value.trim();
+        state.userProfile.height = document.getElementById('profileHeightInput').value.trim();
         localStorage.setItem('cinematch_user_profile', JSON.stringify(state.userProfile));
         document.getElementById('personAName').value = state.userProfile.name;
         document.getElementById('top4TitleA').textContent = `${state.userProfile.name} — Top 4`;
