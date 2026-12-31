@@ -8,18 +8,18 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Supabase JS v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Fonts: Plus Jakarta Sans + Playfair Display + Space Grotesk (Logo) -->
+  <!-- Fonts: DM Sans + Bricolage Grotesque + Space Grotesk (Logo) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            serif: ['"Playfair Display"', 'Georgia', 'serif'],
-            brand: ['"Space Grotesk"', '"Plus Jakarta Sans"', 'sans-serif']
+            sans: ['"DM Sans"', 'sans-serif'],
+            serif: ['"Bricolage Grotesque"', 'sans-serif'],
+            brand: ['"Space Grotesk"', '"DM Sans"', 'sans-serif']
           },
           colors: {
             // Mapped to "Kadife Sinema" (Warm Dark / A24 & MUBI) palette
@@ -46,15 +46,15 @@
         radial-gradient(circle at 50% 92%, rgba(136, 19, 55, 0.18), transparent 45%),
         #0c0b0e;
       color: #f5f0e8;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'DM Sans', sans-serif;
       min-height: 100vh;
       -webkit-tap-highlight-color: transparent;
     }
     h1, h2, h3, .font-display {
-      font-family: 'Playfair Display', Georgia, serif;
+      font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif;
     }
     .font-brand {
-      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif !important;
+      font-family: 'Space Grotesk', 'DM Sans', sans-serif !important;
       letter-spacing: -0.03em;
     }
     /* Prevent iOS Safari auto-zoom on input focus without altering desktop */
@@ -234,14 +234,6 @@
       <div class="text-center space-y-1">
         <h2 id="discoverHeading" class="text-2xl sm:text-3xl font-bold text-lb-text tracking-tight"></h2>
         <p id="discoverSubheading" class="text-xs sm:text-sm text-lb-muted"></p>
-      </div>
-
-      <!-- Remaining badge -->
-      <div class="flex justify-center">
-        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-lb-green/10 border border-lb-green/25 text-lb-muted">
-          <span>🎬</span>
-          <span id="discoverCountBadge" class="text-lb-green">0</span>
-        </span>
       </div>
 
       <!-- Active Profile Card Stage -->
@@ -2216,7 +2208,7 @@
         ctx.rotate(start + slice / 2);
         ctx.textAlign = 'right';
         ctx.fillStyle = '#f5f0e8';
-        ctx.font = 'bold 11px "Plus Jakarta Sans", sans-serif';
+        ctx.font = 'bold 11px "DM Sans", sans-serif';
         const label = item.title.length > 18 ? item.title.slice(0, 17) + '…' : item.title;
         ctx.fillText(label, r - 12, 4);
         ctx.restore();
@@ -2771,19 +2763,19 @@
       ctx.fillText('CineMatch', 360, 220);
 
       ctx.fillStyle = '#f5f0e8';
-      ctx.font = 'bold 34px "Plus Jakarta Sans", sans-serif';
+      ctx.font = 'bold 34px "Bricolage Grotesque", sans-serif';
       ctx.fillText(document.getElementById('storyPreviewNames').textContent || 'CineMatch', 360, 420);
 
       ctx.fillStyle = '#e5b869';
-      ctx.font = 'bold 120px "Plus Jakarta Sans", sans-serif';
+      ctx.font = 'bold 120px "Bricolage Grotesque", sans-serif';
       ctx.fillText(document.getElementById('storyPreviewScore').textContent || '85%', 360, 580);
 
       ctx.fillStyle = '#f43f5e';
-      ctx.font = 'bold 30px "Plus Jakarta Sans", sans-serif';
+      ctx.font = 'bold 30px "DM Sans", sans-serif';
       ctx.fillText(document.getElementById('storyPreviewMovie').textContent || '', 360, 720);
 
       ctx.fillStyle = '#b5aba2';
-      ctx.font = '24px "Plus Jakarta Sans", sans-serif';
+      ctx.font = '24px "DM Sans", sans-serif';
       ctx.fillText(document.getElementById('storyPreviewStarter').textContent || '', 360, 820);
 
       const link = document.createElement('a');
