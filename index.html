@@ -1011,6 +1011,7 @@
         city: 'Kadıköy, İstanbul',
         initial: 'D',
         style: 'mainstream',
+        goal: 'serious',
         genres: ['scifi', 'thriller', 'drama'],
         archetypeTr: 'Sci-Fi Bağımlısı',
         archetypeEn: 'Sci-Fi Addict',
@@ -1029,6 +1030,7 @@
         city: 'Beşiktaş, İstanbul',
         initial: 'E',
         style: 'arthouse',
+        goal: 'casual',
         genres: ['drama', 'romance', 'scifi'],
         archetypeTr: 'Arthouse Romantiği',
         archetypeEn: 'Arthouse Romantic',
@@ -1053,6 +1055,7 @@
         city: 'Alsancak, İzmir',
         initial: 'K',
         style: 'cult',
+        goal: 'friends',
         genres: ['crime', 'thriller', 'drama'],
         archetypeTr: 'Kült Klasik Avcısı',
         archetypeEn: 'Cult Classic Hunter',
@@ -1077,6 +1080,7 @@
         city: 'Çankaya, Ankara',
         initial: 'L',
         style: 'cult',
+        goal: 'serious',
         genres: ['thriller', 'horror', 'crime'],
         archetypeTr: 'Modern Gerilim Sever',
         archetypeEn: 'Modern Thriller Fan',
@@ -1553,18 +1557,108 @@
     }
 
     function computeCompatibility(profile) {
-      if (!profile) return 75;
-      const myGenres = new Set(state.userProfile.genres || []);
-      const theirGenres = profile.genres || [];
-      let score = 58;
-      if (state.userProfile.style && profile.style === state.userProfile.style) score += 16;
-      const overlap = theirGenres.filter(g => myGenres.has(g)).length;
-      score += Math.min(20, overlap * 7);
-      const myFilms = new Set([...(state.personA.films || []).map(f => normalizeTitle(f.title)), ...(state.top4A || []).map(f => normalizeTitle(typeof f === 'string' ? f : f.title))]);
-      const theirFilms = [...(profile.films || []).map(f => normalizeTitle(f.title)), ...(profile.top4 || []).map(f => normalizeTitle(typeof f === 'string' ? f : f.title))];
-      const filmOverlap = theirFilms.filter(t => t && myFilms.has(t)).length;
-      score += Math.min(18, filmOverlap * 4);
-      return Math.max(48, Math.min(99, score));
+      if (!profile) return 50;
+
+      const u = state.userProfile || {};
+      let score = 0;
+
+      // 1. Top 4 Film Ortaklığı & Sıralama Uyumu (max 28 puan)
+      const myTop4 = (state.top4A || [])
+        .map(f => normalizeTitle(typeof f === 'string' ? f : f.title))
+        .filter(Boolean);
+      const theirTop4 = (profile.top4 || [])
+        .map(f => normalizeTitle(typeof f === 'string' ? f : f.title))
+        .filter(Boolean);
+      if (myTop4.length && theirTop4.length) {
+        let top4Pts = 0;
+        myTop4.forEach((t, idx) => {
+          const otherIdx = theirTop4.indexOf(t);
+          if (otherIdx !== -1) {
+            top4Pts += 5.5;
+            if (otherIdx === idx) top4Pts += 2; // Aynı sıra bonusu
+          }
+        });
+        score += Math.min(28, top4Pts);
+      } else {
+        score += 10; // Henüz Top 4 girilmediyse nötr başlangıç
+      }
+
+      // 2. Film Türleri / Genres Uyumu (max 22 puan)
+      const myGenres = new Set(u.genres || []);
+      const theirGenres = new Set(profile.genres || []);
+      if (myGenres.size && theirGenres.size) {
+        let overlap = 0;
+        myGenres.forEach(g => { if (theirGenres.has(g)) overlap++; });
+        const denom = Math.max(1, Math.min(myGenres.size, theirGenres.size));
+        score += Math.round((overlap / denom) * 22);
+      } else {
+        score += 9;
+      }
+
+      // 3. İzleme Tarzı / Style (max 14 puan)
+      if (u.style && profile.style) {
+        score += (u.style === profile.style) ? 14 : 4;
+      } else {
+        score += 7;
+      }
+
+      // 4. İlişki Hedefi / Goal (max 14 puan)
+      if (u.goal && profile.goal) {
+        if (u.goal === profile.goal) {
+          score += 14;
+        } else if (
+          (u.goal === 'serious' && profile.goal === 'casual') ||
+          (u.goal === 'casual' && profile.goal === 'serious')
+        ) {
+          score += 3;
+        } else {
+          score += 6;
+        }
+      } else {
+        score += 7;
+      }
+
+      // 5. Film Kütüphanesi & Puan Yakınlığı (max 14 puan)
+      const myFilms = state.personA.films || [];
+      const theirFilms = profile.films || [];
+      if (myFilms.length && theirFilms.length) {
+        const theirMap = {};
+        theirFilms.forEach(f => {
+          const k = normalizeTitle(f.title);
+          if (k) theirMap[k] = f;
+        });
+        let sharedCount = 0;
+        let closeRatingCount = 0;
+        const seenShared = new Set();
+        myFilms.forEach(fa => {
+          const k = normalizeTitle(fa.title);
+          if (!k || seenShared.has(k) || !theirMap[k]) return;
+          seenShared.add(k);
+          sharedCount++;
+          const fb = theirMap[k];
+          if (fa.rating != null && fb.rating != null && Math.abs(fa.rating - fb.rating) <= 1) {
+            closeRatingCount++;
+          }
+        });
+        score += Math.min(10, sharedCount * 2.5) + Math.min(4, closeRatingCount * 1.5);
+      } else {
+        score += 5;
+      }
+
+      // 6. Şehir / Konum Yakınlığı (max 8 puan)
+      const myCity = String(u.city || '').toLocaleLowerCase('tr-TR').trim();
+      const theirCity = String(profile.city || '').toLocaleLowerCase('tr-TR').trim();
+      if (myCity && theirCity) {
+        if (myCity === theirCity || theirCity.includes(myCity) || myCity.includes(theirCity)) {
+          score += 8;
+        } else {
+          score += 2;
+        }
+      } else {
+        score += 4;
+      }
+
+      return Math.max(25, Math.min(99, Math.round(score)));
     }
 
     function parseCsvText(text) {
@@ -1808,6 +1902,12 @@
             city: p.city || 'İstanbul',
             initial: (p.name || 'C').charAt(0).toUpperCase(),
             style: p.style || 'mainstream',
+            goal: p.goal || '',
+            gender: p.gender || '',
+            interestedIn: p.interested_in || p.interestedIn || 'everyone',
+            job: p.job || '',
+            school: p.school || '',
+            height: p.height || '',
             genres: Array.isArray(p.genres) ? p.genres : [],
             archetypeTr: 'CineMatch Üyesi',
             archetypeEn: 'CineMatch Member',
