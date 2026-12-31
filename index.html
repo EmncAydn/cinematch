@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>CineMatch</title>
+  <!-- PWA & Mobile App Meta Tags -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <meta name="theme-color" content="#0c0b0e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CineMatch" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Supabase JS v2 -->
@@ -38,12 +47,18 @@
     };
   </script>
   <style>
+    :root {
+      --neon-gold: #f7c86a;
+      --neon-coral: #f56d57;
+      --neon-rose: #f43f5e;
+      --neon-grad: linear-gradient(135deg, #f7c86a 0%, #f56d57 52%, #f43f5e 100%);
+    }
     body {
       background:
-        radial-gradient(circle at 15% 8%, rgba(225, 29, 72, 0.16), transparent 40%),
-        radial-gradient(circle at 86% 12%, rgba(229, 184, 105, 0.10), transparent 36%),
-        radial-gradient(circle at 50% 92%, rgba(136, 19, 55, 0.18), transparent 45%),
-        #0c0b0e;
+        radial-gradient(circle at 18% 10%, rgba(247, 200, 106, 0.11), transparent 36%),
+        radial-gradient(circle at 84% 12%, rgba(244, 63, 94, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 94%, rgba(245, 109, 87, 0.10), transparent 46%),
+        #09090b;
       color: #f5f0e8;
       font-family: 'DM Sans', sans-serif;
       min-height: 100vh;
@@ -56,118 +71,109 @@
       font-family: 'Space Grotesk', 'DM Sans', sans-serif !important;
       letter-spacing: -0.03em;
     }
+    .neon-text {
+      background: var(--neon-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .neon-glow-btn {
+      background: var(--neon-grad);
+      box-shadow: 0 8px 28px rgba(244, 63, 94, 0.32), 0 0 18px rgba(247, 200, 106, 0.18);
+    }
+    .neon-glow-btn:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 10px 32px rgba(244, 63, 94, 0.42), 0 0 24px rgba(247, 200, 106, 0.25);
+    }
     @media (max-width: 639px) {
       input, textarea, select {
         font-size: 16px !important;
       }
     }
     .glass-card {
-      background: rgba(24, 20, 26, 0.82);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(229, 184, 105, 0.14);
-      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.5);
+      background: linear-gradient(160deg, rgba(32, 30, 36, 0.90), rgba(17, 16, 20, 0.92));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(245, 109, 87, 0.20);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(247, 200, 106, 0.06) inset;
     }
     .soft-panel {
-      background: rgba(255, 248, 240, 0.03);
-      border: 1px solid rgba(229, 184, 105, 0.10);
+      background: rgba(255, 248, 240, 0.035);
+      border: 1px solid rgba(247, 200, 106, 0.14);
     }
+
+    /* Swipe Cards & Badges */
     .swipe-card {
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
       touch-action: pan-y;
       user-select: none;
       -webkit-user-select: none;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
       cursor: grab;
     }
-    .swipe-card:active {
+    .swipe-card.is-dragging {
+      transition: none;
       cursor: grabbing;
     }
-    .swipe-card.is-dragging {
-      transition: none !important;
+    .swipe-card.swipe-left {
+      transform: translateX(-140%) rotate(-18deg) !important;
+      opacity: 0;
+    }
+    .swipe-card.swipe-right {
+      transform: translateX(140%) rotate(18deg) !important;
+      opacity: 0;
     }
     .swipe-badge-left,
     .swipe-badge-right {
       opacity: 0;
-      transition: opacity 0.15s ease;
       pointer-events: none;
+      transition: opacity 0.12s ease;
     }
-    .swipe-left {
-      transform: translateX(-120%) rotate(-14deg);
-      opacity: 0;
-    }
-    .swipe-right {
-      transform: translateX(120%) rotate(14deg);
-      opacity: 0;
-    }
+
+    /* Top 4 Drag & Swap Animations */
     .top4-slot {
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
     .top4-slot.is-dragging {
       opacity: 0.45;
       transform: scale(0.94);
     }
     .top4-slot.is-drag-over {
-      transform: scale(1.06);
-      border-color: #e5b869 !important;
-      box-shadow: 0 0 18px rgba(229, 184, 105, 0.45);
+      border-color: #f7c86a !important;
+      box-shadow: 0 0 0 2px rgba(247, 200, 106, 0.55);
+      transform: scale(1.04);
     }
-    @keyframes top4Swap {
-      0% { transform: scale(0.88); box-shadow: 0 0 0 rgba(229, 184, 105, 0); }
-      55% { transform: scale(1.06); box-shadow: 0 0 22px rgba(229, 184, 105, 0.55); }
-      100% { transform: scale(1); box-shadow: 0 0 0 rgba(229, 184, 105, 0); }
+    @keyframes top4SwapPop {
+      0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(247, 200, 106, 0.7); }
+      55% { transform: scale(1.06); box-shadow: 0 0 22px 4px rgba(247, 200, 106, 0.45); }
+      100% { transform: scale(1); box-shadow: none; }
     }
     .top4-swap-anim {
-      animation: top4Swap 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: top4SwapPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    @keyframes eeFade {
-      0% { opacity: 0; transform: scale(0.88); }
-      15% { opacity: 1; transform: scale(1); }
-      85% { opacity: 1; transform: scale(1); }
-      100% { opacity: 0; transform: scale(1.06); }
+
+    /* Easter Egg Animations */
+    @keyframes eePopSpin {
+      0% { transform: scale(0.2) rotate(0deg); opacity: 0; }
+      30% { transform: scale(1.1) rotate(360deg); opacity: 1; }
+      100% { transform: scale(0.95) rotate(1080deg); opacity: 0; }
     }
-    @keyframes duneWorm {
-      0% { transform: translateY(115%) scale(0.85); opacity: 0; }
-      25% { transform: translateY(15%) scale(1.05); opacity: 1; }
-      75% { transform: translateY(10%) scale(1); opacity: 1; }
-      100% { transform: translateY(120%) scale(0.9); opacity: 0; }
+    @keyframes eeKatanaSlash {
+      0% { transform: translateX(-120%) rotate(-12deg); opacity: 0; }
+      35% { opacity: 1; }
+      100% { transform: translateX(120%) rotate(-12deg); opacity: 0; }
     }
-    @keyframes spinTotem {
-      0% { transform: rotate(0deg) scale(0.6); opacity: 0; }
-      20% { transform: rotate(240deg) scale(1.05); opacity: 1; }
-      80% { transform: rotate(1080deg) scale(1); opacity: 1; }
-      100% { transform: rotate(1440deg) scale(0.8); opacity: 0; }
+    @keyframes eePetalFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(540deg); opacity: 0; }
     }
-    @keyframes katanaSlash {
-      0% { transform: translate(-110%, -110%) rotate(45deg); opacity: 0; }
-      25% { transform: translate(0, 0) rotate(45deg); opacity: 1; }
-      75% { transform: translate(0, 0) rotate(45deg); opacity: 1; }
-      100% { transform: translate(110%, 110%) rotate(45deg); opacity: 0; }
+    @keyframes eeFloatFade {
+      0% { transform: scale(0.5); opacity: 0; }
+      35% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 0; }
     }
-    @keyframes petalFall {
-      0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
-      15% { opacity: 0.95; }
-      100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
-    }
-    @keyframes ringPulse {
-      0% { transform: scale(0.5); opacity: 0; filter: drop-shadow(0 0 0 rgba(255, 170, 0, 0)); }
-      30% { transform: scale(1.08); opacity: 1; filter: drop-shadow(0 0 32px rgba(255, 170, 0, 0.9)); }
-      80% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 24px rgba(255, 140, 0, 0.85)); }
-      100% { transform: scale(1.25); opacity: 0; }
-    }
-    @keyframes soapGlitch {
-      0%, 100% { transform: translate(0, 0); opacity: 0.95; }
-      20% { transform: translate(-4px, 3px); opacity: 1; }
-      40% { transform: translate(4px, -2px); opacity: 0.85; }
-      60% { transform: translate(-3px, -3px); opacity: 1; }
-      80% { transform: translate(3px, 2px); opacity: 0.9; }
-    }
-    .ee-dune { animation: duneWorm 2.6s ease-in-out forwards; }
-    .ee-totem { animation: spinTotem 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .ee-katana { animation: katanaSlash 2.2s ease-in-out forwards; }
-    .ee-ring { animation: ringPulse 2.8s ease-in-out forwards; }
-    .ee-soap { animation: soapGlitch 0.55s ease-in-out infinite; }
-    .ee-fade { animation: eeFade 2.8s ease-in-out forwards; }
-    .ee-petal { animation: petalFall 3s linear forwards; }
+    .ee-totem { animation: eePopSpin 2.6s ease-in-out forwards; }
+    .ee-katana { animation: eeKatanaSlash 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .ee-petal { animation: eePetalFall 2.6s linear forwards; }
+    .ee-dune, .ee-ring, .ee-soap, .ee-fade { animation: eeFloatFade 2.6s ease-in-out forwards; }
   </style>
 </head>
 <body class="overflow-x-hidden pb-20 md:pb-0">
@@ -193,13 +199,12 @@
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
         <button type="button" data-main-tab="profile" class="main-tab-btn hidden md:flex shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition whitespace-nowrap items-center gap-1 border border-white/[0.1]"></button>
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="flex items-center gap-1 shrink-0">
-            <span class="w-2.5 h-2.5 rounded-full bg-lb-blue shadow-[0_0_8px_rgba(225,29,72,0.7)]"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-lb-green shadow-[0_0_8px_rgba(229,184,105,0.6)]"></span>
+          <div class="w-8 h-8 rounded-xl bg-[#161519] border border-white/10 shadow-[0_0_16px_rgba(244,63,94,0.28)] flex items-center justify-center shrink-0 overflow-hidden">
+            <img src="./icon.png" alt="CineMatch" class="w-full h-full object-cover" />
           </div>
           <div class="min-w-0">
             <h1 class="font-brand text-xl sm:text-2xl font-bold text-lb-text leading-none">
-              Cine<span class="text-lb-green">Match</span>
+              Cine<span class="neon-text">Match</span>
             </h1>
           </div>
         </div>
