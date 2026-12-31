@@ -1,0 +1,3397 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CineMatch</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Fonts: Plus Jakarta Sans + Playfair Display + Space Grotesk (Logo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            brand: ['"Space Grotesk"', '"Plus Jakarta Sans"', 'sans-serif']
+          },
+          colors: {
+            // Mapped to "Kadife Sinema" (Warm Dark / A24 & MUBI) palette
+            lb: {
+              bg: '#0c0b0e',
+              surface: '#161318',
+              card: '#221c24',
+              text: '#f5f0e8',
+              muted: '#b5aba2',
+              green: '#e5b869',   // Soft Gold (primary positive / compat)
+              orange: '#f43f5e',  // Rose / Wine accent
+              blue: '#e11d48'     // Deep Wine Red accent
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 15% 8%, rgba(225, 29, 72, 0.16), transparent 40%),
+        radial-gradient(circle at 86% 12%, rgba(229, 184, 105, 0.10), transparent 36%),
+        radial-gradient(circle at 50% 92%, rgba(136, 19, 55, 0.18), transparent 45%),
+        #0c0b0e;
+      color: #f5f0e8;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    .font-brand {
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif !important;
+      letter-spacing: -0.03em;
+    }
+    /* Prevent iOS Safari auto-zoom on input focus without altering desktop */
+    @media (max-width: 639px) {
+      input, textarea, select {
+        font-size: 16px !important;
+      }
+    }
+    .glass-card {
+      background: rgba(24, 20, 26, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(229, 184, 105, 0.14);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.5);
+    }
+    .soft-panel {
+      background: rgba(255, 248, 240, 0.03);
+      border: 1px solid rgba(229, 184, 105, 0.10);
+    }
+    /* Swipe Card Animations */
+    .swipe-card {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+    .swipe-card:active {
+      cursor: grabbing;
+    }
+    .swipe-card.is-dragging {
+      transition: none !important;
+    }
+    .swipe-badge-left,
+    .swipe-badge-right {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      pointer-events: none;
+    }
+    .swipe-left {
+      transform: translateX(-120%) rotate(-14deg);
+      opacity: 0;
+    }
+    .swipe-right {
+      transform: translateX(120%) rotate(14deg);
+      opacity: 0;
+    }
+    /* Easter Egg Animations */
+    @keyframes eeFade {
+      0% { opacity: 0; transform: scale(0.88); }
+      15% { opacity: 1; transform: scale(1); }
+      85% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.06); }
+    }
+    @keyframes duneWorm {
+      0% { transform: translateY(115%) scale(0.85); opacity: 0; }
+      25% { transform: translateY(15%) scale(1.05); opacity: 1; }
+      75% { transform: translateY(10%) scale(1); opacity: 1; }
+      100% { transform: translateY(120%) scale(0.9); opacity: 0; }
+    }
+    @keyframes spinTotem {
+      0% { transform: rotate(0deg) scale(0.6); opacity: 0; }
+      20% { transform: rotate(240deg) scale(1.05); opacity: 1; }
+      80% { transform: rotate(1080deg) scale(1); opacity: 1; }
+      100% { transform: rotate(1440deg) scale(0.8); opacity: 0; }
+    }
+    @keyframes katanaSlash {
+      0% { transform: translate(-110%, -110%) rotate(45deg); opacity: 0; }
+      25% { transform: translate(0, 0) rotate(45deg); opacity: 1; }
+      75% { transform: translate(0, 0) rotate(45deg); opacity: 1; }
+      100% { transform: translate(110%, 110%) rotate(45deg); opacity: 0; }
+    }
+    @keyframes petalFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.95; }
+      100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+    }
+    @keyframes ringPulse {
+      0% { transform: scale(0.5); opacity: 0; filter: drop-shadow(0 0 0 rgba(255, 170, 0, 0)); }
+      30% { transform: scale(1.08); opacity: 1; filter: drop-shadow(0 0 32px rgba(255, 170, 0, 0.9)); }
+      80% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 24px rgba(255, 140, 0, 0.85)); }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    @keyframes soapGlitch {
+      0%, 100% { transform: translate(0, 0); opacity: 0.95; }
+      20% { transform: translate(-4px, 3px); opacity: 1; }
+      40% { transform: translate(4px, -2px); opacity: 0.85; }
+      60% { transform: translate(-3px, -3px); opacity: 1; }
+      80% { transform: translate(3px, 2px); opacity: 0.9; }
+    }
+    .ee-dune { animation: duneWorm 2.6s ease-in-out forwards; }
+    .ee-totem { animation: spinTotem 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .ee-katana { animation: katanaSlash 2.2s ease-in-out forwards; }
+    .ee-ring { animation: ringPulse 2.8s ease-in-out forwards; }
+    .ee-soap { animation: soapGlitch 0.55s ease-in-out infinite; }
+    .ee-fade { animation: eeFade 2.8s ease-in-out forwards; }
+    .ee-petal { animation: petalFall 3s linear forwards; }
+  </style>
+</head>
+<body class="overflow-x-hidden pb-20 md:pb-0">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Easter Egg Visual Overlay -->
+  <div id="easterEggOverlay" class="hidden fixed inset-0 pointer-events-none z-[60] bg-black/55 backdrop-blur-[2px] flex items-center justify-center overflow-hidden"></div>
+
+  <!-- Easter Egg Toast Banner -->
+  <div id="easterEggBanner" class="hidden fixed top-8 left-1/2 -translate-x-1/2 z-[70] max-w-lg w-[92%] glass-card border-2 border-lb-orange rounded-2xl px-5 py-4 text-center shadow-[0_0_40px_rgba(244,63,94,0.45)]">
+    <div id="easterEggBadge" class="text-xs sm:text-sm font-black uppercase tracking-widest text-lb-orange"></div>
+    <p id="easterEggQuote" class="text-sm sm:text-base font-extrabold text-white mt-1"></p>
+  </div>
+
+  <!-- Generic Toast Notification (raised above mobile bottom bar) -->
+  <div id="appToast" class="hidden fixed bottom-24 md:bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-lb-surface border border-lb-green/30 text-xs font-bold text-lb-text shadow-2xl whitespace-nowrap max-w-[92vw] truncate"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-lb-green/15 bg-lb-bg/88 backdrop-blur-lg">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Left: Desktop Profile Button + Brand -->
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <button type="button" data-main-tab="profile" class="main-tab-btn hidden md:flex shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition whitespace-nowrap items-center gap-1 border border-white/[0.1]"></button>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex items-center gap-1 shrink-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-lb-blue shadow-[0_0_8px_rgba(225,29,72,0.7)]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-lb-green shadow-[0_0_8px_rgba(229,184,105,0.6)]"></span>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-brand text-xl sm:text-2xl font-bold text-lb-text leading-none">
+              Cine<span class="text-lb-green">Match</span>
+            </h1>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Auth Button -->
+        <button id="authOpenBtn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-lb-green/15 hover:bg-lb-green/25 border border-lb-green/35 text-[11px] sm:text-xs font-extrabold text-lb-green transition whitespace-nowrap active:scale-95">Giriş Yap</button>
+        <button id="openGuideBtn" type="button" class="hidden sm:flex px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-bold text-lb-text transition items-center gap-1.5">
+          <span>📄</span>
+          <span id="guideBtnText"></span>
+        </button>
+        <!-- TR / EN Language Switcher -->
+        <div class="inline-flex items-center p-0.5 rounded-xl bg-black/40 border border-white/[0.1]" role="group" aria-label="Language">
+          <button type="button" id="langTrBtn" data-lang="tr" class="px-2.5 py-1 rounded-lg text-[11px] font-black transition">TR</button>
+          <button type="button" id="langEnBtn" data-lang="en" class="px-2.5 py-1 rounded-lg text-[11px] font-black transition">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 py-4 sm:py-5 space-y-4 sm:space-y-5">
+
+    <!-- Compact Supabase Account Status Strip -->
+    <section id="cloudStatusBar" class="hidden glass-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-lb-green shrink-0"></span>
+        <span id="cloudStatusText" class="text-xs font-bold text-lb-text truncate"></span>
+      </div>
+      <button id="authSignOutBtn" type="button" class="text-[11px] font-bold text-lb-muted hover:text-red-400 transition px-2.5 py-1 rounded-lg bg-white/[0.05]"></button>
+    </section>
+
+    <!-- Desktop Tab Navigation (hidden on mobile where bottom nav bar is shown) -->
+    <nav id="mainTabBar" class="hidden md:flex items-center justify-center">
+      <div class="inline-flex items-center gap-1 p-1 rounded-2xl bg-black/40 border border-lb-green/15 backdrop-blur-md">
+        <button type="button" data-main-tab="discover" class="main-tab-btn px-5 py-2 rounded-xl text-sm font-extrabold transition whitespace-nowrap"></button>
+        <button type="button" data-main-tab="play" class="main-tab-btn px-5 py-2 rounded-xl text-sm font-extrabold transition whitespace-nowrap"></button>
+      </div>
+    </nav>
+
+    <!-- =========================================================
+         TAB 1: DISCOVER (Dating App Profile Cards)
+         ========================================================= -->
+    <div id="tabDiscover" class="space-y-4">
+      <div class="text-center space-y-1">
+        <h2 id="discoverHeading" class="text-2xl sm:text-3xl font-bold text-lb-text tracking-tight"></h2>
+        <p id="discoverSubheading" class="text-xs sm:text-sm text-lb-muted"></p>
+      </div>
+
+      <!-- Remaining badge -->
+      <div class="flex justify-center">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-lb-green/10 border border-lb-green/25 text-lb-muted">
+          <span>🎬</span>
+          <span id="discoverCountBadge" class="text-lb-green">0</span>
+        </span>
+      </div>
+
+      <!-- Active Profile Card Stage -->
+      <div id="discoverStage" class="max-w-md mx-auto space-y-4">
+        <article id="discoverCard" class="swipe-card glass-card rounded-3xl p-4 sm:p-6 space-y-4 relative overflow-hidden">
+          <!-- Drag Feedback Badges -->
+          <div class="swipe-badge-left absolute top-5 right-5 z-20 px-3 py-1 rounded-xl border-2 border-red-400/80 bg-black/75 text-red-400 text-xs font-black uppercase tracking-widest rotate-12">✕ PAS</div>
+          <div class="swipe-badge-right absolute top-5 left-5 z-20 px-3 py-1 rounded-xl border-2 border-lb-green/90 bg-black/75 text-lb-green text-xs font-black uppercase tracking-widest -rotate-12">♥ BEĞEN</div>
+
+          <!-- Profile Header -->
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="discoverAvatar" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-lb-blue via-lb-orange to-lb-green flex items-center justify-center text-xl sm:text-2xl font-serif font-bold text-lb-bg shrink-0 shadow-lg">D</div>
+              <div class="min-w-0">
+                <h3 id="discoverNameAge" class="text-lg sm:text-xl font-bold text-lb-text truncate"></h3>
+                <p id="discoverCity" class="text-xs text-lb-muted truncate"></p>
+                <span id="discoverArchetype" class="inline-block mt-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-lb-blue/15 text-lb-orange border border-lb-orange/30"></span>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div id="discoverCompat" class="text-2xl font-extrabold text-lb-green leading-none">90%</div>
+              <div id="discoverCompatLabel" class="text-[10px] font-bold uppercase tracking-wider text-lb-muted mt-0.5"></div>
+            </div>
+          </div>
+
+          <!-- Top 4 Poster Showcase -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div id="discoverTop4Label" class="text-[10px] font-black uppercase tracking-widest text-lb-muted"></div>
+              <span id="discoverTop4LockBadge" class="text-[10px] font-bold text-lb-orange"></span>
+            </div>
+            <div id="discoverTop4Grid" class="grid grid-cols-4 gap-2"></div>
+          </div>
+
+          <!-- Cinema Confession Prompt -->
+          <div class="soft-panel rounded-2xl p-3.5 space-y-1">
+            <div id="discoverPromptTitle" class="text-[10px] font-black uppercase tracking-widest text-lb-green"></div>
+            <p id="discoverPromptText" class="text-xs sm:text-sm font-medium text-lb-text leading-relaxed italic font-serif"></p>
+          </div>
+        </article>
+
+        <!-- Minimal Swipe Direction Hint (no buttons) -->
+        <div class="flex items-center justify-center pt-1">
+          <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/[0.04] border border-lb-green/15 text-[11px] font-bold text-lb-muted">
+            <span class="text-red-400/90">← <span id="discoverHintLeft"></span></span>
+            <span class="w-1 h-1 rounded-full bg-lb-muted/40"></span>
+            <span class="text-lb-green"><span id="discoverHintRight"></span> →</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="discoverEmptyBox" class="hidden max-w-md mx-auto glass-card rounded-3xl p-8 text-center space-y-3">
+        <div class="text-4xl">🍿</div>
+        <h3 id="discoverEmptyTitle" class="text-lg font-bold text-lb-text"></h3>
+        <p id="discoverEmptySub" class="text-xs text-lb-muted"></p>
+        <button id="discoverResetBtn" type="button" class="px-5 py-2.5 rounded-xl bg-lb-green hover:bg-lb-green/90 text-lb-bg text-xs font-black transition"></button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         TAB 2: PLAY (Shared Wheel & Swipe Mode)
+         ========================================================= -->
+    <div id="tabPlay" class="hidden space-y-5">
+
+      <!-- Active Match Strip -->
+      <div id="matchesStrip" class="hidden glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <span id="matchesStripLabel" class="text-[11px] font-black uppercase tracking-wider text-lb-green"></span>
+        <div id="matchesStripList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Vibe / Date Mode Selector -->
+      <section class="glass-card rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="vibeHeading" class="text-xs font-black uppercase tracking-wider text-lb-muted font-sans"></h2>
+          <button id="loadDemoBtn" type="button" class="px-3 py-1 rounded-xl bg-lb-orange/15 hover:bg-lb-orange/25 border border-lb-orange/35 text-lb-orange text-[11px] font-black transition"></button>
+        </div>
+        <div id="vibeButtons" class="flex flex-wrap gap-1.5"></div>
+      </section>
+
+      <!-- Two-Person Setup (CSV + Manual Film Entry) -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Person A -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black uppercase tracking-wider text-lb-green" id="personALabel"></span>
+            <span id="countA" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-lb-green/15 text-lb-green border border-lb-green/30">0</span>
+          </div>
+          <input id="personAName" type="text" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-sm font-bold text-lb-text" />
+          <label class="block w-full text-center px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-dashed border-lb-green/25 text-xs font-bold text-lb-muted hover:text-lb-text cursor-pointer transition">
+            <span id="csvLabelA"></span>
+            <input id="csvInputA" type="file" accept=".csv" class="hidden" />
+          </label>
+          <div class="flex gap-2">
+            <input id="manualInputA" type="text" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-black/40 border border-white/[0.08] focus:border-lb-green focus:outline-none text-xs text-lb-text placeholder-lb-muted/60" />
+            <button id="manualAddBtnA" type="button" class="px-3.5 py-2 rounded-xl bg-lb-green hover:bg-lb-green/90 text-lb-bg text-xs font-black transition shrink-0">+</button>
+          </div>
+          <div id="filmListA" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
+        </div>
+
+        <!-- Person B -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black uppercase tracking-wider text-lb-orange" id="personBLabel"></span>
+            <span id="countB" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-lb-orange/15 text-lb-orange border border-lb-orange/30">0</span>
+          </div>
+          <input id="personBName" type="text" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-orange focus:outline-none text-sm font-bold text-lb-text" />
+          <label class="block w-full text-center px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-dashed border-lb-orange/25 text-xs font-bold text-lb-muted hover:text-lb-text cursor-pointer transition">
+            <span id="csvLabelB"></span>
+            <input id="csvInputB" type="file" accept=".csv" class="hidden" />
+          </label>
+          <div class="flex gap-2">
+            <input id="manualInputB" type="text" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-black/40 border border-white/[0.08] focus:border-lb-orange focus:outline-none text-xs text-lb-text placeholder-lb-muted/60" />
+            <button id="manualAddBtnB" type="button" class="px-3.5 py-2 rounded-xl bg-lb-orange hover:bg-lb-orange/90 text-white text-xs font-black transition shrink-0">+</button>
+          </div>
+          <div id="filmListB" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
+        </div>
+      </section>
+
+      <!-- Wheel / Swipe Arena -->
+      <section class="glass-card rounded-3xl p-4 sm:p-6 space-y-4">
+        <!-- Mode Toggle & Pool Filters -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex p-0.5 rounded-xl bg-black/40 border border-white/[0.08]">
+            <button id="modeWheelBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-black transition"></button>
+            <button id="modeSwipeBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-black transition"></button>
+          </div>
+          <div class="inline-flex p-0.5 rounded-xl bg-black/40 border border-white/[0.08]">
+            <button type="button" data-pool-filter="all" class="pool-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition"></button>
+            <button type="button" data-pool-filter="shared" class="pool-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition"></button>
+            <button type="button" data-pool-filter="watchlist" class="pool-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition"></button>
+          </div>
+        </div>
+
+        <!-- Quick Autocomplete Movie Add Bar -->
+        <div class="flex gap-2">
+          <div class="relative flex-1 min-w-0">
+            <input id="quickFilmInput" type="text" autocomplete="off" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-xs sm:text-sm text-lb-text placeholder-lb-muted/60" />
+            <div id="quickFilmDropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 z-30 bg-[#141016] border border-lb-green/20 rounded-xl shadow-2xl overflow-hidden max-h-60 overflow-y-auto divide-y divide-white/[0.05]"></div>
+          </div>
+          <button id="quickFilmAddBtn" type="button" class="px-4 py-2.5 rounded-xl bg-lb-green hover:bg-lb-green/90 text-lb-bg text-xs font-black transition shrink-0"></button>
+        </div>
+
+        <!-- Wheel View -->
+        <div id="wheelView" class="flex flex-col items-center gap-4">
+          <div class="relative w-full max-w-[290px] sm:max-w-[340px] aspect-square flex items-center justify-center">
+            <!-- Pointer -->
+            <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-10 w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[20px] border-t-lb-green drop-shadow-lg"></div>
+            <canvas id="wheelCanvas" class="w-full h-full rounded-full shadow-2xl"></canvas>
+          </div>
+          <button id="spinBtn" type="button" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-lb-blue via-lb-orange to-lb-green hover:opacity-95 text-white font-black text-sm sm:text-base shadow-xl shadow-lb-blue/25 transition transform active:scale-95"></button>
+        </div>
+
+        <!-- Swipe View -->
+        <div id="swipeView" class="hidden flex flex-col items-center gap-4">
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <div id="swipeTurnBadge" class="text-xs font-black px-3 py-1 rounded-full bg-lb-orange/15 text-lb-orange border border-lb-orange/30"></div>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-lb-muted">
+              <span>🎬</span>
+              <span id="swipeProgress" class="text-lb-green"></span>
+            </span>
+          </div>
+          <div class="w-full max-w-md mx-auto space-y-4">
+            <article id="swipeCardBox" class="swipe-card glass-card rounded-3xl p-4 sm:p-6 space-y-4 relative overflow-hidden text-center">
+              <!-- Drag Feedback Badges -->
+              <div class="swipe-badge-left absolute top-5 right-5 z-20 px-3 py-1 rounded-xl border-2 border-red-400/80 bg-black/75 text-red-400 text-xs font-black uppercase tracking-widest rotate-12">✕ PAS</div>
+              <div class="swipe-badge-right absolute top-5 left-5 z-20 px-3 py-1 rounded-xl border-2 border-lb-green/90 bg-black/75 text-lb-green text-xs font-black uppercase tracking-widest -rotate-12">♥ İZLE</div>
+
+              <div id="swipeMoviePoster" class="w-36 sm:w-44 aspect-[2/3] mx-auto rounded-2xl overflow-hidden bg-black/45 border border-lb-green/20 shadow-2xl flex items-center justify-center text-5xl">🎬</div>
+              <div class="space-y-1">
+                <h3 id="swipeMovieTitle" class="text-xl sm:text-2xl font-bold text-lb-text"></h3>
+                <p id="swipeMovieMeta" class="text-xs font-semibold text-lb-muted"></p>
+              </div>
+            </article>
+            <!-- Minimal Swipe Direction Hint (no buttons) -->
+            <div class="flex items-center justify-center pt-1">
+              <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/[0.04] border border-lb-green/15 text-[11px] font-bold text-lb-muted">
+                <span class="text-red-400/90">← <span id="swipeHintLeft"></span></span>
+                <span class="w-1 h-1 rounded-full bg-lb-muted/40"></span>
+                <span class="text-lb-green"><span id="swipeHintRight"></span> →</span>
+              </div>
+            </div>
+          </div>
+          <button id="swipeRestartBtn" type="button" class="text-xs font-bold text-lb-muted hover:text-lb-text underline"></button>
+        </div>
+      </section>
+
+      <!-- Inline Winner Result Card -->
+      <section id="winnerInlineCard" class="hidden glass-card rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row gap-4 items-start">
+          <div id="winnerInlinePoster" class="w-24 sm:w-28 aspect-[2/3] rounded-2xl overflow-hidden bg-black/40 border border-lb-green/20 shrink-0 flex items-center justify-center text-3xl">🎬</div>
+          <div class="flex-1 min-w-0 w-full space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="winnerInlineBadge" class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-lb-green/15 text-lb-green border border-lb-green/30"></span>
+              <span id="winnerInlineEeBadge" class="hidden text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-lb-orange/20 text-lb-orange border border-lb-orange/40"></span>
+            </div>
+            <h3 id="winnerInlineTitle" class="text-xl sm:text-2xl font-bold text-lb-text"></h3>
+            <p id="winnerInlineMeta" class="text-xs font-semibold text-lb-muted"></p>
+            <p id="winnerInlineOverview" class="text-xs text-lb-text/90 leading-relaxed"></p>
+            <div class="bg-black/35 rounded-xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span id="icebreakerLabel" class="text-[10px] font-black uppercase tracking-widest text-lb-green"></span>
+                <button id="copyIcebreakerBtn" type="button" class="text-[10px] font-black px-2 py-0.5 rounded-lg bg-lb-green/20 text-lb-green hover:bg-lb-green/30 transition"></button>
+              </div>
+              <p id="icebreakerText" class="text-xs text-lb-text font-medium"></p>
+            </div>
+            <!-- One-liner Review -->
+            <div class="space-y-1 pt-1">
+              <label for="oneLinerInput" id="oneLinerLabel" class="block text-[10px] font-black uppercase tracking-widest text-lb-green"></label>
+              <input id="oneLinerInput" type="text" maxlength="120" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-xs text-lb-text placeholder-lb-muted/60" />
+            </div>
+            <!-- Diary Quick Log -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex items-center gap-1" id="diaryStarPicker"></div>
+              <div class="flex items-center gap-2">
+                <button id="diaryLikeToggle" type="button" class="px-2.5 py-1.5 rounded-xl border border-white/[0.1] text-xs font-bold transition">♥</button>
+                <button id="saveToDiaryBtn" type="button" class="px-3 py-1.5 rounded-xl bg-lb-green/20 hover:bg-lb-green/30 border border-lb-green/35 text-lb-green text-xs font-black transition"></button>
+                <button id="spinAgainInlineBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-lb-orange hover:bg-lb-orange/90 text-white text-xs font-black transition"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         TAB 3: PROFILE (Owner Profile, Top 4, Private Matches -> Story Card & Shared Diary)
+         ========================================================= -->
+    <div id="tabProfile" class="hidden space-y-5">
+
+      <!-- Back Button (desktop + mobile) -->
+      <div class="flex items-center justify-between gap-2">
+        <button id="profileBackBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-extrabold text-lb-text transition">
+          <span>←</span>
+          <span id="profileBackText"></span>
+        </button>
+        <button id="openGuideBtnMobile" type="button" class="sm:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.05] border border-white/[0.1] text-xs font-bold text-lb-muted">
+          <span>📄</span>
+          <span>CSV</span>
+        </button>
+      </div>
+
+      <!-- Profile Creation / Edit Card -->
+      <section class="glass-card rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="profileHeading" class="text-lg sm:text-xl font-bold text-lb-text"></h2>
+            <p id="profileSubheading" class="text-xs text-lb-muted mt-0.5"></p>
+          </div>
+          <span id="profileSavedBadge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-lb-green/15 text-lb-green border border-lb-green/30"></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="space-y-1">
+            <label for="profileNameInput" id="profileNameLabel" class="block text-[11px] font-bold uppercase tracking-wider text-lb-muted"></label>
+            <input id="profileNameInput" type="text" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-sm text-lb-text" />
+          </div>
+          <div class="space-y-1">
+            <label for="profileAgeInput" id="profileAgeLabel" class="block text-[11px] font-bold uppercase tracking-wider text-lb-muted"></label>
+            <input id="profileAgeInput" type="number" min="18" max="99" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-sm text-lb-text" />
+          </div>
+          <div class="space-y-1">
+            <label for="profileCityInput" id="profileCityLabel" class="block text-[11px] font-bold uppercase tracking-wider text-lb-muted"></label>
+            <input id="profileCityInput" type="text" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-sm text-lb-text" />
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label for="profileBioInput" id="profileBioLabel" class="block text-[11px] font-bold uppercase tracking-wider text-lb-muted"></label>
+          <input id="profileBioInput" type="text" maxlength="140" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-sm text-lb-text" />
+        </div>
+
+        <!-- Question 1: Watching Style -->
+        <div class="space-y-2">
+          <div id="profileStyleLabel" class="text-[11px] font-bold uppercase tracking-wider text-lb-green"></div>
+          <div id="profileStyleOptions" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Question 2: Favorite Genres -->
+        <div class="space-y-2">
+          <div id="profileGenresLabel" class="text-[11px] font-bold uppercase tracking-wider text-lb-orange"></div>
+          <div id="profileGenreOptions" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+          <p id="profileQuizHint" class="text-[11px] text-lb-muted"></p>
+          <button id="saveProfileBtn" type="button" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-lb-green hover:bg-lb-green/90 text-lb-bg font-black text-xs sm:text-sm transition"></button>
+        </div>
+      </section>
+
+      <!-- Owner's Top 4 Favorites Showcase -->
+      <section class="glass-card rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 id="top4Heading" class="text-lg sm:text-xl font-bold text-lb-text"></h2>
+            <p id="top4Subheading" class="text-xs text-lb-muted mt-0.5"></p>
+          </div>
+          <span id="top4CountA" class="text-xs font-bold px-2.5 py-1 rounded-full bg-lb-green/15 text-lb-green border border-lb-green/30 shrink-0">0 / 4</span>
+        </div>
+        <div class="soft-panel rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="top4TitleA" class="text-xs font-black uppercase tracking-wider text-lb-green"></span>
+          </div>
+          <div id="top4GridA" class="grid grid-cols-4 gap-2"></div>
+          <div class="flex gap-2">
+            <div class="relative flex-1 min-w-0">
+              <input id="top4InputA" type="text" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.08] focus:border-lb-green focus:outline-none text-xs text-lb-text placeholder-lb-muted/60" />
+              <div id="top4DropdownA" class="hidden absolute left-0 right-0 bottom-full mb-1.5 z-30 bg-[#141016] border border-lb-green/20 rounded-xl shadow-2xl overflow-hidden max-h-56 overflow-y-auto divide-y divide-white/[0.05]"></div>
+            </div>
+            <button id="top4AddBtnA" type="button" class="px-3.5 py-2 rounded-xl bg-lb-green hover:bg-lb-green/90 text-lb-bg text-xs font-black transition shrink-0">+</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Private Matches Section -->
+      <section class="glass-card rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 id="privateMatchesHeading" class="text-lg sm:text-xl font-bold text-lb-text"></h2>
+            <p id="privateMatchesSubheading" class="text-xs text-lb-muted mt-0.5"></p>
+          </div>
+          <span id="privateMatchesCount" class="text-xs font-bold px-2.5 py-1 rounded-full bg-lb-green/15 text-lb-green border border-lb-green/30 shrink-0">0</span>
+        </div>
+        <div id="privateMatchesList" class="flex flex-wrap gap-2"></div>
+
+        <!-- Selected Match Details -->
+        <div id="matchedDetailPanel" class="hidden space-y-4 pt-3 border-t border-lb-green/15">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 id="matchedPersonHeading" class="text-base sm:text-lg font-bold text-lb-text"></h3>
+              <p id="matchedPersonMeta" class="text-[11px] text-lb-muted"></p>
+            </div>
+            <button id="matchedOpenWheelBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-lb-orange/20 hover:bg-lb-orange/30 border border-lb-orange/35 text-lb-orange text-xs font-bold transition"></button>
+          </div>
+
+          <!-- Matched Person's Top 4 -->
+          <div class="soft-panel rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span id="matchedTop4Title" class="text-[11px] font-black uppercase tracking-wider text-lb-green"></span>
+              <span class="text-[10px] font-bold text-lb-green">🔓</span>
+            </div>
+            <div id="matchedTop4Grid" class="grid grid-cols-4 gap-2"></div>
+          </div>
+
+          <!-- Discreet Match & Story Card -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-7 soft-panel rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 id="compatHeading" class="text-sm font-extrabold text-lb-text"></h4>
+                <span id="compatBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lb-orange/15 text-lb-orange border border-lb-orange/30"></span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="text-3xl sm:text-4xl font-black text-lb-green tracking-tight" id="compatScore">--%</div>
+                <div class="flex-1 min-w-0">
+                  <div class="w-full h-2 bg-black/45 rounded-full overflow-hidden">
+                    <div id="compatBar" class="h-full bg-gradient-to-r from-lb-blue via-lb-orange to-lb-green transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                  <p id="compatInsight" class="text-[11px] text-lb-muted mt-1.5"></p>
+                </div>
+              </div>
+              <div class="soft-panel border-lb-green/25 rounded-xl p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div id="personalityLabel" class="text-[10px] font-black uppercase tracking-widest text-lb-green"></div>
+                  <div id="personalityValue" class="text-xs font-extrabold text-lb-text mt-0.5 truncate"></div>
+                </div>
+                <span class="text-lg shrink-0">✨</span>
+              </div>
+              <div id="ratingHighlights" class="space-y-1.5 hidden">
+                <div id="commonLoveRow" class="hidden flex items-start gap-2 soft-panel border-lb-green/30 rounded-xl p-2">
+                  <span class="text-xs mt-0.5">💚</span>
+                  <div class="min-w-0">
+                    <div id="commonLoveLabel" class="text-[9px] font-black uppercase tracking-wider text-lb-green"></div>
+                    <div id="commonLoveValue" class="text-[11px] font-bold text-lb-text truncate"></div>
+                  </div>
+                </div>
+                <div id="debateRow" class="hidden flex items-start gap-2 soft-panel border-lb-orange/35 rounded-xl p-2">
+                  <span class="text-xs mt-0.5">🔥</span>
+                  <div class="min-w-0">
+                    <div id="debateLabel" class="text-[9px] font-black uppercase tracking-wider text-lb-orange"></div>
+                    <div id="debateValue" class="text-[11px] font-bold text-lb-text truncate"></div>
+                  </div>
+                </div>
+                <div id="redFlagRow" class="hidden flex items-start gap-2 soft-panel border-red-400/35 rounded-xl p-2">
+                  <span class="text-xs mt-0.5">🚩</span>
+                  <div class="min-w-0">
+                    <div id="redFlagLabel" class="text-[9px] font-black uppercase tracking-wider text-red-400"></div>
+                    <div id="redFlagValue" class="text-[11px] font-bold text-lb-text truncate"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <h5 id="sharedTitle" class="text-[10px] font-bold uppercase tracking-wider text-lb-muted"></h5>
+                <div id="sharedList" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div class="bg-black/35 rounded-xl p-2.5 space-y-0.5">
+                <span id="starterLabel" class="text-[9px] font-black uppercase tracking-widest text-lb-green"></span>
+                <p id="starterText" class="text-xs font-medium text-lb-text leading-relaxed"></p>
+              </div>
+            </div>
+
+            <!-- Story Card -->
+            <div class="lg:col-span-5 soft-panel rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h4 id="storyHeading" class="text-sm font-extrabold text-lb-text">Story Card</h4>
+              </div>
+              <div class="bg-gradient-to-b from-[#25131c] via-[#131015] to-[#0c0a0d] border border-lb-green/20 rounded-xl p-4 text-center space-y-2 shadow-inner">
+                <div class="flex items-center justify-center gap-1">
+                  <span class="w-2 h-2 rounded-full bg-lb-blue"></span>
+                  <span class="w-2 h-2 rounded-full bg-lb-green"></span>
+                  <span class="text-xs font-brand font-bold ml-1 text-lb-text">Cine<span class="text-lb-green">Match</span></span>
+                </div>
+                <div class="inline-flex px-2 py-0.5 rounded-full bg-lb-orange/15 border border-lb-orange/30 text-[9px] font-bold text-lb-orange" id="storyPreviewVibe"></div>
+                <div id="storyPreviewNames" class="text-xs font-bold text-lb-text"></div>
+                <div id="storyPreviewScore" class="text-4xl font-black text-lb-green">--%</div>
+                <div id="storyPreviewPersonality" class="text-[10px] font-bold text-lb-orange"></div>
+                <div class="bg-black/40 border border-lb-green/15 rounded-lg p-2 space-y-0.5">
+                  <div id="storyMovieTag" class="text-[9px] font-bold uppercase tracking-wider text-lb-green"></div>
+                  <div id="storyPreviewMovie" class="text-xs font-extrabold text-lb-text truncate"></div>
+                  <div id="storyPreviewOneLiner" class="hidden text-[9px] italic text-lb-green/90 leading-snug pt-0.5"></div>
+                </div>
+                <div class="space-y-0.5">
+                  <div id="storyPromptLabel" class="text-[8px] font-bold uppercase tracking-widest text-lb-orange"></div>
+                  <p id="storyPreviewStarter" class="text-[10px] text-lb-muted leading-snug"></p>
+                </div>
+              </div>
+              <button id="downloadStoryBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-lb-blue to-lb-orange hover:opacity-95 text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5">
+                <span>⬇️</span>
+                <span>Story Card</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Shared Watch Diary -->
+          <div class="soft-panel rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h4 id="diaryHeading" class="text-sm font-extrabold text-lb-text"></h4>
+                <p id="diarySubheading" class="text-[11px] text-lb-muted mt-0.5"></p>
+              </div>
+              <span id="diaryCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lb-green/10 text-lb-green border border-lb-green/25 shrink-0">0</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="diaryManualInput" type="text" class="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-white/[0.08] focus:border-lb-green focus:outline-none text-xs text-lb-text placeholder-lb-muted/60" />
+              <button id="diaryManualAddBtn" type="button" class="px-4 py-2 rounded-xl bg-lb-green hover:bg-lb-green/90 text-lb-bg text-xs font-black transition shrink-0"></button>
+            </div>
+            <div id="diaryList" class="space-y-2"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="max-w-5xl mx-auto px-4 py-6 text-center text-[11px] text-lb-muted/70">
+    <span class="font-brand font-bold text-lb-text">Cine<span class="text-lb-green">Match</span></span> • Letterboxd CSV &amp; TMDB Ready
+  </footer>
+
+  <!-- Fixed Mobile Bottom Navigation Bar (Mobile only: md:hidden) -->
+  <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-lb-bg/92 backdrop-blur-lg border-t border-lb-green/15 pb-[env(safe-area-inset-bottom)]">
+    <div class="grid grid-cols-3 h-16 px-2 items-center">
+      <button type="button" data-main-tab="discover" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 h-12 rounded-xl transition active:scale-95">
+        <span class="text-lg leading-none">🔥</span>
+        <span id="mobNavDiscoverLabel" class="text-[10px] font-extrabold tracking-wide">Keşfet</span>
+      </button>
+      <button type="button" data-main-tab="play" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 h-12 rounded-xl transition active:scale-95">
+        <span class="text-lg leading-none">🎡</span>
+        <span id="mobNavPlayLabel" class="text-[10px] font-extrabold tracking-wide">Çark</span>
+      </button>
+      <button type="button" data-main-tab="profile" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 h-12 rounded-xl transition active:scale-95">
+        <span class="text-lg leading-none">👤</span>
+        <span id="mobNavProfileLabel" class="text-[10px] font-extrabold tracking-wide">Profilim</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       MODALS: Auth, CSV Guide, Winner Modal, Match Overlay
+       ========================================================= -->
+
+  <!-- Supabase Auth Modal -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-6 space-y-4 border border-lb-green/30">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="authModalTitle" class="text-lg font-bold text-lb-text"></h3>
+          <p id="authModalSub" class="text-[11px] text-lb-muted mt-0.5"></p>
+        </div>
+        <button id="closeAuthBtn" type="button" class="text-lb-muted hover:text-lb-text text-xl font-bold leading-none px-1">×</button>
+      </div>
+      <div class="inline-flex w-full p-0.5 rounded-xl bg-black/45 border border-white/[0.08]">
+        <button id="authTabLogin" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-black transition"></button>
+        <button id="authTabSignup" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-black transition"></button>
+      </div>
+      <div class="space-y-3">
+        <div id="authNameWrap" class="hidden space-y-1">
+          <label for="authNameInput" id="authNameLabel" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted"></label>
+          <input id="authNameInput" type="text" class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-xs text-lb-text" />
+        </div>
+        <div class="space-y-1">
+          <label for="authEmailInput" id="authEmailLabel" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted"></label>
+          <input id="authEmailInput" type="email" autocomplete="email" class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-xs text-lb-text" />
+        </div>
+        <div class="space-y-1">
+          <label for="authPasswordInput" id="authPasswordLabel" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted"></label>
+          <input id="authPasswordInput" type="password" autocomplete="current-password" class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-xs text-lb-text" />
+        </div>
+      </div>
+      <p id="authErrorMsg" class="hidden text-xs font-bold text-red-400 bg-red-500/10 border border-red-400/30 rounded-xl p-2.5"></p>
+      <button id="authSubmitBtn" type="button" class="w-full py-2.5 rounded-xl bg-lb-green hover:bg-lb-green/90 text-lb-bg text-xs font-black transition"></button>
+    </div>
+  </div>
+
+  <!-- CSV Guide Modal -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="guideModalTitle" class="text-base font-bold text-lb-text"></h3>
+        <button id="closeGuideBtn" type="button" class="text-lb-muted hover:text-lb-text text-xl font-bold leading-none px-1">×</button>
+      </div>
+      <ol id="guideStepsList" class="space-y-2 text-xs text-lb-text list-decimal list-inside leading-relaxed"></ol>
+      <p id="guideModalNote" class="text-[11px] text-lb-muted bg-black/35 rounded-xl p-3"></p>
+      <button id="guideDoneBtn" type="button" class="w-full py-2.5 rounded-xl bg-lb-green text-lb-bg text-xs font-black"></button>
+    </div>
+  </div>
+
+  <!-- Winner Modal -->
+  <div id="winnerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 text-center">
+      <div id="winnerModalEeBadge" class="hidden inline-flex text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-lb-orange/20 text-lb-orange border border-lb-orange/40"></div>
+      <div id="winnerModalPoster" class="w-28 aspect-[2/3] mx-auto rounded-2xl overflow-hidden bg-black/45 border border-lb-green/25 flex items-center justify-center text-4xl shadow-2xl">🎬</div>
+      <div class="space-y-1">
+        <div id="winnerModalLabel" class="text-[10px] font-black uppercase tracking-widest text-lb-green"></div>
+        <h3 id="winnerModalTitle" class="text-2xl font-bold text-lb-text"></h3>
+        <p id="winnerModalMeta" class="text-xs text-lb-muted"></p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <button id="spinAgainModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-lb-orange hover:bg-lb-orange/90 text-white text-xs font-black transition"></button>
+        <button id="closeWinnerModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-lb-text text-xs font-bold transition"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Match Overlay Modal -->
+  <div id="matchOverlay" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-6 text-center space-y-4 border border-lb-green/40">
+      <div class="text-5xl">🎉</div>
+      <h3 id="matchOverlayTitle" class="text-2xl font-bold text-lb-green">It's a Match!</h3>
+      <p id="matchOverlaySub" class="text-xs text-lb-text leading-relaxed"></p>
+      <div id="matchOverlayMovie" class="text-base font-black text-lb-text bg-black/40 rounded-2xl py-3 px-4 border border-lb-green/20"></div>
+      <div class="space-y-2">
+        <button id="matchSelectBtn" type="button" class="w-full py-2.5 rounded-xl bg-lb-green hover:bg-lb-green/90 text-lb-bg text-xs font-black transition"></button>
+        <button id="matchIcebreakerBtn" type="button" class="hidden w-full py-2.5 rounded-xl bg-lb-orange/20 hover:bg-lb-orange/30 border border-lb-orange/40 text-lb-orange text-xs font-black transition"></button>
+        <button id="matchContinueBtn" type="button" class="w-full py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-lb-muted hover:text-lb-text text-xs font-bold transition"></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // SUPABASE CONFIGURATION
+    // =========================================================
+    const SUPABASE_URL = 'https://fuiqnfsrdjavlhkutqji.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_KKDb-oxTAtOYeOaV9pV6Ig_pnjggbka';
+    const TMDB_PROXY_URL = `${SUPABASE_URL}/functions/v1/tmdb-proxy`;
+    let supabaseClient = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (e) {
+      supabaseClient = null;
+    }
+
+    // =========================================================
+    // DEMO DATA, WHEEL COLORS & FALLBACK AUTOCOMPLETE
+    // =========================================================
+    const WHEEL_COLORS = ['#9f1239', '#b45309', '#be123c', '#881337', '#ca8a04', '#e11d48', '#701a75', '#a16207'];
+
+    const DEMO_A = [
+      { title: 'Dune', year: 2021, rating: 5 },
+      { title: 'Inception', year: 2010, rating: 4.5 },
+      { title: 'Interstellar', year: 2014, rating: 5 },
+      { title: 'The Godfather', year: 1972, rating: 5 },
+      { title: 'Fight Club', year: 1999, rating: 4.5 },
+      { title: 'Pulp Fiction', year: 1994, rating: 4 }
+    ];
+
+    const DEMO_B = [
+      { title: 'Dune', year: 2021, rating: 4.5 },
+      { title: 'Inception', year: 2010, rating: 5 },
+      { title: 'Blade Runner 2049', year: 2017, rating: 5 },
+      { title: 'Whiplash', year: 2014, rating: 4.5 },
+      { title: 'Fight Club', year: 1999, rating: 2 },
+      { title: 'Parasite', year: 2019, rating: 5 }
+    ];
+
+    const DEMO_WATCHLIST = [
+      { title: 'Past Lives', year: 2023 },
+      { title: 'Poor Things', year: 2023 },
+      { title: 'Anatomy of a Fall', year: 2023 },
+      { title: 'Oppenheimer', year: 2023 },
+      { title: 'Kill Bill: Vol. 1', year: 2003 }
+    ];
+
+    const AUTOCOMPLETE_MOVIES = [
+      { title: 'Dune', year: '2021' },
+      { title: 'Dune: Part Two', year: '2024' },
+      { title: 'Inception', year: '2010' },
+      { title: 'Interstellar', year: '2014' },
+      { title: 'The Godfather', year: '1972' },
+      { title: 'Fight Club', year: '1999' },
+      { title: 'Pulp Fiction', year: '1994' },
+      { title: 'Kill Bill: Vol. 1', year: '2003' },
+      { title: 'Star Wars', year: '1977' },
+      { title: 'The Empire Strikes Back', year: '1980' },
+      { title: 'The Lord of the Rings: The Fellowship of the Ring', year: '2001' },
+      { title: 'Blade Runner 2049', year: '2017' },
+      { title: 'Whiplash', year: '2014' },
+      { title: 'Parasite', year: '2019' },
+      { title: 'Past Lives', year: '2023' },
+      { title: 'La La Land', year: '2016' },
+      { title: 'Her', year: '2013' },
+      { title: 'Eternal Sunshine of the Spotless Mind', year: '2004' },
+      { title: 'Se7en', year: '1995' },
+      { title: 'Goodfellas', year: '1990' },
+      { title: 'Oppenheimer', year: '2023' },
+      { title: 'Poor Things', year: '2023' },
+      { title: 'Arrival', year: '2016' },
+      { title: 'The Dark Knight', year: '2008' },
+      { title: 'Spirited Away', year: '2001' },
+      { title: 'In the Mood for Love', year: '2000' },
+      { title: 'The Matrix', year: '1999' },
+      { title: 'Before Sunrise', year: '1995' },
+      { title: 'Memento', year: '2000' },
+      { title: 'Shutter Island', year: '2010' }
+    ];
+
+    const EASTER_EGGS = [
+      {
+        id: 'dune',
+        keys: ['dune', 'çöl gezegeni'],
+        badgeTr: '🐛 Shai-Hulud Uyandı!',
+        badgeEn: '🐛 Shai-Hulud Awakens!',
+        quoteTr: 'Korku akıl katilidir. Çöl baharatı ve mısır hazır!',
+        quoteEn: 'Fear is the mind-killer. Spice and popcorn are ready!'
+      },
+      {
+        id: 'inception',
+        keys: ['inception', 'başlangıç'],
+        badgeTr: '🌀 Totem Hâlâ Dönüyor...',
+        badgeEn: '🌀 The Totem Is Still Spinning...',
+        quoteTr: 'Hâlâ rüyada mıyız? Kendi totemini kontrol et.',
+        quoteEn: 'Are we still dreaming? Better check your totem.'
+      },
+      {
+        id: 'killbill',
+        keys: ['kill bill'],
+        badgeTr: '⚔️ Katana Çekildi!',
+        badgeEn: '⚔️ Katana Drawn!',
+        quoteTr: 'İntikam soğuk yenen bir yemektir... Film gecesi değil.',
+        quoteEn: 'Revenge is a dish best served cold... movie night is hot.'
+      },
+      {
+        id: 'starwars',
+        keys: ['star wars', 'yıldız savaşları', 'empire strikes back'],
+        badgeTr: '⚡ Güç Seninle Olsun!',
+        badgeEn: '⚡ May the Force Be With You!',
+        quoteTr: 'Işın kılıçları açıldı, çok uzak bir galaksiye gidiyoruz.',
+        quoteEn: 'Lightsabers ignited. Heading to a galaxy far, far away.'
+      },
+      {
+        id: 'godfather',
+        keys: ['the godfather', 'godfather', 'baba'],
+        badgeTr: '🌹 Reddedemeyeceğin Teklif',
+        badgeEn: "🌹 An Offer You Can't Refuse",
+        quoteTr: 'Ona reddedemeyeceği bir film önereceğim.',
+        quoteEn: "I'm gonna recommend a movie you can't refuse."
+      },
+      {
+        id: 'lotr',
+        keys: ['lord of the rings', 'yüzüklerin efendisi', 'fellowship of the ring', 'two towers', 'return of the king'],
+        badgeTr: '💍 Tek Yüzük Bulundu!',
+        badgeEn: '💍 The One Ring Found!',
+        quoteTr: 'Bir çark hepsine hükmedecek. İkinci kahvaltıyı unutmayın.',
+        quoteEn: 'One wheel to rule them all. Don’t forget second breakfast.'
+      },
+      {
+        id: 'fightclub',
+        keys: ['fight club', 'dövüş kulübü'],
+        badgeTr: '🧼 1. Kural İhlal Edildi',
+        badgeEn: '🧼 Rule #1 Violated',
+        quoteTr: '1. Kural: CineMatch hakkında konuşmamak.',
+        quoteEn: 'Rule #1: You do not talk about CineMatch.'
+      }
+    ];
+
+    const DEMO_PROFILES = [
+      {
+        id: 'deniz',
+        name: 'Deniz',
+        age: 24,
+        city: 'Kadıköy, İstanbul',
+        initial: 'D',
+        style: 'mainstream',
+        genres: ['scifi', 'thriller', 'drama'],
+        archetypeTr: 'Sci-Fi Bağımlısı',
+        archetypeEn: 'Sci-Fi Addict',
+        promptTr: 'Inception abartılıyor diyenle ilk buluşmaya çıkmam.',
+        promptEn: "I won't go on a first date with someone who calls Inception overrated.",
+        icebreakerTr: 'Selam Deniz! Top 4 listende Dune ve Inception görünce hemen yazdım 🍿 İlk buluşma filmi hangisi olsun?',
+        icebreakerEn: 'Hey Deniz! Saw Dune and Inception in your Top 4 and had to say hi 🍿 Which movie are we watching first?',
+        top4: ['Dune', 'Inception', 'Interstellar', 'Blade Runner 2049'],
+        films: DEMO_B,
+        isDemo: true
+      },
+      {
+        id: 'eylul',
+        name: 'Eylül',
+        age: 23,
+        city: 'Beşiktaş, İstanbul',
+        initial: 'E',
+        style: 'arthouse',
+        genres: ['drama', 'romance', 'scifi'],
+        archetypeTr: 'Arthouse Romantiği',
+        archetypeEn: 'Arthouse Romantic',
+        promptTr: 'Ağlatmayan film geceye sayılmaz. Mısır tuzlu olur, nokta.',
+        promptEn: "If it doesn't make me cry, it doesn't count. Salted popcorn only.",
+        icebreakerTr: 'Selam Eylül! Past Lives ve La La Land seven biriyle zevkimiz bayağı uyuşmuş ✨',
+        icebreakerEn: 'Hey Eylül! Anyone with Past Lives and La La Land in their Top 4 has my respect ✨',
+        top4: ['Past Lives', 'La La Land', 'Her', 'Eternal Sunshine of the Spotless Mind'],
+        films: [
+          { title: 'Past Lives', year: 2023, rating: 5 },
+          { title: 'La La Land', year: 2016, rating: 4.5 },
+          { title: 'Her', year: 2013, rating: 5 },
+          { title: 'Inception', year: 2010, rating: 4.5 },
+          { title: 'Dune', year: 2021, rating: 4 }
+        ],
+        isDemo: true
+      },
+      {
+        id: 'kaan',
+        name: 'Kaan',
+        age: 26,
+        city: 'Alsancak, İzmir',
+        initial: 'K',
+        style: 'cult',
+        genres: ['crime', 'thriller', 'drama'],
+        archetypeTr: 'Kült Klasik Avcısı',
+        archetypeEn: 'Cult Classic Hunter',
+        promptTr: "The Godfather'ı tek oturuşta izleyebilen biriyle evlenebilirim.",
+        promptEn: 'I could marry anyone who can watch The Godfather in one sitting.',
+        icebreakerTr: 'Selam Kaan! Godfather & Pulp Fiction ikilisi efsane 🎬 Film gecesine hazır mıyız?',
+        icebreakerEn: 'Hey Kaan! Godfather & Pulp Fiction combo is legendary 🎬 Ready for movie night?',
+        top4: ['The Godfather', 'Pulp Fiction', 'Fight Club', 'Goodfellas'],
+        films: [
+          { title: 'The Godfather', year: 1972, rating: 5 },
+          { title: 'Pulp Fiction', year: 1994, rating: 5 },
+          { title: 'Fight Club', year: 1999, rating: 4.5 },
+          { title: 'Kill Bill: Vol. 1', year: 2003, rating: 4.5 },
+          { title: 'Goodfellas', year: 1990, rating: 5 }
+        ],
+        isDemo: true
+      },
+      {
+        id: 'lara',
+        name: 'Lara',
+        age: 25,
+        city: 'Çankaya, Ankara',
+        initial: 'L',
+        style: 'cult',
+        genres: ['thriller', 'horror', 'crime'],
+        archetypeTr: 'Modern Gerilim Sever',
+        archetypeEn: 'Modern Thriller Fan',
+        promptTr: "Plot twist'i 20. dakikada çözerim ama yine de izlerim.",
+        promptEn: 'I always guess the twist 20 minutes in and still enjoy every second.',
+        icebreakerTr: 'Selam Lara! Parasite ve Se7en favorilerinse ilk gerilim gecemizi çark belirlesin 😄',
+        icebreakerEn: 'Hey Lara! Parasite and Se7en? Let the wheel pick our first thriller night 😄',
+        top4: ['Parasite', 'Se7en', 'Whiplash', 'Kill Bill: Vol. 1'],
+        films: [
+          { title: 'Parasite', year: 2019, rating: 5 },
+          { title: 'Se7en', year: 1995, rating: 4.5 },
+          { title: 'Whiplash', year: 2014, rating: 5 },
+          { title: 'Kill Bill: Vol. 1', year: 2003, rating: 4.5 },
+          { title: 'Fight Club', year: 1999, rating: 4 }
+        ],
+        isDemo: true
+      }
+    ];
+
+    const I18N = {
+      tr: {
+        htmlLang: 'tr',
+        headerSubtitle: 'Letterboxd Uyumlu Film Eşleşme',
+        guideBtn: 'CSV Rehberi',
+        authBtnLogin: 'Giriş Yap',
+        authBtnAccount: 'Hesabım',
+        authSignOut: 'Çıkış Yap',
+        authModalTitle: 'CineMatch Hesabı',
+        authModalSub: 'Arkadaşlarınla gerçek zamanlı eşleşmek için giriş yap.',
+        authTabLogin: 'Giriş Yap',
+        authTabSignup: 'Kayıt Ol',
+        authNameLabel: 'Adın',
+        authEmailLabel: 'E-posta',
+        authPasswordLabel: 'Şifre',
+        authSubmitLogin: 'Giriş Yap',
+        authSubmitSignup: 'Hesap Oluştur',
+        authLoggedInAs: (n, e) => `${n} olarak giriş yapıldı (${e})`,
+        authSuccessSignup: 'Hesabın oluşturuldu! Hoş geldin.',
+        authSuccessLogin: 'Tekrar hoş geldin!',
+        authSuccessLogout: 'Çıkış yapıldı.',
+        likeSentToast: (n) => `${n} beğenildi! Karşılıklı beğeni olduğunda eşleşeceksiniz.`,
+        tabDiscover: '🔥 Keşfet',
+        tabPlay: '🎡 Çark',
+        tabProfile: '👤 Profilim',
+        mobDiscover: 'Keşfet',
+        mobPlay: 'Çark',
+        mobProfile: 'Profilim',
+        discoverHeading: 'Film Zevkiyle Eşleş',
+        discoverSubheading: 'Top 4 filmleri incele, sağa kaydırarak veya beğenerek ilk adımı at!',
+        discoverCompatLabel: 'Uyum',
+        discoverTop4Label: 'Top 4 Favori',
+        discoverPromptTitle: 'Sinema İtirafı',
+        discoverEmptyTitle: 'Şimdilik herkesi gördün!',
+        discoverEmptySub: 'Yeni profiller yakında. İstersen desteyi baştan başlat.',
+        discoverResetBtn: 'Desteyi Yenile',
+        swipeHintLeft: 'Sola kaydır: Pas',
+        swipeHintRight: 'Sağa kaydır: Beğen',
+        movieHintLeft: 'Sola kaydır: Geç',
+        movieHintRight: 'Sağa kaydır: İzle',
+        matchesStripLabel: 'Eşleşmeler:',
+        noMatchesYet: 'Henüz eşleşme yok. Keşfet sekmesinden birini beğen!',
+        matchTitle: "It's a Match! 🎉",
+        profileMatchSub: (n) => `${n} ile film zevkiniz uyuştu! Top 4 ve Story Card açıldı.`,
+        profileMatchSpinBtn: '🎡 Ortak Film Çarkını Çevir',
+        profileMatchIcebreakerBtn: '💬 İlk Mesajı Kopyala',
+        profileMatchContinueBtn: 'Keşfetmeye Devam Et',
+        swipeMatchSub: () => 'İkiniz de bu filmi izlemek için sağa kaydırdınız!',
+        swipeMatchSelectBtn: 'Bu Filmi Seç & Günlüğe Ekle',
+        vibeHeading: 'Buluşma Modu',
+        loadDemoBtn: 'Demo Veri Yükle',
+        demoLoadedToast: 'Demo filmler ve ortak watchlist yüklendi!',
+        personALabel: '1. Kişi',
+        personBLabel: '2. Kişi',
+        csvLabel: 'Letterboxd CSV Yükle',
+        manualPlaceholder: 'Elle film ekle...',
+        modeWheel: '🎡 Çark',
+        modeSwipe: '🔥 Kaydır',
+        poolAll: 'Tümü',
+        poolShared: 'Ortak',
+        poolWatchlist: 'Watchlist',
+        quickPlaceholder: 'Film adı yaz (ör. sta → Star Wars)...',
+        quickAddBtn: '+ Ekle',
+        spinBtn: 'ÇARKI ÇEVİR',
+        spinAgainBtn: 'Yeniden Çevir',
+        closeBtn: 'Kapat',
+        swipeTurn: (n) => `Sıra: ${n}`,
+        swipeRestart: 'Kaydırmayı Baştan Başlat',
+        swipeDoneTitle: 'Liste Bitti!',
+        swipeDoneSub: 'Yeni tur için baştan başlatabilir veya çarka geçebilirsin.',
+        winnerBadge: 'Gecenin Filmi!',
+        icebreakerLabel: 'İlk Mesaj (Icebreaker DM)',
+        copyBtn: 'Kopyala',
+        copiedToast: 'Mesaj panoya kopyalandı!',
+        oneLinerLabel: 'Tek Cümlelik İnceleme (Story Card’da çıkar)',
+        oneLinerPlaceholder: 'Bu film için esprili tek cümle...',
+        saveToDiaryBtn: 'Günlüğe Kaydet',
+        diarySavedToast: 'Ortak izleme günlüğüne kaydedildi!',
+        diaryAutoToast: (t) => `"${t}" ortak izleme günlüğüne otomatik eklendi!`,
+        compatHeading: 'Film Zevki Uyumu',
+        compatBadgeHigh: 'Ruh Eşi Sinema',
+        compatBadgeMid: 'Güzel Eşleşme',
+        compatBadgeLow: 'Zıt Kutuplar',
+        compatInsight: (c, t) => `${t} filmlik havuzda ${c} ortak film bulundu.`,
+        personalityLabel: 'Film Burcu',
+        commonLoveLabel: 'Ortak Favori',
+        debateLabel: 'İlk Tartışma Konusu',
+        redFlagLabel: 'Ortak Kırmızı Çizgi',
+        sharedTitle: 'Ortak Filmler',
+        sharedEmpty: 'Henüz ortak film yok.',
+        starterLabel: 'İlk Buluşma Sorusu',
+        storyMovieTag: 'Bu Gece Seçilen Film',
+        storyPromptLabel: 'Sohbet Konusu',
+        top4Heading: 'Top 4 Favori Vitrini',
+        top4Subheading: 'Sadece profilinde görünür; eşleştiğin kişiler kilitsiz görür.',
+        top4Placeholder: 'Film ara ve ekle...',
+        diaryHeading: 'Ortak İzleme Günlüğü',
+        diarySubheading: 'Eşleşip onaylanan filmler otomatik eklenir; elle de ekleyip silebilirsin.',
+        diaryEmpty: 'Henüz günlükte film yok.',
+        diaryManualPlaceholder: 'Günlüğe elle film ekle...',
+        diaryManualAddBtn: '+ Günlüğe Ekle',
+        profileHeading: 'Profilim & Film Zevkim',
+        profileSubheading: "Bu soruların cevaplarına göre Keşfet'te seninle en uyumlu kişiler hesaplanır.",
+        profileSavedBadge: 'Kaydedildi ✓',
+        profileNameLabel: 'Adın',
+        profileAgeLabel: 'Yaş',
+        profileCityLabel: 'Şehir',
+        profileBioLabel: 'Sinema İtirafın / Bio',
+        profileStyleLabel: '1. Hangi tarz film izlersin?',
+        profileGenresLabel: '2. İlgilendiğin türler? (Birden fazla seç)',
+        profileQuizHint: 'Değişiklikleri kaydedince Keşfet uyum yüzdeleri ve profilin anında güncellenir.',
+        saveProfileBtn: 'Profili Kaydet',
+        profileSavedToast: 'Profilin kaydedildi! Uyum skorları güncellendi.',
+        profileBackBtn: 'Geri',
+        privateMatchesHeading: 'Eşleştiğim Kişiler (Sadece Sana Özel)',
+        privateMatchesSubheading: "Bir eşleşme seçerek Top 4 filmlerini, Match & Story Card'ı ve Ortak İzleme Günlüğü'nü aç.",
+        matchedOpenWheelBtn: '🎡 Ortak Çarka Git',
+        matchedTop4Suffix: 'Top 4',
+        guideTitle: 'Letterboxd CSV Nasıl İndirilir?',
+        guideSteps: [
+          'Bilgisayardan letterboxd.com hesabına giriş yap.',
+          'Sağ üstteki profil menüsünden Settings → Import & Export bölümüne gir.',
+          '"Export Your Data" butonuna tıkla ve inen ZIP dosyasını aç.',
+          'ratings.csv, watchlist.csv veya diary.csv dosyasını buradaki kişi kartına yükle.'
+        ],
+        guideNote: 'Tüm CSV dosyaları yalnızca kendi tarayıcında işlenir, hiçbir sunucuya gönderilmez.',
+        guideDone: 'Anladım',
+        vibes: [
+          { id: 'firstdate', label: '💫 İlk Buluşma', starter: 'Sence bu filmin sonunda ana karakter haklı mıydı?' },
+          { id: 'cozy', label: '🛋️ Evde Cozy', starter: 'Battaniye ve tuzlu mısır hazır; mola verir miyiz yoksa tek oturuş mu?' },
+          { id: 'horror', label: '😱 Korku & Sarılma', starter: 'En gerilim sahnede gözlerini kapatan ilk kim olur?' },
+          { id: 'friends', label: '🍿 Arkadaşça', starter: 'Bu film gerçekten başyapıt mı yoksa biraz abartılıyor mu?' }
+        ],
+        styles: [
+          { id: 'arthouse', tr: 'Arthouse & Festival', en: 'Arthouse & Festival' },
+          { id: 'mainstream', tr: 'Popüler & Gişe', en: 'Mainstream & Blockbuster' },
+          { id: 'cult', tr: 'Kült & Klasik', en: 'Cult & Classic' },
+          { id: 'binge', tr: 'Rahat & Cozy', en: 'Comfort & Cozy' }
+        ],
+        genres: [
+          { id: 'scifi', tr: 'Bilim Kurgu', en: 'Sci-Fi' },
+          { id: 'drama', tr: 'Dram', en: 'Drama' },
+          { id: 'thriller', tr: 'Gerilim', en: 'Thriller' },
+          { id: 'comedy', tr: 'Komedi', en: 'Comedy' },
+          { id: 'horror', tr: 'Korku', en: 'Horror' },
+          { id: 'romance', tr: 'Romantik', en: 'Romance' },
+          { id: 'crime', tr: 'Suç', en: 'Crime' },
+          { id: 'animation', tr: 'Animasyon', en: 'Animation' }
+        ]
+      },
+      en: {
+        htmlLang: 'en',
+        headerSubtitle: 'Letterboxd Movie Match',
+        guideBtn: 'CSV Guide',
+        authBtnLogin: 'Sign In',
+        authBtnAccount: 'Account',
+        authSignOut: 'Sign Out',
+        authModalTitle: 'CineMatch Account',
+        authModalSub: 'Sign in to match with friends in real time.',
+        authTabLogin: 'Sign In',
+        authTabSignup: 'Sign Up',
+        authNameLabel: 'Name',
+        authEmailLabel: 'Email',
+        authPasswordLabel: 'Password',
+        authSubmitLogin: 'Sign In',
+        authSubmitSignup: 'Create Account',
+        authLoggedInAs: (n, e) => `Signed in as ${n} (${e})`,
+        authSuccessSignup: 'Account created! Welcome.',
+        authSuccessLogin: 'Welcome back!',
+        authSuccessLogout: 'Signed out.',
+        likeSentToast: (n) => `Liked ${n}! You will match once they like you back.`,
+        tabDiscover: '🔥 Discover',
+        tabPlay: '🎡 Wheel',
+        tabProfile: '👤 Profile',
+        mobDiscover: 'Discover',
+        mobPlay: 'Wheel',
+        mobProfile: 'Profile',
+        discoverHeading: 'Match by Film Taste',
+        discoverSubheading: 'Browse profiles by their Top 4 films and swipe right to like!',
+        discoverCompatLabel: 'Match',
+        discoverTop4Label: 'Top 4 Favorites',
+        discoverPromptTitle: 'Cinema Confession',
+        discoverEmptyTitle: "You've seen everyone for now!",
+        discoverEmptySub: 'New profiles coming soon. Reset the deck to browse again.',
+        discoverResetBtn: 'Reset Deck',
+        swipeHintLeft: 'Swipe left: Pass',
+        swipeHintRight: 'Swipe right: Like',
+        movieHintLeft: 'Swipe left: Skip',
+        movieHintRight: 'Swipe right: Watch',
+        matchesStripLabel: 'Matches:',
+        noMatchesYet: 'No matches yet. Like someone in Discover!',
+        matchTitle: "It's a Match! 🎉",
+        profileMatchSub: (n) => `You and ${n} matched! Top 4 and Story Card are now unlocked.`,
+        profileMatchSpinBtn: '🎡 Spin Shared Wheel',
+        profileMatchIcebreakerBtn: '💬 Copy First Message',
+        profileMatchContinueBtn: 'Keep Discovering',
+        swipeMatchSub: () => 'You both swiped right to watch this movie!',
+        swipeMatchSelectBtn: 'Select Film & Add to Diary',
+        vibeHeading: 'Date Vibe',
+        loadDemoBtn: 'Load Demo Data',
+        demoLoadedToast: 'Demo films and shared watchlist loaded!',
+        personALabel: 'Person 1',
+        personBLabel: 'Person 2',
+        csvLabel: 'Upload Letterboxd CSV',
+        manualPlaceholder: 'Add a movie manually...',
+        modeWheel: '🎡 Wheel',
+        modeSwipe: '🔥 Swipe',
+        poolAll: 'All',
+        poolShared: 'Shared',
+        poolWatchlist: 'Watchlist',
+        quickPlaceholder: 'Type a movie (e.g. sta → Star Wars)...',
+        quickAddBtn: '+ Add',
+        spinBtn: 'SPIN WHEEL',
+        spinAgainBtn: 'Spin Again',
+        closeBtn: 'Close',
+        swipeTurn: (n) => `Turn: ${n}`,
+        swipeRestart: 'Restart Swipe Deck',
+        swipeDoneTitle: 'Deck Complete!',
+        swipeDoneSub: 'Restart for another round or switch to the wheel.',
+        winnerBadge: "Tonight's Pick!",
+        icebreakerLabel: 'First Message (Icebreaker DM)',
+        copyBtn: 'Copy',
+        copiedToast: 'Message copied to clipboard!',
+        oneLinerLabel: 'One-Liner Review (Appears on Story Card)',
+        oneLinerPlaceholder: 'A witty one-liner for this movie...',
+        saveToDiaryBtn: 'Save to Diary',
+        diarySavedToast: 'Saved to shared watch diary!',
+        diaryAutoToast: (t) => `"${t}" automatically added to your shared watch diary!`,
+        compatHeading: 'Taste Compatibility',
+        compatBadgeHigh: 'Cinema Soulmates',
+        compatBadgeMid: 'Great Match',
+        compatBadgeLow: 'Opposites Attract',
+        compatInsight: (c, t) => `Found ${c} shared films in a pool of ${t}.`,
+        personalityLabel: 'Cinema Archetype',
+        commonLoveLabel: 'Common Love',
+        debateLabel: 'First Debate Topic',
+        redFlagLabel: 'Common Red Flag',
+        sharedTitle: 'Shared Films',
+        sharedEmpty: 'No shared films yet.',
+        starterLabel: 'First Date Prompt',
+        storyMovieTag: "Tonight's Selected Film",
+        storyPromptLabel: 'Conversation Starter',
+        top4Heading: 'Top 4 Favorites Showcase',
+        top4Subheading: 'Only visible in your profile; unlocked for your matches.',
+        top4Placeholder: 'Search and add a film...',
+        diaryHeading: 'Shared Watch Diary',
+        diarySubheading: 'Approved films auto-log here; you can also add or remove manually.',
+        diaryEmpty: 'No films in the diary yet.',
+        diaryManualPlaceholder: 'Add a film manually to diary...',
+        diaryManualAddBtn: '+ Add to Diary',
+        profileHeading: 'My Profile & Film Taste',
+        profileSubheading: 'Your answers power compatibility matching in Discover.',
+        profileSavedBadge: 'Saved ✓',
+        profileNameLabel: 'Name',
+        profileAgeLabel: 'Age',
+        profileCityLabel: 'City',
+        profileBioLabel: 'Cinema Confession / Bio',
+        profileStyleLabel: '1. What style of films do you watch?',
+        profileGenresLabel: '2. Genres you love? (Select multiple)',
+        profileQuizHint: 'Saving updates your match scores and cloud profile instantly.',
+        saveProfileBtn: 'Save Profile',
+        profileSavedToast: 'Profile saved! Compatibility scores updated.',
+        profileBackBtn: 'Back',
+        privateMatchesHeading: 'My Matches (Private to You)',
+        privateMatchesSubheading: 'Select a match to open their Top 4, Match & Story Card, and Shared Watch Diary.',
+        matchedOpenWheelBtn: '🎡 Open Shared Wheel',
+        matchedTop4Suffix: 'Top 4',
+        guideTitle: 'How to Export Letterboxd CSV',
+        guideSteps: [
+          'Sign in to letterboxd.com on your browser.',
+          'Go to Settings → Import & Export from your profile menu.',
+          'Click "Export Your Data" and unzip the downloaded file.',
+          'Upload ratings.csv, watchlist.csv, or diary.csv to a person card here.'
+        ],
+        guideNote: 'All CSV files are processed strictly in your browser and never sent to any server.',
+        guideDone: 'Got it',
+        vibes: [
+          { id: 'firstdate', label: '💫 First Date', starter: 'Do you think the main character was right at the end?' },
+          { id: 'cozy', label: '🛋️ Cozy Night', starter: 'Blanket and popcorn ready; are we pausing or watching straight through?' },
+          { id: 'horror', label: '😱 Horror & Cuddle', starter: 'Who closes their eyes first during the scariest scene?' },
+          { id: 'friends', label: '🍿 Just Friends', starter: 'Is this movie a true masterpiece or slightly overrated?' }
+        ],
+        styles: [
+          { id: 'arthouse', tr: 'Arthouse & Festival', en: 'Arthouse & Festival' },
+          { id: 'mainstream', tr: 'Popüler & Gişe', en: 'Mainstream & Blockbuster' },
+          { id: 'cult', tr: 'Kült & Klasik', en: 'Cult & Classic' },
+          { id: 'binge', tr: 'Rahat & Cozy', en: 'Comfort & Cozy' }
+        ],
+        genres: [
+          { id: 'scifi', tr: 'Bilim Kurgu', en: 'Sci-Fi' },
+          { id: 'drama', tr: 'Dram', en: 'Drama' },
+          { id: 'thriller', tr: 'Gerilim', en: 'Thriller' },
+          { id: 'comedy', tr: 'Komedi', en: 'Comedy' },
+          { id: 'horror', tr: 'Korku', en: 'Horror' },
+          { id: 'romance', tr: 'Romantik', en: 'Romance' },
+          { id: 'crime', tr: 'Suç', en: 'Crime' },
+          { id: 'animation', tr: 'Animasyon', en: 'Animation' }
+        ]
+      }
+    };
+
+    // =========================================================
+    // GLOBAL STATE & CORE HELPERS
+    // =========================================================
+    function safeJsonParse(raw, fallback) {
+      try {
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    const state = {
+      lang: localStorage.getItem('cinematch_lang') || 'tr',
+      mainTab: 'discover',
+      previousTab: 'discover',
+      vibe: 'firstdate',
+      viewMode: 'wheel',
+      poolFilter: 'all',
+      authMode: 'login',
+      authUser: null,
+      userProfile: safeJsonParse(localStorage.getItem('cinematch_user_profile'), {
+        name: 'Eren',
+        age: 24,
+        city: 'İstanbul',
+        bio: 'İyi bir plot twist ve tuzlu mısır ikilisine hayır demem.',
+        style: 'cult',
+        genres: ['scifi', 'thriller', 'drama']
+      }),
+      top4A: safeJsonParse(localStorage.getItem('cinematch_top4_a'), []),
+      discoverProfiles: DEMO_PROFILES.slice(),
+      discoverIndex: 0,
+      matchedProfiles: safeJsonParse(localStorage.getItem('cinematch_matched_profiles'), []),
+      activeMatchId: localStorage.getItem('cinematch_active_match_id') || '',
+      matchRecordIds: {},
+      diariesByMatch: safeJsonParse(localStorage.getItem('cinematch_diaries'), {}),
+      personA: { films: DEMO_A.map(f => ({ ...f })), watchlist: [] },
+      personB: { films: DEMO_B.map(f => ({ ...f })), watchlist: [] },
+      sharedWatchlist: DEMO_WATCHLIST.map(f => ({ ...f })),
+      wheelPool: [],
+      rotation: 0,
+      isSpinning: false,
+      swipeTurn: 'A',
+      swipeIndex: 0,
+      swipeLikesA: [],
+      swipeLikesB: [],
+      winner: null,
+      winnerTmdb: null,
+      diaryRating: 4,
+      diaryLiked: true,
+      pendingProfileMatch: null,
+      pendingSwipeMatch: null,
+      posterCache: safeJsonParse(localStorage.getItem('cinematch_poster_cache'), {})
+    };
+
+    function normalizeTitle(str) {
+      return String(str || '').toLowerCase().trim().replace(/[^a-z0-9ğüşıöç]+/gi, ' ').trim();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('appToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function copyText(text) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(I18N[state.lang].copiedToast)).catch(() => {});
+      } else {
+        showToast(I18N[state.lang].copiedToast);
+      }
+    }
+
+    function findEasterEgg(title) {
+      const norm = normalizeTitle(title);
+      return EASTER_EGGS.find(ee => ee.keys.some(k => norm.includes(normalizeTitle(k)))) || null;
+    }
+
+    function triggerEasterEggEffect(ee) {
+      if (!ee) return;
+      const overlay = document.getElementById('easterEggOverlay');
+      const banner = document.getElementById('easterEggBanner');
+      const badge = document.getElementById('easterEggBadge');
+      const quote = document.getElementById('easterEggQuote');
+      if (!overlay || !banner) return;
+
+      badge.textContent = state.lang === 'tr' ? ee.badgeTr : ee.badgeEn;
+      quote.textContent = state.lang === 'tr' ? ee.quoteTr : ee.quoteEn;
+      banner.classList.remove('hidden');
+
+      overlay.innerHTML = '';
+      if (ee.id === 'dune') {
+        overlay.innerHTML = `<div class="ee-dune text-[120px] sm:text-[160px]">🐛</div>`;
+      } else if (ee.id === 'inception') {
+        overlay.innerHTML = `<div class="ee-totem text-[120px] sm:text-[150px]">🌀</div>`;
+      } else if (ee.id === 'killbill') {
+        overlay.innerHTML = `<div class="ee-katana text-[120px] sm:text-[150px]">⚔️</div>`;
+      } else if (ee.id === 'lotr') {
+        overlay.innerHTML = `<div class="ee-ring text-[120px] sm:text-[150px]">💍</div>`;
+      } else if (ee.id === 'fightclub') {
+        overlay.innerHTML = `<div class="ee-soap text-[110px] sm:text-[140px]">🧼</div>`;
+      } else if (ee.id === 'godfather') {
+        for (let i = 0; i < 14; i++) {
+          const span = document.createElement('span');
+          span.className = 'ee-petal absolute text-2xl';
+          span.textContent = '🌹';
+          span.style.left = `${Math.random() * 100}%`;
+          span.style.top = '-24px';
+          span.style.animationDelay = `${Math.random() * 0.9}s`;
+          overlay.appendChild(span);
+        }
+      } else {
+        overlay.innerHTML = `<div class="ee-fade text-[120px] sm:text-[150px]">⚡</div>`;
+      }
+      overlay.classList.remove('hidden');
+
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        overlay.innerHTML = '';
+      }, 2800);
+      setTimeout(() => banner.classList.add('hidden'), 3600);
+    }
+
+    function playWinSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.06, ctx.currentTime + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.08);
+          osc.stop(ctx.currentTime + i * 0.08 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#e5b869', '#f43f5e', '#e11d48', '#f5f0e8', '#fbbf24'];
+      const particles = Array.from({ length: 70 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 140,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 5,
+        size: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.2
+      }));
+      let frame = 0;
+      function tick() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        if (frame < 95) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function parseCsvText(text) {
+      const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) return [];
+      const parseRow = (row) => {
+        const res = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < row.length; i++) {
+          const ch = row[i];
+          if (ch === '"') inQuotes = !inQuotes;
+          else if (ch === ',' && !inQuotes) {
+            res.push(cur.trim());
+            cur = '';
+          } else cur += ch;
+        }
+        res.push(cur.trim());
+        return res;
+      };
+      const headers = parseRow(lines[0]).map(h => h.toLowerCase());
+      const nameIdx = headers.findIndex(h => h === 'name' || h === 'title');
+      const yearIdx = headers.findIndex(h => h === 'year');
+      const ratingIdx = headers.findIndex(h => h === 'rating');
+      if (nameIdx < 0) return [];
+      const out = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseRow(lines[i]);
+        const title = (cols[nameIdx] || '').replace(/^"|"$/g, '').trim();
+        if (!title) continue;
+        const year = yearIdx >= 0 ? (cols[yearIdx] || '').trim() : '';
+        const rating = ratingIdx >= 0 && cols[ratingIdx] ? parseFloat(cols[ratingIdx]) : null;
+        out.push({ title, year, rating: isNaN(rating) ? null : rating });
+      }
+      return out;
+    }
+
+    // =========================================================
+    // TMDB PROXY HELPERS
+    // =========================================================
+    async function searchTmdbMovies(query) {
+      if (!query || query.trim().length < 2) return [];
+      try {
+        const lang = state.lang === 'tr' ? 'tr-TR' : 'en-US';
+        const url = `${TMDB_PROXY_URL}?query=${encodeURIComponent(query.trim())}&language=${encodeURIComponent(lang)}`;
+        const res = await fetch(url);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const results = Array.isArray(data.results) ? data.results : [];
+        return results.slice(0, 6).map(m => ({
+          id: m.id,
+          title: m.title || m.original_title || '',
+          year: m.release_date ? m.release_date.slice(0, 4) : '',
+          vote: m.vote_average ? m.vote_average.toFixed(1) : '',
+          overview: m.overview || '',
+          poster: m.poster_path ? `https://image.tmdb.org/t/p/w185${m.poster_path}` : ''
+        }));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function fetchPosterForTitle(title) {
+      if (!title) return '';
+      if (state.posterCache[title]) return state.posterCache[title];
+      try {
+        const results = await searchTmdbMovies(title);
+        if (results.length && results[0].poster) {
+          const url = results[0].poster.replace('/w185', '/w342');
+          state.posterCache[title] = url;
+          localStorage.setItem('cinematch_poster_cache', JSON.stringify(state.posterCache));
+          return url;
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    async function fetchTmdbDetails(film) {
+      if (!film || !film.title) return;
+      try {
+        const results = await searchTmdbMovies(film.title);
+        if (results.length) {
+          const best = results[0];
+          const tmdb = {
+            title: best.title || film.title,
+            year: best.year || film.year || '',
+            vote: best.vote || '',
+            overview: best.overview || '',
+            poster: best.poster ? best.poster.replace('/w185', '/w342') : ''
+          };
+          if (tmdb.poster) {
+            state.posterCache[film.title] = tmdb.poster;
+            localStorage.setItem('cinematch_poster_cache', JSON.stringify(state.posterCache));
+          }
+          if (state.winner && state.winner.title === film.title) {
+            state.winnerTmdb = tmdb;
+            renderWinnerUI(film, tmdb, false);
+          }
+        } else {
+          renderWinnerUI(film, null, false);
+        }
+      } catch (e) {
+        renderWinnerUI(film, null, false);
+      }
+    }
+
+    function backfillTop4Posters() {
+      const titles = new Set();
+      state.top4A.forEach(item => titles.add(typeof item === 'string' ? item : item.title));
+      getAllProfiles().forEach(p => (p.top4 || []).forEach(t => titles.add(typeof t === 'string' ? t : t.title)));
+      titles.forEach(t => {
+        if (t && !state.posterCache[t]) fetchPosterForTitle(t);
+      });
+    }
+
+    // =========================================================
+    // NAVIGATION, AUTH & CLOUD SYNC
+    // =========================================================
+    function setMainTab(tab) {
+      if (state.mainTab && state.mainTab !== 'profile' && tab === 'profile') {
+        state.previousTab = state.mainTab;
+      }
+      state.mainTab = tab;
+      document.getElementById('tabDiscover').classList.toggle('hidden', tab !== 'discover');
+      document.getElementById('tabPlay').classList.toggle('hidden', tab !== 'play');
+      document.getElementById('tabProfile').classList.toggle('hidden', tab !== 'profile');
+
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        const active = btn.dataset.mainTab === tab;
+        const isHeaderProfile = btn.closest('header') !== null;
+        if (isHeaderProfile) {
+          btn.className = `main-tab-btn hidden md:flex shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition whitespace-nowrap items-center gap-1 border ${active ? 'bg-lb-green text-lb-bg border-lb-green' : 'bg-white/[0.05] text-lb-text border-white/[0.1] hover:bg-white/[0.1]'}`;
+        } else {
+          btn.className = `main-tab-btn px-5 py-2 rounded-xl text-sm font-extrabold transition whitespace-nowrap ${active ? 'bg-lb-green text-lb-bg shadow-lg shadow-lb-green/20' : 'text-lb-muted hover:text-lb-text'}`;
+        }
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.mainTab === tab;
+        btn.className = `mobile-nav-btn flex flex-col items-center justify-center gap-0.5 h-12 rounded-xl transition active:scale-95 ${active ? 'text-lb-green bg-lb-green/10' : 'text-lb-muted'}`;
+      });
+
+      if (tab === 'play' && state.viewMode === 'wheel') requestAnimationFrame(drawWheel);
+      if (tab === 'discover') renderDiscoverCard();
+      if (tab === 'profile') {
+        renderProfileForm();
+        renderTop4();
+        renderPrivateMatchesSection();
+      }
+    }
+
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      const dict = I18N[state.lang];
+      const loginTab = document.getElementById('authTabLogin');
+      const signupTab = document.getElementById('authTabSignup');
+      loginTab.textContent = dict.authTabLogin;
+      signupTab.textContent = dict.authTabSignup;
+      loginTab.className = `flex-1 py-1.5 rounded-lg text-xs font-black transition ${mode === 'login' ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
+      signupTab.className = `flex-1 py-1.5 rounded-lg text-xs font-black transition ${mode === 'signup' ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
+      document.getElementById('authNameWrap').classList.toggle('hidden', mode !== 'signup');
+      document.getElementById('authSubmitBtn').textContent = mode === 'login' ? dict.authSubmitLogin : dict.authSubmitSignup;
+    }
+
+    function updateAuthUI() {
+      const dict = I18N[state.lang];
+      const authBtn = document.getElementById('authOpenBtn');
+      const bar = document.getElementById('cloudStatusBar');
+      const text = document.getElementById('cloudStatusText');
+      const signOutBtn = document.getElementById('authSignOutBtn');
+      if (signOutBtn) signOutBtn.textContent = dict.authSignOut;
+
+      if (state.authUser) {
+        authBtn.textContent = state.userProfile.name || dict.authBtnAccount;
+        bar.classList.remove('hidden');
+        text.textContent = dict.authLoggedInAs(state.userProfile.name || 'Üye', state.authUser.email || '');
+      } else {
+        authBtn.textContent = dict.authBtnLogin;
+        bar.classList.add('hidden');
+      }
+    }
+
+    async function syncUserProfileToSupabase() {
+      if (!supabaseClient || !state.authUser) return;
+      try {
+        await supabaseClient.from('profiles').upsert({
+          id: state.authUser.id,
+          name: state.userProfile.name || 'Üye',
+          age: state.userProfile.age || 24,
+          city: state.userProfile.city || '',
+          bio: state.userProfile.bio || '',
+          style: state.userProfile.style || 'cult',
+          genres: Array.isArray(state.userProfile.genres) ? state.userProfile.genres : [],
+          top4: state.top4A,
+          films: state.personA.films,
+          updated_at: new Date().toISOString()
+        });
+      } catch (e) {}
+    }
+
+    async function loadCloudDataForUser() {
+      if (!supabaseClient || !state.authUser) return;
+      try {
+        const { data: myProf } = await supabaseClient
+          .from('profiles')
+          .select('*')
+          .eq('id', state.authUser.id)
+          .maybeSingle();
+
+        if (myProf) {
+          state.userProfile = {
+            name: myProf.name || state.userProfile.name,
+            age: myProf.age || state.userProfile.age,
+            city: myProf.city || state.userProfile.city,
+            bio: myProf.bio || '',
+            style: myProf.style || 'cult',
+            genres: Array.isArray(myProf.genres) ? myProf.genres : []
+          };
+          localStorage.setItem('cinematch_user_profile', JSON.stringify(state.userProfile));
+          if (Array.isArray(myProf.top4)) {
+            state.top4A = myProf.top4;
+            localStorage.setItem('cinematch_top4_a', JSON.stringify(state.top4A));
+          }
+          if (Array.isArray(myProf.films) && myProf.films.length) {
+            state.personA.films = myProf.films;
+          }
+        }
+
+        const { data: others } = await supabaseClient
+          .from('profiles')
+          .select('*')
+          .neq('id', state.authUser.id);
+
+        if (Array.isArray(others) && others.length) {
+          const mapped = others.map(o => ({
+            id: o.id,
+            name: o.name || 'Üye',
+            age: o.age || 24,
+            city: o.city || 'İstanbul',
+            initial: (o.name || 'U').slice(0, 1).toUpperCase(),
+            style: o.style || 'cult',
+            genres: Array.isArray(o.genres) ? o.genres : [],
+            archetypeTr: o.style === 'arthouse' ? 'Arthouse Sever' : o.style === 'mainstream' ? 'Gişe Sever' : 'Sinefil',
+            archetypeEn: o.style === 'arthouse' ? 'Arthouse Fan' : o.style === 'mainstream' ? 'Blockbuster Fan' : 'Cinephile',
+            promptTr: o.bio || 'Sinema gecesine her zaman varım.',
+            promptEn: o.bio || 'Always down for a movie night.',
+            icebreakerTr: `Selam ${o.name || ''}! Top 4 listen çok iyiymiş 🍿`,
+            icebreakerEn: `Hey ${o.name || ''}! Love your Top 4 list 🍿`,
+            top4: Array.isArray(o.top4) ? o.top4.map(t => typeof t === 'string' ? t : t.title) : [],
+            films: Array.isArray(o.films) && o.films.length ? o.films : DEMO_B,
+            isDemo: false
+          }));
+          state.discoverProfiles = [...mapped, ...DEMO_PROFILES];
+        }
+
+        const { data: matches } = await supabaseClient
+          .from('matches')
+          .select('*')
+          .or(`user_a.eq.${state.authUser.id},user_b.eq.${state.authUser.id}`);
+
+        if (Array.isArray(matches)) {
+          matches.forEach(m => {
+            const partnerId = m.user_a === state.authUser.id ? m.user_b : m.user_a;
+            state.matchRecordIds[partnerId] = m.id;
+            if (!state.matchedProfiles.includes(partnerId)) {
+              state.matchedProfiles.push(partnerId);
+            }
+          });
+          localStorage.setItem('cinematch_matched_profiles', JSON.stringify(state.matchedProfiles));
+        }
+
+        updateAuthUI();
+        renderPersonLists();
+        renderTop4();
+        renderProfileForm();
+        renderDiscoverCard();
+        renderMatchesStrip();
+        renderPrivateMatchesSection();
+        await loadDiaryFromSupabase();
+      } catch (e) {}
+    }
+
+    function getActiveDiaryList() {
+      const key = state.activeMatchId || 'default';
+      if (!Array.isArray(state.diariesByMatch[key])) state.diariesByMatch[key] = [];
+      return state.diariesByMatch[key];
+    }
+
+    function saveDiaries() {
+      localStorage.setItem('cinematch_diaries', JSON.stringify(state.diariesByMatch));
+    }
+
+    async function loadDiaryFromSupabase() {
+      const key = state.activeMatchId || 'default';
+      const remoteMatchId = state.matchRecordIds[key];
+      if (!supabaseClient || !state.authUser || !remoteMatchId) return;
+      try {
+        const { data } = await supabaseClient
+          .from('diary')
+          .select('*')
+          .eq('match_id', remoteMatchId)
+          .order('created_at', { ascending: false });
+        if (Array.isArray(data)) {
+          state.diariesByMatch[key] = data.map(d => ({
+            id: d.id,
+            title: d.title,
+            rating: d.rating || 4,
+            liked: d.liked !== false,
+            note: d.note || '',
+            date: d.watch_date || ''
+          }));
+          saveDiaries();
+          renderDiary();
+        }
+      } catch (e) {}
+    }
+
+    function autoLogApprovedFilm(film) {
+      if (!film || !film.title) return;
+      const key = state.activeMatchId || 'default';
+      const list = getActiveDiaryList();
+      if (list.some(d => normalizeTitle(d.title) === normalizeTitle(film.title))) return;
+      const dateStr = new Date().toLocaleDateString(state.lang === 'tr' ? 'tr-TR' : 'en-US');
+      list.unshift({ id: Date.now(), title: film.title, rating: 4, liked: true, note: '', date: dateStr });
+      saveDiaries();
+      renderDiary();
+      showToast(I18N[state.lang].diaryAutoToast(film.title));
+    }
+
+    // =========================================================
+    // DISCOVER DECK & COMPATIBILITY
+    // =========================================================
+    function getAllProfiles() {
+      return state.discoverProfiles && state.discoverProfiles.length ? state.discoverProfiles : DEMO_PROFILES;
+    }
+
+    function getProfileById(id) {
+      return getAllProfiles().find(p => p.id === id) || DEMO_PROFILES.find(p => p.id === id) || null;
+    }
+
+    function computeQuizCompatibility(profile) {
+      if (!profile) return 75;
+      let score = 55;
+      if (profile.style && state.userProfile.style && profile.style === state.userProfile.style) score += 18;
+      const myGenres = Array.isArray(state.userProfile.genres) ? state.userProfile.genres : [];
+      const theirGenres = Array.isArray(profile.genres) ? profile.genres : [];
+      const overlap = myGenres.filter(g => theirGenres.includes(g)).length;
+      score += Math.min(22, overlap * 8);
+      return Math.min(98, Math.max(42, score));
+    }
+
+    function renderDiscoverCard() {
+      const dict = I18N[state.lang];
+      const profiles = getAllProfiles();
+      const stage = document.getElementById('discoverStage');
+      const emptyBox = document.getElementById('discoverEmptyBox');
+      const badge = document.getElementById('discoverCountBadge');
+      const remaining = Math.max(0, profiles.length - state.discoverIndex);
+      if (badge) badge.textContent = String(remaining);
+
+      if (state.discoverIndex >= profiles.length) {
+        stage.classList.add('hidden');
+        emptyBox.classList.remove('hidden');
+        return;
+      }
+
+      stage.classList.remove('hidden');
+      emptyBox.classList.add('hidden');
+
+      const profile = profiles[state.discoverIndex];
+      const card = document.getElementById('discoverCard');
+      card.classList.remove('swipe-left', 'swipe-right');
+
+      document.getElementById('discoverAvatar').textContent = profile.initial || (profile.name || 'C').slice(0, 1).toUpperCase();
+      document.getElementById('discoverNameAge').textContent = `${profile.name}, ${profile.age}`;
+      document.getElementById('discoverCity').textContent = profile.city || '';
+      document.getElementById('discoverArchetype').textContent = state.lang === 'tr' ? profile.archetypeTr : profile.archetypeEn;
+      document.getElementById('discoverCompat').textContent = `${computeQuizCompatibility(profile)}%`;
+      document.getElementById('discoverCompatLabel').textContent = dict.discoverCompatLabel;
+      document.getElementById('discoverTop4Label').textContent = dict.discoverTop4Label;
+      document.getElementById('discoverTop4LockBadge').textContent = state.matchedProfiles.includes(profile.id) ? '🔓' : '';
+      document.getElementById('discoverPromptTitle').textContent = dict.discoverPromptTitle;
+      document.getElementById('discoverPromptText').textContent = `"${state.lang === 'tr' ? profile.promptTr : profile.promptEn}"`;
+
+      const grid = document.getElementById('discoverTop4Grid');
+      grid.innerHTML = '';
+      (profile.top4 || []).slice(0, 4).forEach(item => {
+        const title = typeof item === 'string' ? item : item.title;
+        const slot = document.createElement('div');
+        slot.className = 'aspect-[2/3] rounded-xl overflow-hidden bg-black/45 border border-lb-green/15 flex items-center justify-center relative';
+        slot.title = title;
+        if (state.posterCache[title]) {
+          slot.innerHTML = `<img src="${state.posterCache[title]}" alt="${title}" class="w-full h-full object-cover" />`;
+        } else {
+          slot.innerHTML = `<div class="text-center p-1"><div class="text-lg">🎬</div><div class="text-[9px] text-lb-muted font-bold leading-tight mt-0.5">${title}</div></div>`;
+          fetchPosterForTitle(title).then(url => {
+            if (url) slot.innerHTML = `<img src="${url}" alt="${title}" class="w-full h-full object-cover" />`;
+          });
+        }
+        grid.appendChild(slot);
+      });
+    }
+
+    // =========================================================
+    // TOUCH & MOUSE SWIPE HELPER (Drag support for cards)
+    // =========================================================
+    function attachSwipeGesture(cardEl, onSwipe) {
+      if (!cardEl) return;
+      let startX = 0;
+      let startY = 0;
+      let deltaX = 0;
+      let isDragging = false;
+      let isHorizontal = null;
+
+      const leftBadge = cardEl.querySelector('.swipe-badge-left');
+      const rightBadge = cardEl.querySelector('.swipe-badge-right');
+
+      const resetVisuals = () => {
+        cardEl.classList.remove('is-dragging');
+        cardEl.style.transform = '';
+        cardEl.style.opacity = '';
+        if (leftBadge) leftBadge.style.opacity = '0';
+        if (rightBadge) rightBadge.style.opacity = '0';
+      };
+
+      const startDrag = (clientX, clientY) => {
+        startX = clientX;
+        startY = clientY;
+        deltaX = 0;
+        isDragging = true;
+        isHorizontal = null;
+      };
+
+      const moveDrag = (clientX, clientY) => {
+        if (!isDragging) return;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+        if (isHorizontal === null) {
+          if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+            isHorizontal = Math.abs(dx) >= Math.abs(dy);
+          }
+        }
+        if (isHorizontal) {
+          deltaX = dx;
+          cardEl.classList.add('is-dragging');
+          const rot = Math.max(-14, Math.min(14, dx * 0.05));
+          cardEl.style.transform = `translateX(${dx}px) rotate(${rot}deg)`;
+          cardEl.style.opacity = String(Math.max(0.55, 1 - Math.abs(dx) / 380));
+          const ratio = Math.min(1, Math.abs(dx) / 70);
+          if (dx > 0) {
+            if (rightBadge) rightBadge.style.opacity = String(ratio);
+            if (leftBadge) leftBadge.style.opacity = '0';
+          } else {
+            if (leftBadge) leftBadge.style.opacity = String(ratio);
+            if (rightBadge) rightBadge.style.opacity = '0';
+          }
+        }
+      };
+
+      const endDrag = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        const finalDx = deltaX;
+        const horizontal = isHorizontal;
+        deltaX = 0;
+        isHorizontal = null;
+        resetVisuals();
+        if (horizontal && Math.abs(finalDx) > 75) {
+          onSwipe(finalDx > 0 ? 'right' : 'left');
+        }
+      };
+
+      // Touch Events (Mobile)
+      cardEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      cardEl.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1) return;
+        moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      cardEl.addEventListener('touchend', endDrag, { passive: true });
+      cardEl.addEventListener('touchcancel', endDrag, { passive: true });
+
+      // Mouse Events (Desktop)
+      cardEl.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        startDrag(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        moveDrag(e.clientX, e.clientY);
+      });
+      window.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        endDrag();
+      });
+    }
+
+    async function handleDiscoverAction(direction) {
+      const profiles = getAllProfiles();
+      if (state.discoverIndex >= profiles.length) return;
+      const profile = profiles[state.discoverIndex];
+      const card = document.getElementById('discoverCard');
+      card.classList.add(direction === 'right' ? 'swipe-right' : 'swipe-left');
+
+      setTimeout(async () => {
+        state.discoverIndex++;
+        let isMatch = false;
+
+        if (!profile.isDemo && supabaseClient && state.authUser) {
+          await supabaseClient.from('likes').upsert({
+            from_user_id: state.authUser.id,
+            to_user_id: profile.id,
+            direction: direction === 'right' ? 'like' : 'pass'
+          }, { onConflict: 'from_user_id,to_user_id' });
+
+          if (direction === 'right') {
+            const { data: reciprocal } = await supabaseClient
+              .from('likes')
+              .select('id')
+              .eq('from_user_id', profile.id)
+              .eq('to_user_id', state.authUser.id)
+              .eq('direction', 'like')
+              .maybeSingle();
+
+            if (reciprocal) {
+              isMatch = true;
+              const [ua, ub] = [state.authUser.id, profile.id].sort();
+              const { data: matchRow } = await supabaseClient
+                .from('matches')
+                .upsert({ user_a: ua, user_b: ub }, { onConflict: 'user_a,user_b' })
+                .select()
+                .maybeSingle();
+              if (matchRow && matchRow.id) state.matchRecordIds[profile.id] = matchRow.id;
+            } else {
+              showToast(I18N[state.lang].likeSentToast(profile.name));
+            }
+          }
+        } else if (direction === 'right') {
+          isMatch = true;
+        }
+
+        if (isMatch) {
+          if (!state.matchedProfiles.includes(profile.id)) {
+            state.matchedProfiles.push(profile.id);
+            localStorage.setItem('cinematch_matched_profiles', JSON.stringify(state.matchedProfiles));
+          }
+          state.activeMatchId = profile.id;
+          localStorage.setItem('cinematch_active_match_id', profile.id);
+          renderMatchesStrip();
+          renderPrivateMatchesSection();
+          state.pendingProfileMatch = profile;
+          state.pendingSwipeMatch = null;
+          const dict = I18N[state.lang];
+          const score = computeQuizCompatibility(profile);
+          document.getElementById('matchOverlayTitle').textContent = dict.matchTitle;
+          document.getElementById('matchOverlaySub').textContent = dict.profileMatchSub(profile.name);
+          document.getElementById('matchOverlayMovie').textContent = `${profile.name}, ${profile.age} • ${score}%`;
+          document.getElementById('matchSelectBtn').textContent = dict.profileMatchSpinBtn;
+          const iceBtn = document.getElementById('matchIcebreakerBtn');
+          iceBtn.textContent = dict.profileMatchIcebreakerBtn;
+          iceBtn.classList.remove('hidden');
+          document.getElementById('matchContinueBtn').textContent = dict.profileMatchContinueBtn;
+          document.getElementById('matchOverlay').classList.remove('hidden');
+          playWinSound();
+          launchConfetti();
+        }
+        renderDiscoverCard();
+      }, 240);
+    }
+
+    function loadMatchIntoWheel(profile) {
+      if (!profile) return;
+      state.activeMatchId = profile.id;
+      localStorage.setItem('cinematch_active_match_id', profile.id);
+      document.getElementById('personAName').value = state.userProfile.name || 'Eren';
+      document.getElementById('personBName').value = profile.name;
+      state.personB.films = (profile.films || DEMO_B).map(f => ({ ...f }));
+      if (!state.personA.films.length) state.personA.films = DEMO_A.map(f => ({ ...f }));
+      renderPersonLists();
+      rebuildWheelPool();
+      updateCompatibilityUI();
+      setMainTab('play');
+    }
+
+    function renderMatchesStrip() {
+      const strip = document.getElementById('matchesStrip');
+      const list = document.getElementById('matchesStripList');
+      if (!strip || !list) return;
+      if (!state.matchedProfiles.length) {
+        strip.classList.add('hidden');
+        return;
+      }
+      strip.classList.remove('hidden');
+      list.innerHTML = '';
+      state.matchedProfiles.forEach(id => {
+        const p = getProfileById(id);
+        if (!p) return;
+        const active = state.activeMatchId === p.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-3 py-1 rounded-full text-xs font-bold border transition ${active ? 'bg-lb-green text-lb-bg border-lb-green' : 'bg-lb-green/10 text-lb-green border-lb-green/35 hover:bg-lb-green/20'}`;
+        btn.textContent = p.name;
+        btn.addEventListener('click', () => loadMatchIntoWheel(p));
+        list.appendChild(btn);
+      });
+    }
+
+    // =========================================================
+    // PROFILE, TOP 4 & PRIVATE MATCHES
+    // =========================================================
+    function renderProfileForm() {
+      const dict = I18N[state.lang];
+      const u = state.userProfile || {};
+      document.getElementById('profileNameInput').value = u.name || '';
+      document.getElementById('profileAgeInput').value = u.age || '';
+      document.getElementById('profileCityInput').value = u.city || '';
+      document.getElementById('profileBioInput').value = u.bio || '';
+
+      const styleWrap = document.getElementById('profileStyleOptions');
+      styleWrap.innerHTML = '';
+      dict.styles.forEach(s => {
+        const active = u.style === s.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-lb-green text-lb-bg border-lb-green' : 'bg-black/35 text-lb-muted border-white/[0.1] hover:text-lb-text'}`;
+        btn.textContent = s[state.lang];
+        btn.addEventListener('click', () => {
+          state.userProfile.style = s.id;
+          renderProfileForm();
+        });
+        styleWrap.appendChild(btn);
+      });
+
+      const genreWrap = document.getElementById('profileGenreOptions');
+      genreWrap.innerHTML = '';
+      const selected = Array.isArray(u.genres) ? u.genres : [];
+      dict.genres.forEach(g => {
+        const active = selected.includes(g.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-lb-orange text-white border-lb-orange' : 'bg-black/35 text-lb-muted border-white/[0.1] hover:text-lb-text'}`;
+        btn.textContent = g[state.lang];
+        btn.addEventListener('click', () => {
+          if (!Array.isArray(state.userProfile.genres)) state.userProfile.genres = [];
+          const idx = state.userProfile.genres.indexOf(g.id);
+          if (idx >= 0) state.userProfile.genres.splice(idx, 1);
+          else state.userProfile.genres.push(g.id);
+          renderProfileForm();
+        });
+        genreWrap.appendChild(btn);
+      });
+    }
+
+    function normalizeTop4Item(item) {
+      if (typeof item === 'string') return { title: item, poster: state.posterCache[item] || '' };
+      return { title: item.title || '', poster: item.poster || state.posterCache[item.title] || '' };
+    }
+
+    function renderTop4() {
+      const grid = document.getElementById('top4GridA');
+      const count = document.getElementById('top4CountA');
+      if (!grid || !count) return;
+      state.top4A = state.top4A.map(normalizeTop4Item).slice(0, 4);
+      count.textContent = `${state.top4A.length} / 4`;
+      grid.innerHTML = '';
+
+      for (let i = 0; i < 4; i++) {
+        const item = state.top4A[i];
+        const slot = document.createElement('div');
+        slot.className = 'aspect-[2/3] rounded-xl overflow-hidden bg-black/40 border border-lb-green/15 flex items-center justify-center relative group';
+        if (item) {
+          slot.title = item.title;
+          if (item.poster) {
+            slot.innerHTML = `<img src="${item.poster}" alt="${item.title}" class="w-full h-full object-cover" />`;
+          } else {
+            slot.innerHTML = `<span class="text-2xl text-lb-muted/70">🎬</span>`;
+          }
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 text-white text-xs font-bold flex items-center justify-center opacity-85 hover:bg-red-500 transition';
+          del.textContent = '×';
+          del.addEventListener('click', () => {
+            state.top4A.splice(i, 1);
+            localStorage.setItem('cinematch_top4_a', JSON.stringify(state.top4A));
+            renderTop4();
+            syncUserProfileToSupabase();
+          });
+          slot.appendChild(del);
+        } else {
+          slot.innerHTML = `<span class="text-lg text-lb-muted/40">+</span>`;
+        }
+        grid.appendChild(slot);
+      }
+    }
+
+    async function addTop4Film(selectedFilm = null) {
+      if (state.top4A.length >= 4) return;
+      const input = document.getElementById('top4InputA');
+      const title = (selectedFilm && selectedFilm.title) || input.value.trim();
+      if (!title) return;
+      let poster = (selectedFilm && selectedFilm.poster) ? selectedFilm.poster.replace('/w185', '/w342') : (state.posterCache[title] || '');
+      if (!poster) poster = await fetchPosterForTitle(title);
+      state.top4A.push({ title, poster });
+      localStorage.setItem('cinematch_top4_a', JSON.stringify(state.top4A));
+      input.value = '';
+      document.getElementById('top4DropdownA').classList.add('hidden');
+      renderTop4();
+      syncUserProfileToSupabase();
+    }
+
+    function renderPrivateMatchesSection() {
+      const dict = I18N[state.lang];
+      const listEl = document.getElementById('privateMatchesList');
+      const countEl = document.getElementById('privateMatchesCount');
+      const detailPanel = document.getElementById('matchedDetailPanel');
+      if (!listEl || !countEl || !detailPanel) return;
+
+      countEl.textContent = String(state.matchedProfiles.length);
+      listEl.innerHTML = '';
+
+      if (!state.matchedProfiles.length) {
+        const span = document.createElement('span');
+        span.className = 'text-xs text-lb-muted';
+        span.textContent = dict.noMatchesYet;
+        listEl.appendChild(span);
+        detailPanel.classList.add('hidden');
+        return;
+      }
+
+      if (!state.activeMatchId || !state.matchedProfiles.includes(state.activeMatchId)) {
+        state.activeMatchId = state.matchedProfiles[0];
+      }
+
+      state.matchedProfiles.forEach(id => {
+        const p = getProfileById(id);
+        if (!p) return;
+        const score = computeQuizCompatibility(p);
+        const active = state.activeMatchId === p.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-lb-green text-lb-bg border-lb-green shadow-lg shadow-lb-green/20' : 'bg-lb-green/10 text-lb-green border-lb-green/35 hover:bg-lb-green/20'}`;
+        btn.textContent = `${p.name} (${score}%)`;
+        btn.addEventListener('click', () => {
+          state.activeMatchId = p.id;
+          localStorage.setItem('cinematch_active_match_id', p.id);
+          renderPrivateMatchesSection();
+          loadDiaryFromSupabase();
+          renderDiary();
+          updateCompatibilityUI();
+        });
+        listEl.appendChild(btn);
+      });
+
+      const activeProfile = getProfileById(state.activeMatchId);
+      if (!activeProfile) {
+        detailPanel.classList.add('hidden');
+        return;
+      }
+
+      detailPanel.classList.remove('hidden');
+      const score = computeQuizCompatibility(activeProfile);
+      document.getElementById('matchedPersonHeading').textContent = `${activeProfile.name}, ${activeProfile.age}`;
+      document.getElementById('matchedPersonMeta').textContent = `${activeProfile.city} • ${score}% ${dict.discoverCompatLabel}`;
+      document.getElementById('matchedTop4Title').textContent = `${activeProfile.name} — ${dict.matchedTop4Suffix}`;
+
+      document.getElementById('personBName').value = activeProfile.name;
+      state.personB.films = (activeProfile.films || DEMO_B).map(f => ({ ...f }));
+      if (!state.personA.films.length) state.personA.films = DEMO_A.map(f => ({ ...f }));
+
+      const grid = document.getElementById('matchedTop4Grid');
+      grid.innerHTML = '';
+      (activeProfile.top4 || []).slice(0, 4).forEach(title => {
+        const slot = document.createElement('div');
+        slot.className = 'aspect-[2/3] rounded-xl overflow-hidden bg-black/40 border border-lb-green/15 flex items-center justify-center relative';
+        slot.title = title;
+        if (state.posterCache[title]) {
+          slot.innerHTML = `<img src="${state.posterCache[title]}" alt="${title}" class="w-full h-full object-cover" />`;
+        } else {
+          slot.innerHTML = `<div class="text-center p-1"><div class="text-xl">🎬</div><div class="text-[9px] text-lb-muted font-bold leading-tight mt-0.5">${title}</div></div>`;
+          fetchPosterForTitle(title).then(url => {
+            if (url) slot.innerHTML = `<img src="${url}" alt="${title}" class="w-full h-full object-cover" />`;
+          });
+        }
+        grid.appendChild(slot);
+      });
+
+      updateCompatibilityUI();
+      renderDiary();
+    }
+
+    // =========================================================
+    // PERSON LISTS, WHEEL POOL & COMPATIBILITY
+    // =========================================================
+    function renderPersonLists() {
+      const renderSide = (side, listId, countId, colorClass) => {
+        const container = document.getElementById(listId);
+        const films = side === 'A' ? state.personA.films : state.personB.films;
+        document.getElementById(countId).textContent = String(films.length);
+        container.innerHTML = '';
+        films.forEach((f, idx) => {
+          const pill = document.createElement('span');
+          pill.className = `inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-black/40 border border-white/[0.08] ${colorClass}`;
+          pill.innerHTML = `<span class="truncate max-w-[130px]">${f.title}</span><button type="button" class="hover:text-red-400 font-black ml-0.5">×</button>`;
+          pill.querySelector('button').addEventListener('click', () => {
+            films.splice(idx, 1);
+            renderPersonLists();
+            rebuildWheelPool();
+            updateCompatibilityUI();
+            if (side === 'A') syncUserProfileToSupabase();
+          });
+          container.appendChild(pill);
+        });
+      };
+      renderSide('A', 'filmListA', 'countA', 'text-lb-green');
+      renderSide('B', 'filmListB', 'countB', 'text-lb-orange');
+    }
+
+    function getSharedFilms() {
+      const mapB = new Map(state.personB.films.map(f => [normalizeTitle(f.title), f]));
+      return state.personA.films.filter(f => mapB.has(normalizeTitle(f.title))).map(a => ({
+        title: a.title,
+        year: a.year,
+        ratingA: a.rating,
+        ratingB: mapB.get(normalizeTitle(a.title)).rating
+      }));
+    }
+
+    function rebuildWheelPool() {
+      const shared = getSharedFilms();
+      let pool = [];
+      if (state.poolFilter === 'shared') {
+        pool = shared.map(s => ({ title: s.title, year: s.year }));
+      } else if (state.poolFilter === 'watchlist') {
+        pool = state.sharedWatchlist.slice();
+      } else {
+        const seen = new Set();
+        [...state.personA.films, ...state.personB.films].forEach(f => {
+          const key = normalizeTitle(f.title);
+          if (!seen.has(key)) {
+            seen.add(key);
+            pool.push({ title: f.title, year: f.year || '' });
+          }
+        });
+      }
+      if (!pool.length) pool = DEMO_A.map(f => ({ title: f.title, year: f.year }));
+      state.wheelPool = pool.slice(0, 20);
+      drawWheel();
+      resetSwipeState();
+    }
+
+    function setPoolFilter(filter) {
+      state.poolFilter = filter;
+      document.querySelectorAll('.pool-filter-btn').forEach(btn => {
+        const active = btn.dataset.poolFilter === filter;
+        btn.className = `pool-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${active ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
+      });
+      rebuildWheelPool();
+    }
+
+    function addFilmToWheel(film) {
+      if (!film || !film.title) return;
+      const norm = normalizeTitle(film.title);
+      if (!state.personA.films.some(f => normalizeTitle(f.title) === norm)) {
+        state.personA.films.push({ title: film.title, year: film.year || '', rating: null });
+      }
+      renderPersonLists();
+      rebuildWheelPool();
+      updateCompatibilityUI();
+      syncUserProfileToSupabase();
+    }
+
+    function updateCompatibilityUI() {
+      const dict = I18N[state.lang];
+      const nameA = document.getElementById('personAName').value.trim() || state.userProfile.name || dict.personALabel;
+      const nameB = document.getElementById('personBName').value.trim() || dict.personBLabel;
+      const shared = getSharedFilms();
+      const totalUnique = new Set([...state.personA.films, ...state.personB.films].map(f => normalizeTitle(f.title))).size || 1;
+      const activeProf = getProfileById(state.activeMatchId);
+      const score = activeProf ? computeQuizCompatibility(activeProf) : Math.min(98, Math.max(35, Math.round((shared.length / Math.min(totalUnique, 8)) * 100)));
+
+      document.getElementById('compatScore').textContent = `${score}%`;
+      document.getElementById('compatBar').style.width = `${score}%`;
+      document.getElementById('compatBadge').textContent = score >= 80 ? dict.compatBadgeHigh : score >= 60 ? dict.compatBadgeMid : dict.compatBadgeLow;
+      document.getElementById('compatInsight').textContent = dict.compatInsight(shared.length, totalUnique);
+
+      const archB = activeProf ? (state.lang === 'tr' ? activeProf.archetypeTr : activeProf.archetypeEn) : 'Sinefil';
+      const styleObj = dict.styles.find(s => s.id === state.userProfile.style);
+      const personality = `${styleObj ? styleObj[state.lang] : 'Kült'} + ${archB}`;
+      document.getElementById('personalityValue').textContent = personality;
+
+      const commonLove = shared.find(s => s.ratingA >= 4 && s.ratingB >= 4);
+      const debate = shared.find(s => s.ratingA != null && s.ratingB != null && Math.abs(s.ratingA - s.ratingB) >= 2);
+      const redFlag = shared.find(s => s.ratingA != null && s.ratingB != null && s.ratingA <= 2.5 && s.ratingB <= 2.5);
+      const hlWrap = document.getElementById('ratingHighlights');
+      hlWrap.classList.toggle('hidden', !commonLove && !debate && !redFlag);
+      document.getElementById('commonLoveRow').classList.toggle('hidden', !commonLove);
+      if (commonLove) document.getElementById('commonLoveValue').textContent = `${commonLove.title} (${commonLove.ratingA}★ / ${commonLove.ratingB}★)`;
+      document.getElementById('debateRow').classList.toggle('hidden', !debate);
+      if (debate) document.getElementById('debateValue').textContent = `${debate.title} (${debate.ratingA}★ vs ${debate.ratingB}★)`;
+      document.getElementById('redFlagRow').classList.toggle('hidden', !redFlag);
+      if (redFlag) document.getElementById('redFlagValue').textContent = `${redFlag.title} (${redFlag.ratingA}★ / ${redFlag.ratingB}★)`;
+
+      const sharedEl = document.getElementById('sharedList');
+      sharedEl.innerHTML = '';
+      if (!shared.length) {
+        sharedEl.innerHTML = `<span class="text-xs text-lb-muted">${dict.sharedEmpty}</span>`;
+      } else {
+        shared.slice(0, 10).forEach(s => {
+          const pill = document.createElement('span');
+          pill.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-lb-green/10 text-lb-green border border-lb-green/25';
+          pill.textContent = s.title;
+          sharedEl.appendChild(pill);
+        });
+      }
+
+      const vibeObj = dict.vibes.find(v => v.id === state.vibe) || dict.vibes[0];
+      document.getElementById('starterText').textContent = vibeObj.starter;
+
+      document.getElementById('storyPreviewVibe').textContent = vibeObj.label;
+      document.getElementById('storyPreviewNames').textContent = `${nameA} × ${nameB}`;
+      document.getElementById('storyPreviewScore').textContent = `${score}%`;
+      document.getElementById('storyPreviewPersonality').textContent = personality;
+      document.getElementById('storyPreviewMovie').textContent = state.winner ? ((state.winnerTmdb && state.winnerTmdb.title) || state.winner.title) : (shared[0] ? shared[0].title : 'Dune');
+      document.getElementById('storyPreviewStarter').textContent = vibeObj.starter;
+      const oneLiner = (document.getElementById('oneLinerInput').value || '').trim();
+      const olEl = document.getElementById('storyPreviewOneLiner');
+      olEl.classList.toggle('hidden', !oneLiner);
+      olEl.textContent = oneLiner ? `"${oneLiner}"` : '';
+    }
+
+    // =========================================================
+    // CANVAS SPINNING WHEEL
+    // =========================================================
+    function drawWheel() {
+      const canvas = document.getElementById('wheelCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const size = Math.max(240, Math.round(rect.width || 300));
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const cx = size / 2;
+      const cy = size / 2;
+      const r = cx - 6;
+      const items = state.wheelPool.length ? state.wheelPool : [{ title: 'Dune' }, { title: 'Inception' }];
+      const arc = (2 * Math.PI) / items.length;
+
+      ctx.clearRect(0, 0, size, size);
+      items.forEach((item, i) => {
+        const start = state.rotation + i * arc;
+        const end = start + arc;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#0c0b0e';
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#f5f0e8';
+        ctx.font = `bold ${items.length > 10 ? 10 : 12}px "Plus Jakarta Sans", sans-serif`;
+        const label = item.title.length > 16 ? item.title.slice(0, 15) + '…' : item.title;
+        ctx.fillText(label, r - 14, 4);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, 2 * Math.PI);
+      ctx.fillStyle = '#0c0b0e';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#e5b869';
+      ctx.stroke();
+    }
+
+    function spinWheel() {
+      if (state.isSpinning || !state.wheelPool.length) return;
+      state.isSpinning = true;
+      document.getElementById('winnerModal').classList.add('hidden');
+      const spinAngle = Math.PI * 2 * (5 + Math.random() * 4) + Math.random() * Math.PI * 2;
+      const startRot = state.rotation;
+      const duration = 3600;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        state.rotation = startRot + spinAngle * eased;
+        drawWheel();
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          state.isSpinning = false;
+          const arc = (2 * Math.PI) / state.wheelPool.length;
+          const pointerAngle = (Math.PI * 1.5 - (state.rotation % (2 * Math.PI)) + Math.PI * 4) % (2 * Math.PI);
+          const idx = Math.floor(pointerAngle / arc) % state.wheelPool.length;
+          selectWinnerFilm(state.wheelPool[idx]);
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function selectWinnerFilm(film) {
+      if (!film) return;
+      state.winner = film;
+      state.winnerTmdb = null;
+      playWinSound();
+      launchConfetti();
+      renderWinnerUI(film, null, true);
+      autoLogApprovedFilm(film);
+      const ee = findEasterEgg(film.title);
+      if (ee) triggerEasterEggEffect(ee);
+      document.getElementById('winnerModal').classList.remove('hidden');
+      fetchTmdbDetails(film);
+    }
+
+    function renderWinnerUI(film, tmdb, loading = false) {
+      const dict = I18N[state.lang];
+      const title = (tmdb && tmdb.title) || film.title;
+      const year = (tmdb && tmdb.year) || film.year || '';
+      const vote = tmdb && tmdb.vote ? `★ ${tmdb.vote}` : '';
+      const meta = [year, vote].filter(Boolean).join(' • ');
+      const overview = (tmdb && tmdb.overview) || (loading ? '...' : '');
+      const posterHtml = tmdb && tmdb.poster
+        ? `<img src="${tmdb.poster}" alt="${title}" class="w-full h-full object-cover" />`
+        : '🎬';
+
+      document.getElementById('winnerInlineCard').classList.remove('hidden');
+      document.getElementById('winnerInlinePoster').innerHTML = posterHtml;
+      document.getElementById('winnerInlineTitle').textContent = title;
+      document.getElementById('winnerInlineMeta').textContent = meta;
+      document.getElementById('winnerInlineOverview').textContent = overview;
+
+      const ee = findEasterEgg(film.title);
+      const inlineEe = document.getElementById('winnerInlineEeBadge');
+      const modalEe = document.getElementById('winnerModalEeBadge');
+      if (ee) {
+        const bText = state.lang === 'tr' ? ee.badgeTr : ee.badgeEn;
+        inlineEe.textContent = bText;
+        inlineEe.classList.remove('hidden');
+        modalEe.textContent = bText;
+        modalEe.classList.remove('hidden');
+      } else {
+        inlineEe.classList.add('hidden');
+        modalEe.classList.add('hidden');
+      }
+
+      document.getElementById('winnerModalPoster').innerHTML = posterHtml;
+      document.getElementById('winnerModalTitle').textContent = title;
+      document.getElementById('winnerModalMeta').textContent = meta;
+
+      const vibeObj = dict.vibes.find(v => v.id === state.vibe) || dict.vibes[0];
+      document.getElementById('icebreakerText').textContent = state.lang === 'tr'
+        ? `Bu gece "${title}" seçildi! ${vibeObj.starter}`
+        : `"${title}" got picked for tonight! ${vibeObj.starter}`;
+
+      updateCompatibilityUI();
+    }
+
+    // =========================================================
+    // SWIPE MODE
+    // =========================================================
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      document.getElementById('wheelView').classList.toggle('hidden', mode !== 'wheel');
+      document.getElementById('swipeView').classList.toggle('hidden', mode !== 'swipe');
+      const wBtn = document.getElementById('modeWheelBtn');
+      const sBtn = document.getElementById('modeSwipeBtn');
+      wBtn.className = `px-3 py-1.5 rounded-lg text-xs font-black transition ${mode === 'wheel' ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
+      sBtn.className = `px-3 py-1.5 rounded-lg text-xs font-black transition ${mode === 'swipe' ? 'bg-lb-orange text-white' : 'text-lb-muted hover:text-lb-text'}`;
+      if (mode === 'wheel') requestAnimationFrame(drawWheel);
+      else renderSwipeUI();
+    }
+
+    function resetSwipeState() {
+      state.swipeTurn = 'A';
+      state.swipeIndex = 0;
+      state.swipeLikesA = [];
+      state.swipeLikesB = [];
+      renderSwipeUI();
+    }
+
+    function renderSwipeUI() {
+      const dict = I18N[state.lang];
+      const nameA = document.getElementById('personAName').value.trim() || dict.personALabel;
+      const nameB = document.getElementById('personBName').value.trim() || dict.personBLabel;
+      const turnEl = document.getElementById('swipeTurnBadge');
+      const cardEl = document.getElementById('swipeCardBox');
+      const posterEl = document.getElementById('swipeMoviePoster');
+      const titleEl = document.getElementById('swipeMovieTitle');
+      const metaEl = document.getElementById('swipeMovieMeta');
+      const progEl = document.getElementById('swipeProgress');
+      if (!turnEl || !titleEl) return;
+
+      if (cardEl) cardEl.classList.remove('swipe-left', 'swipe-right');
+      turnEl.textContent = dict.swipeTurn(state.swipeTurn === 'A' ? nameA : nameB);
+
+      if (state.swipeIndex >= state.wheelPool.length) {
+        if (posterEl) posterEl.innerHTML = '🍿';
+        titleEl.textContent = dict.swipeDoneTitle;
+        metaEl.textContent = dict.swipeDoneSub;
+        progEl.textContent = `${state.wheelPool.length} / ${state.wheelPool.length}`;
+        return;
+      }
+
+      const film = state.wheelPool[state.swipeIndex];
+      titleEl.textContent = film.title;
+      metaEl.textContent = film.year || '';
+      progEl.textContent = `${state.swipeIndex + 1} / ${state.wheelPool.length}`;
+
+      if (posterEl) {
+        if (state.posterCache[film.title]) {
+          posterEl.innerHTML = `<img src="${state.posterCache[film.title]}" alt="${film.title}" class="w-full h-full object-cover" />`;
+        } else {
+          posterEl.innerHTML = '🎬';
+          fetchPosterForTitle(film.title).then(url => {
+            const current = state.wheelPool[state.swipeIndex];
+            if (url && current && current.title === film.title) {
+              posterEl.innerHTML = `<img src="${url}" alt="${film.title}" class="w-full h-full object-cover" />`;
+            }
+          });
+        }
+      }
+    }
+
+    let isSwipeAnimating = false;
+    function handleSwipeAction(dir) {
+      if (isSwipeAnimating || state.swipeIndex >= state.wheelPool.length) return;
+      isSwipeAnimating = true;
+      const film = state.wheelPool[state.swipeIndex];
+      const cardEl = document.getElementById('swipeCardBox');
+      if (cardEl) cardEl.classList.add(dir === 'right' ? 'swipe-right' : 'swipe-left');
+
+      setTimeout(() => {
+        if (dir === 'right') {
+          if (state.swipeTurn === 'A') {
+            state.swipeLikesA.push(normalizeTitle(film.title));
+          } else {
+            state.swipeLikesB.push(normalizeTitle(film.title));
+            if (state.swipeLikesA.includes(normalizeTitle(film.title))) {
+              state.pendingSwipeMatch = film;
+              state.pendingProfileMatch = null;
+              const dict = I18N[state.lang];
+              document.getElementById('matchOverlayTitle').textContent = dict.matchTitle;
+              document.getElementById('matchOverlaySub').textContent = dict.swipeMatchSub();
+              document.getElementById('matchOverlayMovie').textContent = film.title;
+              document.getElementById('matchSelectBtn').textContent = dict.swipeMatchSelectBtn;
+              document.getElementById('matchIcebreakerBtn').classList.add('hidden');
+              document.getElementById('matchContinueBtn').textContent = dict.closeBtn;
+              document.getElementById('matchOverlay').classList.remove('hidden');
+              playWinSound();
+              launchConfetti();
+            }
+          }
+        }
+        state.swipeIndex++;
+        if (state.swipeIndex >= state.wheelPool.length && state.swipeTurn === 'A') {
+          state.swipeTurn = 'B';
+          state.swipeIndex = 0;
+        }
+        isSwipeAnimating = false;
+        renderSwipeUI();
+      }, 240);
+    }
+
+    // =========================================================
+    // DIARY & STORY CARD PNG EXPORT
+    // =========================================================
+    function updateDiaryControlsUI() {
+      const picker = document.getElementById('diaryStarPicker');
+      if (picker) {
+        picker.innerHTML = '';
+        for (let i = 1; i <= 5; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `text-base transition ${i <= state.diaryRating ? 'text-lb-green' : 'text-lb-muted/40'}`;
+          btn.textContent = '★';
+          btn.addEventListener('click', () => {
+            state.diaryRating = i;
+            updateDiaryControlsUI();
+          });
+          picker.appendChild(btn);
+        }
+      }
+      const likeBtn = document.getElementById('diaryLikeToggle');
+      if (likeBtn) {
+        likeBtn.className = `px-2.5 py-1.5 rounded-xl border text-xs font-bold transition ${state.diaryLiked ? 'bg-lb-orange/20 border-lb-orange/40 text-lb-orange' : 'bg-black/30 border-white/[0.1] text-lb-muted'}`;
+      }
+    }
+
+    function renderDiary() {
+      const dict = I18N[state.lang];
+      const listEl = document.getElementById('diaryList');
+      const badgeEl = document.getElementById('diaryCountBadge');
+      if (!listEl || !badgeEl) return;
+      const entries = getActiveDiaryList();
+      badgeEl.textContent = String(entries.length);
+      listEl.innerHTML = '';
+      if (!entries.length) {
+        listEl.innerHTML = `<p class="text-xs text-lb-muted">${dict.diaryEmpty}</p>`;
+        return;
+      }
+      entries.forEach(entry => {
+        const row = document.createElement('div');
+        row.className = 'bg-black/35 border border-lb-green/15 rounded-xl p-3 flex items-start justify-between gap-3';
+        const stars = '★'.repeat(entry.rating || 4) + '☆'.repeat(Math.max(0, 5 - (entry.rating || 4)));
+        row.innerHTML = `
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-extrabold text-lb-text truncate">${entry.title}</span>
+              <span class="text-xs font-bold text-lb-green">${stars}</span>
+              ${entry.liked ? '<span class="text-xs text-lb-orange">♥</span>' : ''}
+              <span class="text-[10px] font-semibold text-lb-muted">${entry.date}</span>
+            </div>
+            ${entry.note ? `<p class="text-xs italic text-lb-muted leading-snug">"${entry.note}"</p>` : ''}
+          </div>
+          <button type="button" class="diary-del text-lb-muted hover:text-red-400 text-lg font-bold leading-none px-1 shrink-0" aria-label="Remove">×</button>
+        `;
+        row.querySelector('.diary-del').addEventListener('click', async () => {
+          const key = state.activeMatchId || 'default';
+          state.diariesByMatch[key] = getActiveDiaryList().filter(d => d.id !== entry.id);
+          saveDiaries();
+          renderDiary();
+          if (supabaseClient && state.authUser && state.matchRecordIds[key] && typeof entry.id === 'number') {
+            await supabaseClient.from('diary').delete().eq('id', entry.id);
+          }
+        });
+        listEl.appendChild(row);
+      });
+    }
+
+    async function addCurrentFilmToDiary() {
+      if (!state.winner) return;
+      const title = (state.winnerTmdb && state.winnerTmdb.title) || state.winner.title;
+      const note = (document.getElementById('oneLinerInput').value || '').trim();
+      const dateStr = new Date().toLocaleDateString(state.lang === 'tr' ? 'tr-TR' : 'en-US');
+      const key = state.activeMatchId || 'default';
+      if (!Array.isArray(state.diariesByMatch[key])) state.diariesByMatch[key] = [];
+      const entry = {
+        id: Date.now(),
+        title,
+        rating: state.diaryRating,
+        liked: state.diaryLiked,
+        note,
+        date: dateStr
+      };
+      state.diariesByMatch[key].unshift(entry);
+      saveDiaries();
+      renderDiary();
+      showToast(I18N[state.lang].diarySavedToast);
+
+      const remoteMatchId = state.matchRecordIds[key];
+      if (supabaseClient && state.authUser && remoteMatchId) {
+        const { data } = await supabaseClient.from('diary').insert({
+          match_id: remoteMatchId,
+          title: entry.title,
+          rating: entry.rating,
+          liked: entry.liked,
+          note: entry.note,
+          watch_date: entry.date
+        }).select().single();
+        if (data && data.id) {
+          entry.id = data.id;
+          saveDiaries();
+        }
+      }
+    }
+
+    function downloadStoryCard() {
+      const c = document.createElement('canvas');
+      c.width = 1080;
+      c.height = 1920;
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 1920);
+      grad.addColorStop(0, '#2a121d');
+      grad.addColorStop(0.5, '#120f14');
+      grad.addColorStop(1, '#0c0b0e');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      const drawDot = (x, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, 220, 18, 0, Math.PI * 2); ctx.fill(); };
+      drawDot(365, '#e11d48');
+      drawDot(412, '#e5b869');
+
+      ctx.font = '700 76px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#f5f0e8';
+      ctx.fillText('Cine', 450, 245);
+      const cw = ctx.measureText('Cine').width;
+      ctx.fillStyle = '#e5b869';
+      ctx.fillText('Match', 450 + cw, 245);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f43f5e';
+      ctx.font = '700 34px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(document.getElementById('storyPreviewVibe').textContent, 540, 360);
+
+      ctx.fillStyle = '#f5f0e8';
+      ctx.font = '700 58px "Playfair Display", Georgia, serif';
+      ctx.fillText(document.getElementById('storyPreviewNames').textContent, 540, 520);
+
+      ctx.fillStyle = '#e5b869';
+      ctx.font = '900 210px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(document.getElementById('storyPreviewScore').textContent, 540, 770);
+
+      ctx.fillStyle = '#f43f5e';
+      ctx.font = '800 40px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(document.getElementById('storyPreviewPersonality').textContent, 540, 860);
+
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.strokeStyle = 'rgba(229,184,105,0.28)';
+      ctx.lineWidth = 3;
+      ctx.fillRect(110, 960, 860, 340);
+      ctx.strokeRect(110, 960, 860, 340);
+
+      ctx.fillStyle = '#e5b869';
+      ctx.font = '800 30px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(I18N[state.lang].storyMovieTag.toUpperCase(), 540, 1045);
+
+      ctx.fillStyle = '#f5f0e8';
+      ctx.font = '700 58px "Playfair Display", Georgia, serif';
+      const mv = document.getElementById('storyPreviewMovie').textContent;
+      ctx.fillText(mv.length > 26 ? mv.slice(0, 25) + '…' : mv, 540, 1140);
+
+      const ol = (document.getElementById('oneLinerInput').value || '').trim();
+      if (ol) {
+        ctx.fillStyle = '#e5b869';
+        ctx.font = 'italic 34px "Playfair Display", Georgia, serif';
+        ctx.fillText(`"${ol.slice(0, 46)}"`, 540, 1230);
+      }
+
+      ctx.fillStyle = '#f43f5e';
+      ctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(I18N[state.lang].storyPromptLabel.toUpperCase(), 540, 1460);
+
+      ctx.fillStyle = '#b5aba2';
+      ctx.font = '600 36px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(document.getElementById('storyPreviewStarter').textContent.slice(0, 52), 540, 1530);
+
+      const link = document.createElement('a');
+      link.download = 'cinematch-story-card.png';
+      link.href = c.toDataURL('image/png');
+      link.click();
+    }
+
+    // =========================================================
+    // AUTOCOMPLETE (Wheel & Top 4)
+    // =========================================================
+    function attachAutocomplete(inputEl, dropdownEl, onSelect) {
+      let timer = null;
+      inputEl.addEventListener('input', () => {
+        const q = inputEl.value.trim();
+        clearTimeout(timer);
+        if (q.length < 2) {
+          dropdownEl.classList.add('hidden');
+          dropdownEl.innerHTML = '';
+          return;
+        }
+        timer = setTimeout(async () => {
+          let items = await searchTmdbMovies(q);
+          if (!items.length) {
+            const normQ = normalizeTitle(q);
+            items = AUTOCOMPLETE_MOVIES.filter(m => normalizeTitle(m.title).includes(normQ)).slice(0, 6);
+          }
+          dropdownEl.innerHTML = '';
+          if (!items.length) {
+            dropdownEl.classList.add('hidden');
+            return;
+          }
+          items.forEach(item => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'w-full px-3 py-2 flex items-center gap-2.5 text-left hover:bg-white/[0.08] transition';
+            btn.innerHTML = `
+              <div class="w-7 h-10 rounded overflow-hidden bg-black/50 shrink-0 flex items-center justify-center text-xs">${item.poster ? `<img src="${item.poster}" class="w-full h-full object-cover" />` : '🎬'}</div>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-lb-text truncate">${item.title}</div>
+                <div class="text-[10px] text-lb-muted">${item.year || ''} ${item.vote ? `• ★ ${item.vote}` : ''}</div>
+              </div>
+            `;
+            btn.addEventListener('click', () => {
+              onSelect(item);
+              dropdownEl.classList.add('hidden');
+            });
+            dropdownEl.appendChild(btn);
+          });
+          dropdownEl.classList.remove('hidden');
+        }, 180);
+      });
+      document.addEventListener('click', (e) => {
+        if (!inputEl.contains(e.target) && !dropdownEl.contains(e.target)) dropdownEl.classList.add('hidden');
+      });
+    }
+
+    // =========================================================
+    // LANGUAGE APPLICATION
+    // =========================================================
+    function applyLanguage() {
+      const dict = I18N[state.lang];
+      document.documentElement.lang = dict.htmlLang;
+
+      document.getElementById('langTrBtn').className = `px-2.5 py-1 rounded-lg text-[11px] font-black transition ${state.lang === 'tr' ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
+      document.getElementById('langEnBtn').className = `px-2.5 py-1 rounded-lg text-[11px] font-black transition ${state.lang === 'en' ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
+
+      const subtitleEl = document.getElementById('headerSubtitle');
+      if (subtitleEl) subtitleEl.textContent = dict.headerSubtitle;
+      document.getElementById('guideBtnText').textContent = dict.guideBtn;
+      document.getElementById('authModalTitle').textContent = dict.authModalTitle;
+      document.getElementById('authModalSub').textContent = dict.authModalSub;
+      document.getElementById('authNameLabel').textContent = dict.authNameLabel;
+      document.getElementById('authEmailLabel').textContent = dict.authEmailLabel;
+      document.getElementById('authPasswordLabel').textContent = dict.authPasswordLabel;
+      setAuthMode(state.authMode);
+      updateAuthUI();
+
+      document.querySelector('#mainTabBar [data-main-tab="discover"]').textContent = dict.tabDiscover;
+      document.querySelector('#mainTabBar [data-main-tab="play"]').textContent = dict.tabPlay;
+      document.querySelector('header [data-main-tab="profile"]').textContent = dict.tabProfile;
+      document.getElementById('mobNavDiscoverLabel').textContent = dict.mobDiscover;
+      document.getElementById('mobNavPlayLabel').textContent = dict.mobPlay;
+      document.getElementById('mobNavProfileLabel').textContent = dict.mobProfile;
+
+      document.getElementById('discoverHeading').textContent = dict.discoverHeading;
+      document.getElementById('discoverSubheading').textContent = dict.discoverSubheading;
+      document.getElementById('discoverEmptyTitle').textContent = dict.discoverEmptyTitle;
+      document.getElementById('discoverEmptySub').textContent = dict.discoverEmptySub;
+      document.getElementById('discoverResetBtn').textContent = dict.discoverResetBtn;
+      const dhl = document.getElementById('discoverHintLeft');
+      const dhr = document.getElementById('discoverHintRight');
+      if (dhl) dhl.textContent = dict.swipeHintLeft;
+      if (dhr) dhr.textContent = dict.swipeHintRight;
+      const shl = document.getElementById('swipeHintLeft');
+      const shr = document.getElementById('swipeHintRight');
+      if (shl) shl.textContent = dict.movieHintLeft;
+      if (shr) shr.textContent = dict.movieHintRight;
+      document.getElementById('matchesStripLabel').textContent = dict.matchesStripLabel;
+
+      document.getElementById('vibeHeading').textContent = dict.vibeHeading;
+      document.getElementById('loadDemoBtn').textContent = dict.loadDemoBtn;
+      document.getElementById('personALabel').textContent = dict.personALabel;
+      document.getElementById('personBLabel').textContent = dict.personBLabel;
+      document.getElementById('csvLabelA').textContent = dict.csvLabel;
+      document.getElementById('csvLabelB').textContent = dict.csvLabel;
+      document.getElementById('manualInputA').placeholder = dict.manualPlaceholder;
+      document.getElementById('manualInputB').placeholder = dict.manualPlaceholder;
+      document.getElementById('modeWheelBtn').textContent = dict.modeWheel;
+      document.getElementById('modeSwipeBtn').textContent = dict.modeSwipe;
+      document.querySelector('[data-pool-filter="all"]').textContent = dict.poolAll;
+      document.querySelector('[data-pool-filter="shared"]').textContent = dict.poolShared;
+      document.querySelector('[data-pool-filter="watchlist"]').textContent = dict.poolWatchlist;
+      document.getElementById('quickFilmInput').placeholder = dict.quickPlaceholder;
+      document.getElementById('quickFilmAddBtn').textContent = dict.quickAddBtn;
+      document.getElementById('spinBtn').textContent = dict.spinBtn;
+      document.getElementById('spinAgainInlineBtn').textContent = dict.spinAgainBtn;
+      document.getElementById('spinAgainModalBtn').textContent = dict.spinAgainBtn;
+      document.getElementById('closeWinnerModalBtn').textContent = dict.closeBtn;
+      document.getElementById('swipeRestartBtn').textContent = dict.swipeRestart;
+
+      document.getElementById('winnerInlineBadge').textContent = dict.winnerBadge;
+      document.getElementById('winnerModalLabel').textContent = dict.winnerBadge;
+      document.getElementById('icebreakerLabel').textContent = dict.icebreakerLabel;
+      document.getElementById('copyIcebreakerBtn').textContent = dict.copyBtn;
+      document.getElementById('oneLinerLabel').textContent = dict.oneLinerLabel;
+      document.getElementById('oneLinerInput').placeholder = dict.oneLinerPlaceholder;
+      document.getElementById('saveToDiaryBtn').textContent = dict.saveToDiaryBtn;
+
+      document.getElementById('compatHeading').textContent = dict.compatHeading;
+      document.getElementById('personalityLabel').textContent = dict.personalityLabel;
+      document.getElementById('commonLoveLabel').textContent = dict.commonLoveLabel;
+      document.getElementById('debateLabel').textContent = dict.debateLabel;
+      document.getElementById('redFlagLabel').textContent = dict.redFlagLabel;
+      document.getElementById('sharedTitle').textContent = dict.sharedTitle;
+      document.getElementById('starterLabel').textContent = dict.starterLabel;
+      document.getElementById('storyMovieTag').textContent = dict.storyMovieTag;
+      document.getElementById('storyPromptLabel').textContent = dict.storyPromptLabel;
+
+      document.getElementById('profileHeading').textContent = dict.profileHeading;
+      document.getElementById('profileSubheading').textContent = dict.profileSubheading;
+      document.getElementById('profileNameLabel').textContent = dict.profileNameLabel;
+      document.getElementById('profileAgeLabel').textContent = dict.profileAgeLabel;
+      document.getElementById('profileCityLabel').textContent = dict.profileCityLabel;
+      document.getElementById('profileBioLabel').textContent = dict.profileBioLabel;
+      document.getElementById('profileStyleLabel').textContent = dict.profileStyleLabel;
+      document.getElementById('profileGenresLabel').textContent = dict.profileGenresLabel;
+      document.getElementById('profileQuizHint').textContent = dict.profileQuizHint;
+      document.getElementById('saveProfileBtn').textContent = dict.saveProfileBtn;
+      document.getElementById('profileBackText').textContent = dict.profileBackBtn;
+      document.getElementById('top4Heading').textContent = dict.top4Heading;
+      document.getElementById('top4Subheading').textContent = dict.top4Subheading;
+      document.getElementById('top4TitleA').textContent = `${state.userProfile.name || dict.personALabel} — Top 4`;
+      document.getElementById('top4InputA').placeholder = dict.top4Placeholder;
+      document.getElementById('privateMatchesHeading').textContent = dict.privateMatchesHeading;
+      document.getElementById('privateMatchesSubheading').textContent = dict.privateMatchesSubheading;
+      document.getElementById('matchedOpenWheelBtn').textContent = dict.matchedOpenWheelBtn;
+      document.getElementById('diaryHeading').textContent = dict.diaryHeading;
+      document.getElementById('diarySubheading').textContent = dict.diarySubheading;
+      document.getElementById('diaryManualInput').placeholder = dict.diaryManualPlaceholder;
+      document.getElementById('diaryManualAddBtn').textContent = dict.diaryManualAddBtn;
+
+      document.getElementById('guideModalTitle').textContent = dict.guideTitle;
+      document.getElementById('guideStepsList').innerHTML = dict.guideSteps.map(s => `<li>${s}</li>`).join('');
+      document.getElementById('guideModalNote').textContent = dict.guideNote;
+      document.getElementById('guideDoneBtn').textContent = dict.guideDone;
+
+      const vibeWrap = document.getElementById('vibeButtons');
+      vibeWrap.innerHTML = '';
+      dict.vibes.forEach(v => {
+        const active = state.vibe === v.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-lb-green text-lb-bg border-lb-green' : 'bg-black/35 text-lb-muted border-white/[0.1] hover:text-lb-text'}`;
+        btn.textContent = v.label;
+        btn.addEventListener('click', () => {
+          state.vibe = v.id;
+          applyLanguage();
+        });
+        vibeWrap.appendChild(btn);
+      });
+
+      setViewMode(state.viewMode);
+      setPoolFilter(state.poolFilter);
+      renderMatchesStrip();
+      renderDiscoverCard();
+      renderProfileForm();
+      renderTop4();
+      renderPrivateMatchesSection();
+      updateCompatibilityUI();
+      updateDiaryControlsUI();
+      renderDiary();
+
+      if (state.winner) fetchTmdbDetails(state.winner);
+    }
+
+    // =========================================================
+    // INIT EVENT LISTENERS
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('personAName').value = state.userProfile.name || 'Eren';
+      document.getElementById('personBName').value = 'Deniz';
+
+      // Auth Modal Events
+      const authModal = document.getElementById('authModal');
+      document.getElementById('authOpenBtn').addEventListener('click', () => {
+        if (state.authUser) {
+          setMainTab('profile');
+        } else {
+          setAuthMode('login');
+          authModal.classList.remove('hidden');
+        }
+      });
+      document.getElementById('closeAuthBtn').addEventListener('click', () => authModal.classList.add('hidden'));
+      document.getElementById('authTabLogin').addEventListener('click', () => setAuthMode('login'));
+      document.getElementById('authTabSignup').addEventListener('click', () => setAuthMode('signup'));
+
+      document.getElementById('authSubmitBtn').addEventListener('click', async () => {
+        if (!supabaseClient) return;
+        const email = document.getElementById('authEmailInput').value.trim();
+        const password = document.getElementById('authPasswordInput').value;
+        const name = document.getElementById('authNameInput').value.trim();
+        const errEl = document.getElementById('authErrorMsg');
+        errEl.classList.add('hidden');
+        if (!email || !password) {
+          errEl.textContent = state.lang === 'tr' ? 'E-posta ve şifre gerekli.' : 'Email and password are required.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        try {
+          if (state.authMode === 'signup') {
+            const { data, error } = await supabaseClient.auth.signUp({ email, password });
+            if (error) throw error;
+            if (name) {
+              state.userProfile.name = name;
+              localStorage.setItem('cinematch_user_profile', JSON.stringify(state.userProfile));
+            }
+            if (data.user) {
+              state.authUser = data.user;
+              await syncUserProfileToSupabase();
+              await loadCloudDataForUser();
+            }
+            authModal.classList.add('hidden');
+            showToast(I18N[state.lang].authSuccessSignup);
+          } else {
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            state.authUser = data.user;
+            await loadCloudDataForUser();
+            authModal.classList.add('hidden');
+            showToast(I18N[state.lang].authSuccessLogin);
+          }
+        } catch (err) {
+          errEl.textContent = err.message || 'Auth error';
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('authSignOutBtn').addEventListener('click', async () => {
+        if (supabaseClient) await supabaseClient.auth.signOut();
+        state.authUser = null;
+        state.matchRecordIds = {};
+        state.discoverProfiles = DEMO_PROFILES.slice();
+        state.discoverIndex = 0;
+        updateAuthUI();
+        renderDiscoverCard();
+        showToast(I18N[state.lang].authSuccessLogout);
+      });
+
+      // Language Buttons
+      document.getElementById('langTrBtn').addEventListener('click', () => {
+        state.lang = 'tr';
+        localStorage.setItem('cinematch_lang', 'tr');
+        applyLanguage();
+      });
+      document.getElementById('langEnBtn').addEventListener('click', () => {
+        state.lang = 'en';
+        localStorage.setItem('cinematch_lang', 'en');
+        applyLanguage();
+      });
+
+      // Main Tabs (Desktop + Mobile Bottom Nav)
+      document.querySelectorAll('.main-tab-btn, .mobile-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetTab = btn.dataset.mainTab;
+          if (targetTab === 'profile' && state.mainTab === 'profile') {
+            setMainTab(state.previousTab || 'discover');
+          } else {
+            setMainTab(targetTab);
+          }
+        });
+      });
+
+      document.getElementById('profileBackBtn').addEventListener('click', () => {
+        setMainTab(state.previousTab || 'discover');
+      });
+
+      // Guide Modal (Desktop + Mobile button in Profile)
+      const guideModal = document.getElementById('guideModal');
+      document.getElementById('openGuideBtn').addEventListener('click', () => guideModal.classList.remove('hidden'));
+      document.getElementById('openGuideBtnMobile').addEventListener('click', () => guideModal.classList.remove('hidden'));
+      document.getElementById('closeGuideBtn').addEventListener('click', () => guideModal.classList.add('hidden'));
+      document.getElementById('guideDoneBtn').addEventListener('click', () => guideModal.classList.add('hidden'));
+
+      // Discover Card Swipe Gesture (Mouse + Touch)
+      attachSwipeGesture(document.getElementById('discoverCard'), handleDiscoverAction);
+      document.getElementById('discoverResetBtn').addEventListener('click', () => {
+        state.discoverIndex = 0;
+        renderDiscoverCard();
+      });
+
+      // Match Overlay Actions
+      document.getElementById('matchSelectBtn').addEventListener('click', () => {
+        document.getElementById('matchOverlay').classList.add('hidden');
+        if (state.pendingProfileMatch) {
+          loadMatchIntoWheel(state.pendingProfileMatch);
+          state.pendingProfileMatch = null;
+        } else if (state.pendingSwipeMatch) {
+          selectWinnerFilm(state.pendingSwipeMatch);
+          state.pendingSwipeMatch = null;
+        }
+      });
+      document.getElementById('matchIcebreakerBtn').addEventListener('click', () => {
+        const p = state.pendingProfileMatch;
+        if (!p) return;
+        copyText(state.lang === 'tr' ? p.icebreakerTr : p.icebreakerEn);
+      });
+      document.getElementById('matchContinueBtn').addEventListener('click', () => {
+        document.getElementById('matchOverlay').classList.add('hidden');
+      });
+
+      // Demo Data
+      document.getElementById('loadDemoBtn').addEventListener('click', () => {
+        state.personA.films = DEMO_A.map(f => ({ ...f }));
+        state.personB.films = DEMO_B.map(f => ({ ...f }));
+        state.sharedWatchlist = DEMO_WATCHLIST.map(f => ({ ...f }));
+        renderPersonLists();
+        rebuildWheelPool();
+        updateCompatibilityUI();
+        showToast(I18N[state.lang].demoLoadedToast);
+      });
+
+      // CSV Inputs
+      const bindCsv = (inputId, side) => {
+        document.getElementById(inputId).addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const parsed = parseCsvText(String(reader.result || ''));
+            if (!parsed.length) return;
+            if (file.name.toLowerCase().includes('watchlist')) {
+              if (side === 'A') state.personA.watchlist = parsed;
+              else state.personB.watchlist = parsed;
+              const setB = new Set(state.personB.watchlist.map(f => normalizeTitle(f.title)));
+              state.sharedWatchlist = state.personA.watchlist.filter(f => setB.has(normalizeTitle(f.title)));
+            } else {
+              if (side === 'A') state.personA.films = parsed;
+              else state.personB.films = parsed;
+              if (side === 'A') syncUserProfileToSupabase();
+            }
+            renderPersonLists();
+            rebuildWheelPool();
+            updateCompatibilityUI();
+          };
+          reader.readAsText(file);
+        });
+      };
+      bindCsv('csvInputA', 'A');
+      bindCsv('csvInputB', 'B');
+
+      // Manual Film Add
+      const bindManual = (inputId, btnId, side) => {
+        const add = () => {
+          const el = document.getElementById(inputId);
+          const title = el.value.trim();
+          if (!title) return;
+          const arr = side === 'A' ? state.personA.films : state.personB.films;
+          arr.push({ title, year: '', rating: null });
+          el.value = '';
+          renderPersonLists();
+          rebuildWheelPool();
+          updateCompatibilityUI();
+          if (side === 'A') syncUserProfileToSupabase();
+        };
+        document.getElementById(btnId).addEventListener('click', add);
+        document.getElementById(inputId).addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
+      };
+      bindManual('manualInputA', 'manualAddBtnA', 'A');
+      bindManual('manualInputB', 'manualAddBtnB', 'B');
+
+      // Wheel & Swipe Controls + Touch Swipe
+      document.getElementById('modeWheelBtn').addEventListener('click', () => setViewMode('wheel'));
+      document.getElementById('modeSwipeBtn').addEventListener('click', () => setViewMode('swipe'));
+      document.querySelectorAll('.pool-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => setPoolFilter(btn.dataset.poolFilter));
+      });
+      document.getElementById('spinBtn').addEventListener('click', spinWheel);
+      document.getElementById('spinAgainInlineBtn').addEventListener('click', spinWheel);
+      document.getElementById('spinAgainModalBtn').addEventListener('click', spinWheel);
+      document.getElementById('closeWinnerModalBtn').addEventListener('click', () => document.getElementById('winnerModal').classList.add('hidden'));
+      attachSwipeGesture(document.getElementById('swipeCardBox'), handleSwipeAction);
+      document.getElementById('swipeRestartBtn').addEventListener('click', resetSwipeState);
+
+      // Quick Autocomplete on Wheel
+      const quickIn = document.getElementById('quickFilmInput');
+      const quickDd = document.getElementById('quickFilmDropdown');
+      attachAutocomplete(quickIn, quickDd, (item) => {
+        addFilmToWheel(item);
+        quickIn.value = '';
+      });
+      document.getElementById('quickFilmAddBtn').addEventListener('click', () => {
+        const title = quickIn.value.trim();
+        if (!title) return;
+        addFilmToWheel({ title, year: '' });
+        quickIn.value = '';
+        quickDd.classList.add('hidden');
+      });
+
+      // Winner Card Actions
+      document.getElementById('copyIcebreakerBtn').addEventListener('click', () => {
+        copyText(document.getElementById('icebreakerText').textContent);
+      });
+      document.getElementById('oneLinerInput').addEventListener('input', updateCompatibilityUI);
+      document.getElementById('diaryLikeToggle').addEventListener('click', () => {
+        state.diaryLiked = !state.diaryLiked;
+        updateDiaryControlsUI();
+      });
+      document.getElementById('saveToDiaryBtn').addEventListener('click', addCurrentFilmToDiary);
+
+      // Top 4 Autocomplete
+      const top4In = document.getElementById('top4InputA');
+      const top4Dd = document.getElementById('top4DropdownA');
+      attachAutocomplete(top4In, top4Dd, (item) => addTop4Film(item));
+      document.getElementById('top4AddBtnA').addEventListener('click', () => addTop4Film());
+
+      // Profile Save
+      document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+        state.userProfile.name = document.getElementById('profileNameInput').value.trim() || 'Eren';
+        state.userProfile.age = parseInt(document.getElementById('profileAgeInput').value, 10) || 24;
+        state.userProfile.city = document.getElementById('profileCityInput').value.trim() || 'İstanbul';
+        state.userProfile.bio = document.getElementById('profileBioInput').value.trim();
+        localStorage.setItem('cinematch_user_profile', JSON.stringify(state.userProfile));
+        document.getElementById('personAName').value = state.userProfile.name;
+        document.getElementById('top4TitleA').textContent = `${state.userProfile.name} — Top 4`;
+        await syncUserProfileToSupabase();
+        updateAuthUI();
+        const badge = document.getElementById('profileSavedBadge');
+        badge.textContent = I18N[state.lang].profileSavedBadge;
+        badge.classList.remove('hidden');
+        setTimeout(() => badge.classList.add('hidden'), 2400);
+        renderPrivateMatchesSection();
+        renderDiscoverCard();
+        showToast(I18N[state.lang].profileSavedToast);
+      });
+
+      document.getElementById('matchedOpenWheelBtn').addEventListener('click', () => {
+        const p = getProfileById(state.activeMatchId);
+        if (p) loadMatchIntoWheel(p);
+      });
+
+      // Manual Diary Add
+      document.getElementById('diaryManualAddBtn').addEventListener('click', async () => {
+        const input = document.getElementById('diaryManualInput');
+        const title = input.value.trim();
+        if (!title) return;
+        const key = state.activeMatchId || 'default';
+        if (!Array.isArray(state.diariesByMatch[key])) state.diariesByMatch[key] = [];
+        const dateStr = new Date().toLocaleDateString(state.lang === 'tr' ? 'tr-TR' : 'en-US');
+        const entry = {
+          id: Date.now(),
+          title,
+          rating: 4,
+          liked: true,
+          note: '',
+          date: dateStr
+        };
+        state.diariesByMatch[key].unshift(entry);
+        input.value = '';
+        saveDiaries();
+        renderDiary();
+        showToast(I18N[state.lang].diarySavedToast);
+
+        const remoteMatchId = state.matchRecordIds[key];
+        if (supabaseClient && state.authUser && remoteMatchId) {
+          const { data } = await supabaseClient.from('diary').insert({
+            match_id: remoteMatchId,
+            title: entry.title,
+            rating: entry.rating,
+            liked: entry.liked,
+            note: entry.note,
+            watch_date: entry.date
+          }).select().single();
+          if (data && data.id) {
+            entry.id = data.id;
+            saveDiaries();
+          }
+        }
+      });
+
+      // Download Story Card
+      document.getElementById('downloadStoryBtn').addEventListener('click', downloadStoryCard);
+
+      // Name inputs live sync
+      document.getElementById('personAName').addEventListener('input', updateCompatibilityUI);
+      document.getElementById('personBName').addEventListener('input', updateCompatibilityUI);
+
+      window.addEventListener('resize', () => {
+        if (state.mainTab === 'play' && state.viewMode === 'wheel') drawWheel();
+      });
+
+      // Initial render
+      renderPersonLists();
+      rebuildWheelPool();
+      applyLanguage();
+      setMainTab('discover');
+      backfillTop4Posters();
+
+      // Check existing Supabase session
+      if (supabaseClient) {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session && session.user) {
+          state.authUser = session.user;
+          await loadCloudDataForUser();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
