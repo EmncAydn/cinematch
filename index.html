@@ -194,7 +194,7 @@
   <!-- Generic Toast Notification -->
   <div id="appToast" class="hidden fixed bottom-24 md:bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-lb-surface border border-lb-green/30 text-xs font-bold text-lb-text shadow-2xl whitespace-nowrap max-w-[92vw] truncate"></div>
 
-  <!-- Header (Ultra-clean on mobile: Logo + Filter + Login/Account) -->
+  <!-- Header -->
   <header class="sticky top-0 z-30 border-b border-lb-green/15 bg-lb-bg/88 backdrop-blur-lg">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2 sm:gap-3">
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -221,7 +221,6 @@
           <span>📄</span>
           <span id="guideBtnText"></span>
         </button>
-        <!-- Desktop language switcher (moved inside Profile tab on mobile) -->
         <div class="hidden sm:inline-flex items-center p-0.5 rounded-xl bg-black/40 border border-white/[0.1]" role="group" aria-label="Language">
           <button type="button" data-lang="tr" class="lang-btn px-2.5 py-1 rounded-lg text-[11px] font-black transition">TR</button>
           <button type="button" data-lang="en" class="lang-btn px-2.5 py-1 rounded-lg text-[11px] font-black transition">EN</button>
@@ -245,9 +244,7 @@
       </div>
     </nav>
 
-    <!-- =================================================== -->
-    <!-- TAB 1: DISCOVER                                     -->
-    <!-- =================================================== -->
+    <!-- TAB 1: DISCOVER -->
     <div id="tabDiscover" class="space-y-4">
       <div class="text-center space-y-1">
         <h2 id="discoverHeading" class="text-2xl sm:text-3xl font-bold text-lb-text tracking-tight"></h2>
@@ -257,24 +254,15 @@
 
       <div id="discoverStage" class="max-w-md mx-auto space-y-4">
         <article id="discoverCard" class="swipe-card glass-card rounded-3xl overflow-hidden relative">
-          <!-- Swipe Badges -->
-          <div class="swipe-badge-left absolute top-14 right-5 z-30 px-3 py-1 rounded-xl border-2 border-red-400/80 bg-black/80 text-red-400 text-xs font-black uppercase tracking-widest rotate-12">✕ PAS</div>
-          <div class="swipe-badge-right absolute top-14 left-5 z-30 px-3 py-1 rounded-xl border-2 border-lb-green/90 bg-black/80 text-lb-green text-xs font-black uppercase tracking-widest -rotate-12">♥ BEĞEN</div>
-          <div class="swipe-badge-super absolute top-24 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-xl border-2 border-sky-400 bg-black/80 text-sky-400 text-xs font-black uppercase tracking-widest">⭐ SÜPER</div>
+          <div id="discoverBadgeLeft" class="swipe-badge-left absolute top-14 right-5 z-30 px-3 py-1 rounded-xl border-2 border-red-400/80 bg-black/80 text-red-400 text-xs font-black uppercase tracking-widest rotate-12">✕ PAS</div>
+          <div id="discoverBadgeRight" class="swipe-badge-right absolute top-14 left-5 z-30 px-3 py-1 rounded-xl border-2 border-lb-green/90 bg-black/80 text-lb-green text-xs font-black uppercase tracking-widest -rotate-12">♥ BEĞEN</div>
+          <div id="discoverBadgeSuper" class="swipe-badge-super absolute top-24 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-xl border-2 border-sky-400 bg-black/80 text-sky-400 text-xs font-black uppercase tracking-widest">⭐ SÜPER</div>
 
-          <!-- Story-Style Photo Gallery -->
           <div id="discoverPhotoStage" class="relative w-full h-72 sm:h-80 bg-[#141016] select-none overflow-hidden">
-            <!-- Progress Bars -->
             <div id="discoverPhotoBars" class="absolute top-3 left-3 right-3 z-20 flex gap-1.5"></div>
-
-            <!-- Photo Image / Fallback -->
             <div id="discoverPhotoContent" class="w-full h-full flex items-center justify-center"></div>
-
-            <!-- Tap Zones for Prev / Next Photo -->
             <button id="photoPrevZone" type="button" class="absolute inset-y-0 left-0 w-1/3 z-10 cursor-pointer focus:outline-none" aria-label="Önceki fotoğraf"></button>
             <button id="photoNextZone" type="button" class="absolute inset-y-0 right-0 w-1/3 z-10 cursor-pointer focus:outline-none" aria-label="Sonraki fotoğraf"></button>
-
-            <!-- Top Gradient & Status / Report Row -->
             <div class="absolute top-7 left-3 right-3 z-20 flex items-center justify-between pointer-events-none">
               <span id="discoverStatusPill" class="px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-emerald-400/40 text-[10px] font-bold text-emerald-300 flex items-center gap-1">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
@@ -282,8 +270,6 @@
               </span>
               <button id="openReportBtn" type="button" class="pointer-events-auto w-7 h-7 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-lb-text text-sm font-black flex items-center justify-center hover:bg-black/85 transition" title="Şikayet / Engelle">⋯</button>
             </div>
-
-            <!-- Bottom Gradient Overlay with Name/Age/Match -->
             <div class="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#120f14] via-[#120f14]/80 to-transparent px-4 pt-12 pb-3 flex items-end justify-between gap-2 pointer-events-none">
               <div class="min-w-0">
                 <h3 id="discoverNameAge" class="text-2xl font-bold text-lb-text truncate drop-shadow"></h3>
@@ -298,9 +284,7 @@
             </div>
           </div>
 
-          <!-- Card Body -->
           <div class="p-4 sm:p-5 space-y-4">
-            <!-- Top 4 Grid -->
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <div id="discoverTop4Label" class="text-[10px] font-black uppercase tracking-widest text-lb-muted"></div>
@@ -308,13 +292,10 @@
               </div>
               <div id="discoverTop4Grid" class="grid grid-cols-4 gap-2"></div>
             </div>
-
-            <!-- Hinge-style Prompts -->
             <div id="discoverPromptsList" class="space-y-2"></div>
           </div>
         </article>
 
-        <!-- Round Dating App Action Buttons -->
         <div class="flex items-center justify-center gap-3 sm:gap-4 pt-1">
           <button id="actionRewindBtn" type="button" class="w-12 h-12 rounded-full bg-black/50 hover:bg-white/[0.1] border border-white/15 text-amber-300 text-lg font-bold shadow-lg flex items-center justify-center transition active:scale-90 disabled:opacity-35" title="Geri Al">↩</button>
           <button id="actionPassBtn" type="button" class="w-14 h-14 rounded-full bg-black/50 hover:bg-red-500/20 border-2 border-red-400/60 text-red-400 text-2xl font-black shadow-lg flex items-center justify-center transition active:scale-90" title="Pas">✕</button>
@@ -334,9 +315,7 @@
       </div>
     </div>
 
-    <!-- =================================================== -->
-    <!-- TAB 2: PLAY (WHEEL & MOVIE SWIPE)                   -->
-    <!-- =================================================== -->
+    <!-- TAB 2: PLAY (WHEEL & MOVIE SWIPE) -->
     <div id="tabPlay" class="hidden space-y-5">
       <div id="matchesStrip" class="hidden glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <span id="matchesStripLabel" class="text-[11px] font-black uppercase tracking-wider text-lb-green"></span>
@@ -426,8 +405,8 @@
           </div>
           <div class="w-full max-w-md mx-auto space-y-4">
             <article id="swipeCardBox" class="swipe-card glass-card rounded-3xl p-4 sm:p-6 space-y-4 relative overflow-hidden text-center">
-              <div class="swipe-badge-left absolute top-5 right-5 z-20 px-3 py-1 rounded-xl border-2 border-red-400/80 bg-black/75 text-red-400 text-xs font-black uppercase tracking-widest rotate-12">✕ PAS</div>
-              <div class="swipe-badge-right absolute top-5 left-5 z-20 px-3 py-1 rounded-xl border-2 border-lb-green/90 bg-black/75 text-lb-green text-xs font-black uppercase tracking-widest -rotate-12">♥ İZLE</div>
+              <div id="movieBadgeLeft" class="swipe-badge-left absolute top-5 right-5 z-20 px-3 py-1 rounded-xl border-2 border-red-400/80 bg-black/75 text-red-400 text-xs font-black uppercase tracking-widest rotate-12">✕ PAS</div>
+              <div id="movieBadgeRight" class="swipe-badge-right absolute top-5 left-5 z-20 px-3 py-1 rounded-xl border-2 border-lb-green/90 bg-black/75 text-lb-green text-xs font-black uppercase tracking-widest -rotate-12">♥ İZLE</div>
 
               <div id="swipeMoviePoster" class="w-36 sm:w-44 aspect-[2/3] mx-auto rounded-2xl overflow-hidden bg-black/45 border border-lb-green/20 shadow-2xl flex items-center justify-center text-5xl">🎬</div>
               <div class="space-y-1">
@@ -476,9 +455,7 @@
       </section>
     </div>
 
-    <!-- =================================================== -->
-    <!-- TAB 3: MATCHES & REAL-TIME CHAT                     -->
-    <!-- =================================================== -->
+    <!-- TAB 3: MATCHES & REAL-TIME CHAT -->
     <div id="tabMatches" class="hidden space-y-4">
       <section class="glass-card rounded-3xl p-4 sm:p-6 space-y-4">
         <div class="flex items-center justify-between gap-2">
@@ -489,10 +466,8 @@
           <span id="privateMatchesCount" class="text-xs font-bold px-2.5 py-1 rounded-full bg-lb-green/15 text-lb-green border border-lb-green/30 shrink-0">0</span>
         </div>
 
-        <!-- Match Chips Strip (Selected = Full Yellow, Others = Yellow Border) -->
         <div id="privateMatchesList" class="flex flex-wrap gap-2"></div>
 
-        <!-- Matched Detail + Chat Switcher -->
         <div id="matchedDetailPanel" class="hidden space-y-4 pt-3 border-t border-lb-green/15">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -508,24 +483,18 @@
             </div>
           </div>
 
-          <!-- CHAT SUB-PANEL -->
           <div id="matchChatPanel" class="soft-panel rounded-2xl p-3 sm:p-4 space-y-3">
             <div id="chatMessages" class="chat-scroll h-72 sm:h-80 overflow-y-auto space-y-2.5 pr-1"></div>
-
-            <!-- Quick Chat Chips -->
             <div class="flex flex-wrap gap-1.5">
               <button id="chatSendFilmCardBtn" type="button" class="px-2.5 py-1 rounded-full bg-lb-orange/15 hover:bg-lb-orange/25 border border-lb-orange/35 text-lb-orange text-[11px] font-bold transition">🎬 Film Önerisi Gönder</button>
               <button id="chatQuickIcebreakerBtn" type="button" class="px-2.5 py-1 rounded-full bg-lb-green/15 hover:bg-lb-green/25 border border-lb-green/35 text-lb-green text-[11px] font-bold transition">✨ Buz Kırıcı Soru</button>
             </div>
-
-            <!-- Chat Input -->
             <div class="flex gap-2">
               <input id="chatInput" type="text" maxlength="400" placeholder="Mesaj yaz..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/[0.1] focus:border-lb-green focus:outline-none text-xs sm:text-sm text-lb-text placeholder-lb-muted/60" />
               <button id="chatSendBtn" type="button" class="px-4 py-2.5 rounded-xl bg-lb-green hover:bg-lb-green/90 text-lb-bg text-xs font-black transition shrink-0">Gönder</button>
             </div>
           </div>
 
-          <!-- INFO / DETAILS SUB-PANEL -->
           <div id="matchInfoPanel" class="hidden space-y-4">
             <div class="soft-panel rounded-2xl p-4 space-y-2.5">
               <div class="flex items-center justify-between">
@@ -638,9 +607,7 @@
       </section>
     </div>
 
-    <!-- =================================================== -->
-    <!-- TAB 4: PROFILE                                      -->
-    <!-- =================================================== -->
+    <!-- TAB 4: PROFILE -->
     <div id="tabProfile" class="hidden space-y-5">
       <div class="flex items-center justify-between gap-2">
         <button id="profileBackBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-extrabold text-lb-text transition">
@@ -659,7 +626,6 @@
         </div>
       </div>
 
-      <!-- Photo Upload Manager (up to 6 photos) -->
       <section class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -672,7 +638,6 @@
         <input id="profilePhotoFileInput" type="file" accept="image/*" class="hidden" />
       </section>
 
-      <!-- Profile Info & Preferences -->
       <section class="glass-card rounded-3xl p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -702,7 +667,6 @@
           <input id="profileBioInput" type="text" maxlength="140" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] focus:border-lb-green focus:outline-none text-sm text-lb-text" />
         </div>
 
-        <!-- Hinge-style Extra Prompts -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="space-y-1">
             <label for="profilePrompt2Input" id="profilePrompt2Label" class="block text-[11px] font-bold uppercase tracking-wider text-lb-muted">Ağladığım ilk film</label>
@@ -757,7 +721,6 @@
         </div>
       </section>
 
-      <!-- Top 4 Favorites Showcase -->
       <section class="glass-card rounded-3xl p-4 sm:p-6 space-y-4">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -781,7 +744,6 @@
         </div>
       </section>
 
-      <!-- Privacy & Safety -->
       <section class="glass-card rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 id="safetyHeading" class="text-sm font-bold text-lb-text">Gizlilik & Güvenlik</h3>
@@ -831,20 +793,20 @@
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div class="space-y-1">
-          <label for="filterMinAge" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted">Min Yaş</label>
+          <label id="filterMinAgeLabel" for="filterMinAge" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted">Min Yaş</label>
           <input id="filterMinAge" type="number" min="18" max="99" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-xs text-lb-text" />
         </div>
         <div class="space-y-1">
-          <label for="filterMaxAge" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted">Maks Yaş</label>
+          <label id="filterMaxAgeLabel" for="filterMaxAge" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted">Maks Yaş</label>
           <input id="filterMaxAge" type="number" min="18" max="99" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-xs text-lb-text" />
         </div>
       </div>
       <div class="space-y-1">
-        <label for="filterCity" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted">Şehir (Opsiyonel)</label>
+        <label id="filterCityLabel" for="filterCity" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted">Şehir (Opsiyonel)</label>
         <input id="filterCity" type="text" placeholder="Ör. İstanbul" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-xs text-lb-text" />
       </div>
       <div class="space-y-1">
-        <label for="filterGoal" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted">İlişki Hedefi</label>
+        <label id="filterGoalLabel" for="filterGoal" class="block text-[10px] font-bold uppercase tracking-wider text-lb-muted">İlişki Hedefi</label>
         <select id="filterGoal" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-xs text-lb-text"></select>
       </div>
       <div class="flex gap-2 pt-1">
@@ -854,7 +816,7 @@
     </div>
   </div>
 
-  <!-- Comment Like Modal (Hinge-style) -->
+  <!-- Comment Like Modal -->
   <div id="commentLikeModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-6 space-y-4 border border-lb-green/35">
       <div class="flex items-center justify-between">
@@ -871,7 +833,7 @@
   <div id="reportModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-6 space-y-3 border border-red-400/35">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-lb-text">Güvenlik Seçenekleri</h3>
+        <h3 id="reportModalTitle" class="text-lg font-bold text-lb-text">Güvenlik Seçenekleri</h3>
         <button id="closeReportBtn" type="button" class="text-lb-muted hover:text-lb-text text-xl font-bold leading-none px-1">×</button>
       </div>
       <p id="reportTargetText" class="text-xs text-lb-muted"></p>
@@ -880,7 +842,7 @@
     </div>
   </div>
 
-  <!-- Supabase Auth Modal (3-step signup) -->
+  <!-- Supabase Auth Modal -->
   <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-6 space-y-4 border border-lb-green/30">
       <div class="flex items-center justify-between">
@@ -1152,6 +1114,29 @@
     const I18N = {
       tr: {
         htmlLang: 'tr', guideBtn: 'CSV Rehberi', filterBtn: 'Filtre', authBtnLogin: 'Giriş Yap', authBtnAccount: 'Hesabım', authSignOut: 'Çıkış Yap',
+        brandHomeTitle: "Keşfet'e dön", selfName: 'Sen',
+        swipePass: '✕ PAS', swipeLike: '♥ BEĞEN', swipeSuper: '⭐ SÜPER', swipeWatch: '♥ İZLE',
+        prevPhotoAria: 'Önceki fotoğraf', nextPhotoAria: 'Sonraki fotoğraf', reportBtnTitle: 'Şikayet / Engelle',
+        actionRewindTitle: 'Geri Al', actionPassTitle: 'Pas', actionSuperTitle: 'Süper Beğeni', actionLikeTitle: 'Beğen',
+        commentLikeTitle: 'Yorumla Beğen', deleteTitle: 'Sil',
+        photosHeading: 'Fotoğraflarım', photosSubheading: 'Burada eklediğin fotoğraflar profilinde saklanır ve Keşfet kartında görünür (maks. 6).',
+        photoMaxToast: 'En fazla 6 fotoğraf ekleyebilirsin.', photoAddedToast: 'Fotoğraf eklendi!',
+        prompt2Label: 'Ağladığım ilk film', prompt2Placeholder: 'Ör. Eternal Sunshine...',
+        prompt3Label: 'İlk buluşmada asla izlenmemeli', prompt3Placeholder: 'Ör. Requiem for a Dream...',
+        safetyHeading: 'Gizlilik & Güvenlik', safetySub: 'Engellenen profilleri sıfırla veya hesabından çıkış yap.',
+        clearBlockedBtn: 'Engellenenleri Sıfırla', blockedClearedToast: 'Engellenen profiller sıfırlandı.',
+        filterModalTitle: 'Keşfet Filtreleri', filterMinAgeLabel: 'Min Yaş', filterMaxAgeLabel: 'Maks Yaş',
+        filterCityLabel: 'Şehir (Opsiyonel)', filterCityPlaceholder: 'Ör. İstanbul', filterGoalLabel: 'İlişki Hedefi',
+        filterAllLabel: 'Tümü', filterResetBtn: 'Sıfırla', filterApplyBtn: 'Uygula',
+        commentModalTitle: 'Yorumla Beğen', commentLikePlaceholder: 'Esprili bir yorum yaz...', sendCommentLikeBtn: '♥ Yorumla Gönder',
+        reportModalTitle: 'Güvenlik Seçenekleri', reportTargetText: (n) => `${n} profili için işlem seç:`,
+        doReportBtn: '🚩 Şikayet Et', doBlockBtn: '🚫 Kullanıcıyı Engelle',
+        reportSentToast: 'Şikayetiniz alındı, teşekkürler.', blockedToast: (n) => `${n} engellendi.`,
+        demoReplyFilm: (t) => `"${t}" harika seçim! Ben mısırları hazırlıyorum 🍿`,
+        demoReplyText: 'Kesinlikle katılıyorum! Bu hafta sonu bir film gecesi yapalım mı? 😄',
+        supabaseNotReady: 'Supabase bağlantısı hazır değil.', csvInvalidToast: 'CSV formatı tanınmadı.',
+        csvLoadedToast: (c) => `${c} film yüklendi!`, filmAddedToast: (t) => `"${t}" eklendi!`,
+        matchFirstToast: "Önce Keşfet'ten biriyle eşleş!",
         authModalTitle: 'CineMatch Hesabı', authModalSub: 'Arkadaşlarınla gerçek zamanlı eşleşmek için giriş yap.',
         authTabLogin: 'Giriş Yap', authTabSignup: 'Kayıt Ol', authNameLabel: 'Adın', authEmailLabel: 'E-posta', authPasswordLabel: 'Şifre',
         authSubmitLogin: 'Giriş Yap', authSubmitSignup: 'Hesap Oluştur', authNextBtn: 'İleri →', authBackBtn: '← Geri',
@@ -1200,7 +1185,7 @@
         interestedOptions: [{ id: 'everyone', label: 'Herkes' }, { id: 'woman', label: 'Kadınlar' }, { id: 'man', label: 'Erkekler' }],
         goalOptions: [{ id: '', label: 'Henüz emin değilim' }, { id: 'serious', label: 'Ciddi ilişki' }, { id: 'casual', label: 'Akışına bırak / Tanışma' }, { id: 'friends', label: 'Sinema arkadaşı' }],
         profileStyleLabel: 'Hangi tarz film izlersin?', profileGenresLabel: 'İlgilendiğin türler? (Birden fazla seç)',
-        profileQuizHint: 'Değişiklikleri kaydedince Keşfet uyum yüzdeleri ve profilin anında güncellenir.',
+        profileQuizHint: 'Değişiklikleri kaydedince Keşfet uyum skorları ve profilin anında güncellenir.',
         saveProfileBtn: 'Profili Kaydet', profileSavedToast: 'Profilin kaydedildi! Uyum skorları güncellendi.', profileBackBtn: 'Geri',
         privateMatchesHeading: 'Eşleşmeler & Sohbet',
         privateMatchesSubheading: "Bir eşleşme seçerek sohbet et, Top 4 ve Story Card'ı incele.",
@@ -1240,6 +1225,29 @@
       },
       en: {
         htmlLang: 'en', guideBtn: 'CSV Guide', filterBtn: 'Filter', authBtnLogin: 'Sign In', authBtnAccount: 'Account', authSignOut: 'Sign Out',
+        brandHomeTitle: 'Back to Discover', selfName: 'You',
+        swipePass: '✕ PASS', swipeLike: '♥ LIKE', swipeSuper: '⭐ SUPER', swipeWatch: '♥ WATCH',
+        prevPhotoAria: 'Previous photo', nextPhotoAria: 'Next photo', reportBtnTitle: 'Report / Block',
+        actionRewindTitle: 'Rewind', actionPassTitle: 'Pass', actionSuperTitle: 'Super Like', actionLikeTitle: 'Like',
+        commentLikeTitle: 'Like with comment', deleteTitle: 'Remove',
+        photosHeading: 'My Photos', photosSubheading: 'Photos you add here are saved to your profile and shown on your Discover card (max 6).',
+        photoMaxToast: 'You can add up to 6 photos.', photoAddedToast: 'Photo added!',
+        prompt2Label: 'First movie that made me cry', prompt2Placeholder: 'e.g. Eternal Sunshine...',
+        prompt3Label: 'Never watch on a first date', prompt3Placeholder: 'e.g. Requiem for a Dream...',
+        safetyHeading: 'Privacy & Safety', safetySub: 'Reset blocked profiles or sign out of your account.',
+        clearBlockedBtn: 'Reset Blocked', blockedClearedToast: 'Blocked profiles cleared.',
+        filterModalTitle: 'Discover Filters', filterMinAgeLabel: 'Min Age', filterMaxAgeLabel: 'Max Age',
+        filterCityLabel: 'City (Optional)', filterCityPlaceholder: 'e.g. Istanbul', filterGoalLabel: 'Relationship Goal',
+        filterAllLabel: 'All', filterResetBtn: 'Reset', filterApplyBtn: 'Apply',
+        commentModalTitle: 'Like with Comment', commentLikePlaceholder: 'Write a witty comment...', sendCommentLikeBtn: '♥ Send with Comment',
+        reportModalTitle: 'Safety Options', reportTargetText: (n) => `Choose an action for ${n}:`,
+        doReportBtn: '🚩 Report', doBlockBtn: '🚫 Block User',
+        reportSentToast: 'Report received, thank you.', blockedToast: (n) => `${n} has been blocked.`,
+        demoReplyFilm: (t) => `"${t}" is a great pick! I'll make the popcorn 🍿`,
+        demoReplyText: 'Totally agree! Want to plan a movie night this weekend? 😄',
+        supabaseNotReady: 'Supabase connection is not ready.', csvInvalidToast: 'CSV format not recognized.',
+        csvLoadedToast: (c) => `${c} films loaded!`, filmAddedToast: (t) => `"${t}" added!`,
+        matchFirstToast: 'Match with someone in Discover first!',
         authModalTitle: 'CineMatch Account', authModalSub: 'Sign in to match with friends in real time.',
         authTabLogin: 'Sign In', authTabSignup: 'Sign Up', authNameLabel: 'Name', authEmailLabel: 'Email', authPasswordLabel: 'Password',
         authSubmitLogin: 'Sign In', authSubmitSignup: 'Create Account', authNextBtn: 'Next →', authBackBtn: '← Back',
@@ -1815,7 +1823,7 @@
         }
         state.authStep += 1; renderAuthStepUI(); return;
       }
-      if (!supabaseClient) return setAuthError('Supabase bağlantısı hazır değil.');
+      if (!supabaseClient) return setAuthError(tr.supabaseNotReady);
       if (!email || !password) return setAuthError(state.lang === 'tr' ? 'E-posta ve şifre gerekli.' : 'Email and password are required.');
 
       try {
@@ -1891,6 +1899,45 @@
 
       document.getElementById('guideBtnText').textContent = tr.guideBtn;
       document.getElementById('filterBtnText').textContent = tr.filterBtn;
+      document.getElementById('brandHomeBtn').title = tr.brandHomeTitle;
+      document.getElementById('openFilterBtn').title = tr.filterBtn;
+      document.getElementById('discoverBadgeLeft').textContent = tr.swipePass;
+      document.getElementById('discoverBadgeRight').textContent = tr.swipeLike;
+      document.getElementById('discoverBadgeSuper').textContent = tr.swipeSuper;
+      document.getElementById('movieBadgeLeft').textContent = tr.swipePass;
+      document.getElementById('movieBadgeRight').textContent = tr.swipeWatch;
+      document.getElementById('photoPrevZone').setAttribute('aria-label', tr.prevPhotoAria);
+      document.getElementById('photoNextZone').setAttribute('aria-label', tr.nextPhotoAria);
+      document.getElementById('openReportBtn').title = tr.reportBtnTitle;
+      document.getElementById('actionRewindBtn').title = tr.actionRewindTitle;
+      document.getElementById('actionPassBtn').title = tr.actionPassTitle;
+      document.getElementById('actionSuperBtn').title = tr.actionSuperTitle;
+      document.getElementById('actionLikeBtn').title = tr.actionLikeTitle;
+      document.getElementById('photosHeading').textContent = tr.photosHeading;
+      document.getElementById('photosSubheading').textContent = tr.photosSubheading;
+      document.getElementById('profilePrompt2Label').textContent = tr.prompt2Label;
+      document.getElementById('profilePrompt2Input').placeholder = tr.prompt2Placeholder;
+      document.getElementById('profilePrompt3Label').textContent = tr.prompt3Label;
+      document.getElementById('profilePrompt3Input').placeholder = tr.prompt3Placeholder;
+      document.getElementById('safetyHeading').textContent = tr.safetyHeading;
+      document.getElementById('safetySub').textContent = tr.safetySub;
+      document.getElementById('clearBlockedBtn').textContent = tr.clearBlockedBtn;
+      document.getElementById('profileSignOutBtn').textContent = tr.authSignOut;
+      document.getElementById('filterModalTitle').textContent = tr.filterModalTitle;
+      document.getElementById('filterMinAgeLabel').textContent = tr.filterMinAgeLabel;
+      document.getElementById('filterMaxAgeLabel').textContent = tr.filterMaxAgeLabel;
+      document.getElementById('filterCityLabel').textContent = tr.filterCityLabel;
+      document.getElementById('filterCity').placeholder = tr.filterCityPlaceholder;
+      document.getElementById('filterGoalLabel').textContent = tr.filterGoalLabel;
+      document.getElementById('resetFilterBtn').textContent = tr.filterResetBtn;
+      document.getElementById('applyFilterBtn').textContent = tr.filterApplyBtn;
+      document.getElementById('commentModalTitle').textContent = tr.commentModalTitle;
+      document.getElementById('commentLikeInput').placeholder = tr.commentLikePlaceholder;
+      document.getElementById('sendCommentLikeBtn').textContent = tr.sendCommentLikeBtn;
+      document.getElementById('reportModalTitle').textContent = tr.reportModalTitle;
+      document.getElementById('doReportBtn').textContent = tr.doReportBtn;
+      document.getElementById('doBlockBtn').textContent = tr.doBlockBtn;
+
       document.getElementById('authModalTitle').textContent = tr.authModalTitle;
       document.getElementById('authModalSub').textContent = tr.authModalSub;
       document.getElementById('authTabLogin').textContent = tr.authTabLogin;
@@ -1982,7 +2029,7 @@
 
       document.getElementById('top4Heading').textContent = tr.top4Heading;
       document.getElementById('top4Subheading').textContent = tr.top4Subheading;
-      document.getElementById('top4TitleA').textContent = `${state.userProfile.name || 'Sen'} — Top 4`;
+      document.getElementById('top4TitleA').textContent = `${state.userProfile.name || tr.selfName} — Top 4`;
       document.getElementById('top4InputA').placeholder = tr.top4Placeholder;
 
       document.getElementById('privateMatchesHeading').textContent = tr.privateMatchesHeading;
@@ -2015,7 +2062,7 @@
       document.getElementById('guideModalNote').textContent = tr.guideNote;
       document.getElementById('guideDoneBtn').textContent = tr.guideDone;
 
-      populateSelectOptions('filterGoal', [{ id: '', label: 'Tümü' }, ...tr.goalOptions.filter(o => o.id)], state.filters.goal || '');
+      populateSelectOptions('filterGoal', [{ id: '', label: tr.filterAllLabel }, ...tr.goalOptions.filter(o => o.id)], state.filters.goal || '');
 
       updateAuthUI();
       renderVibes();
@@ -2094,7 +2141,7 @@
       if (Array.isArray(profile.photos) && profile.photos.length) {
         return profile.photos.map(url => ({ type: 'photo', url }));
       }
-      const slides = [{ type: 'gradient', bg: 'from-[#3a1626] via-[#1c131d] to-[#0e0c11]', icon: (profile.initial || profile.name || 'S')[0].toUpperCase(), caption: profile.archetypeTr || 'Sinefil' }];
+      const slides = [{ type: 'gradient', bg: 'from-[#3a1626] via-[#1c131d] to-[#0e0c11]', icon: (profile.initial || profile.name || 'S')[0].toUpperCase(), caption: getCinemaArchetype(profile) }];
       const firstTop = (profile.top4 || []).slice(0, 2);
       firstTop.forEach((item, idx) => {
         const title = typeof item === 'string' ? item : item.title;
@@ -2198,7 +2245,7 @@
             <div class="text-[10px] font-black uppercase tracking-widest text-lb-green">${escapeHtml(pr.title)}</div>
             <p class="text-xs sm:text-sm font-medium text-lb-text leading-relaxed italic font-serif">${escapeHtml(pr.text)}</p>
           </div>
-          <button type="button" data-prompt-like="${idx}" class="shrink-0 w-8 h-8 rounded-full bg-lb-green/10 hover:bg-lb-green/25 border border-lb-green/30 text-lb-green text-xs flex items-center justify-center transition" title="Yorumla Beğen">♥</button>
+          <button type="button" data-prompt-like="${idx}" class="shrink-0 w-8 h-8 rounded-full bg-lb-green/10 hover:bg-lb-green/25 border border-lb-green/30 text-lb-green text-xs flex items-center justify-center transition" title="${escapeHtml(tr.commentLikeTitle)}">♥</button>
         </div>
       `).join('');
       pWrap.querySelectorAll('[data-prompt-like]').forEach(btn => {
@@ -2357,9 +2404,7 @@
 
       if (p.isDemo && state.messagesByMatch[p.id].length <= 3) {
         setTimeout(() => {
-          const reply = type === 'film'
-            ? `"${clean}" harika seçim! Ben mısırları hazırlıyorum 🍿`
-            : `Kesinlikle katılıyorum! Bu hafta sonu bir film gecesi yapalım mı? 😄`;
+          const reply = type === 'film' ? t().demoReplyFilm(clean) : t().demoReplyText;
           state.messagesByMatch[p.id].push({ sender: 'them', type: 'text', text: reply, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
           saveMessagesLocal();
           if (state.mainTab === 'matches' && state.activeMatchId === p.id) renderChatMessages();
@@ -2416,7 +2461,7 @@
         return `
           <div class="inline-flex items-center rounded-full border-2 border-lb-green overflow-hidden ${active ? 'bg-lb-green text-lb-bg' : 'bg-transparent text-lb-green'}">
             <button type="button" data-select-match="${p.id}" class="px-3.5 py-1.5 text-xs font-extrabold transition">${escapeHtml(p.name)}</button>
-            <button type="button" data-delete-match="${p.id}" class="pr-2.5 pl-1 py-1.5 text-xs font-black opacity-75 hover:opacity-100" title="Sil">×</button>
+            <button type="button" data-delete-match="${p.id}" class="pr-2.5 pl-1 py-1.5 text-xs font-black opacity-75 hover:opacity-100" title="${escapeHtml(t().deleteTitle)}">×</button>
           </div>
         `;
       }).join('');
@@ -2472,7 +2517,7 @@
       const vibeObj = tr.vibes.find(v => v.id === state.vibe) || tr.vibes[0];
       document.getElementById('starterText').textContent = vibeObj.starter;
       document.getElementById('storyPreviewVibe').textContent = vibeObj.label;
-      document.getElementById('storyPreviewNames').textContent = `${state.userProfile.name || 'Sen'} × ${p.name}`;
+      document.getElementById('storyPreviewNames').textContent = `${state.userProfile.name || tr.selfName} × ${p.name}`;
       document.getElementById('storyPreviewScore').textContent = `${c.score}%`;
       document.getElementById('storyPreviewPersonality').textContent = getCinemaArchetype(p);
       document.getElementById('storyPreviewMovie').textContent = (state.currentWinner && state.currentWinner.title) || c.shared[0] || (p.top4 && p.top4[0]) || 'CineMatch';
@@ -2577,12 +2622,12 @@
     function handleProfilePhotoSelected(file) {
       if (!file) return;
       if (!Array.isArray(state.userProfile.photos)) state.userProfile.photos = [];
-      if (state.userProfile.photos.length >= 6) return showToast('En fazla 6 fotoğraf ekleyebilirsin.');
+      if (state.userProfile.photos.length >= 6) return showToast(t().photoMaxToast);
       const reader = new FileReader();
       reader.onload = () => {
         state.userProfile.photos.push(String(reader.result));
         saveProfileLocal(); renderProfilePhotos();
-        showToast('Fotoğraf eklendi!');
+        showToast(t().photoAddedToast);
       };
       reader.readAsDataURL(file);
     }
@@ -2642,7 +2687,7 @@
       const grid = document.getElementById('top4GridA');
       if (!grid) return;
       document.getElementById('top4CountA').textContent = `${state.top4A.length} / 4`;
-      document.getElementById('top4TitleA').textContent = `${state.userProfile.name || 'Sen'} — Top 4`;
+      document.getElementById('top4TitleA').textContent = `${state.userProfile.name || t().selfName} — Top 4`;
 
       const slots = [0, 1, 2, 3].map(i => {
         const item = state.top4A[i];
@@ -2924,7 +2969,7 @@
         const nameIdx = headers.findIndex(h => h === 'name' || h === 'title');
         const yearIdx = headers.findIndex(h => h === 'year');
         const ratingIdx = headers.findIndex(h => h === 'rating');
-        if (nameIdx === -1) return showToast('CSV formatı tanınmadı.');
+        if (nameIdx === -1) return showToast(t().csvInvalidToast);
         const parsed = [];
         for (let i = 1; i < lines.length; i++) {
           const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || lines[i].split(',');
@@ -2934,7 +2979,7 @@
         }
         if (which === 'A') state.personA.films = parsed; else state.personB.films = parsed;
         renderFilmLists(); rebuildWheelPool(); drawWheel(); renderPrivateMatches();
-        showToast(`${parsed.length} film yüklendi!`);
+        showToast(t().csvLoadedToast(parsed.length));
       };
       reader.readAsText(file);
     }
@@ -2948,7 +2993,7 @@
       rebuildWheelPool(); drawWheel(); renderSwipeCard();
       fetchPosterForTitle(title, year);
       const egg = findEasterEgg(title); if (egg) triggerEasterEgg(egg);
-      showToast(`"${title}" eklendi!`);
+      showToast(t().filmAddedToast(title));
     }
 
     // =========================================================
@@ -2958,10 +3003,8 @@
       document.getElementById('personAName').value = state.userProfile.name || 'Sen';
       document.getElementById('personBName').value = DEMO_PROFILES[0].name;
 
-      // Logo click -> Discover
       document.getElementById('brandHomeBtn').addEventListener('click', () => setMainTab('discover'));
 
-      // Language buttons (Desktop Header + Mobile Profile Tab)
       document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.lang = btn.dataset.lang;
@@ -2970,11 +3013,9 @@
         });
       });
 
-      // Nav tabs
       document.querySelectorAll('[data-main-tab]').forEach(btn => btn.addEventListener('click', () => setMainTab(btn.dataset.mainTab)));
       document.getElementById('profileBackBtn').addEventListener('click', () => setMainTab(state.previousTab || 'discover'));
 
-      // Discover photo tap zones
       document.getElementById('photoPrevZone').addEventListener('click', () => {
         const p = getFilteredDiscoverProfiles()[state.discoverIndex];
         if (!p) return;
@@ -2990,7 +3031,6 @@
         renderDiscoverPhotos(p);
       });
 
-      // Discover round action buttons
       document.getElementById('actionRewindBtn').addEventListener('click', handleRewind);
       document.getElementById('actionPassBtn').addEventListener('click', () => handleDiscoverAction('left'));
       document.getElementById('actionSuperBtn').addEventListener('click', () => handleDiscoverAction('super'));
@@ -3000,7 +3040,6 @@
         if (p) openCommentLikeModal(`Top 4: ${(p.top4 || []).join(', ')}`);
       });
 
-      // Comment like modal
       document.getElementById('closeCommentModalBtn').addEventListener('click', () => document.getElementById('commentLikeModal').classList.add('hidden'));
       document.getElementById('sendCommentLikeBtn').addEventListener('click', () => {
         const note = document.getElementById('commentLikeInput').value.trim();
@@ -3008,7 +3047,6 @@
         handleDiscoverAction('right', note || state.commentTargetText);
       });
 
-      // Filter modal
       document.getElementById('openFilterBtn').addEventListener('click', () => {
         document.getElementById('filterMinAge').value = state.filters.minAge || 18;
         document.getElementById('filterMaxAge').value = state.filters.maxAge || 99;
@@ -3037,17 +3075,16 @@
       document.getElementById('resetFilterBtn').addEventListener('click', clearFilters);
       document.getElementById('discoverClearFiltersBtn').addEventListener('click', clearFilters);
 
-      // Report / Block modal
       document.getElementById('openReportBtn').addEventListener('click', () => {
         const p = getFilteredDiscoverProfiles()[state.discoverIndex];
         if (!p) return;
-        document.getElementById('reportTargetText').textContent = `${p.name} profili için işlem seç:`;
+        document.getElementById('reportTargetText').textContent = t().reportTargetText(p.name);
         document.getElementById('reportModal').classList.remove('hidden');
       });
       document.getElementById('closeReportBtn').addEventListener('click', () => document.getElementById('reportModal').classList.add('hidden'));
       document.getElementById('doReportBtn').addEventListener('click', () => {
         document.getElementById('reportModal').classList.add('hidden');
-        showToast('Şikayetiniz alındı, teşekkürler.');
+        showToast(t().reportSentToast);
       });
       document.getElementById('doBlockBtn').addEventListener('click', () => {
         const p = getFilteredDiscoverProfiles()[state.discoverIndex];
@@ -3056,14 +3093,13 @@
           state.blockedIds.push(p.id);
           saveMatchesLocal();
           renderDiscoverCard();
-          showToast(`${p.name} engellendi.`);
+          showToast(t().blockedToast(p.name));
         }
       });
       document.getElementById('clearBlockedBtn').addEventListener('click', () => {
-        state.blockedIds = []; saveMatchesLocal(); renderDiscoverCard(); showToast('Engellenen profiller sıfırlandı.');
+        state.blockedIds = []; saveMatchesLocal(); renderDiscoverCard(); showToast(t().blockedClearedToast);
       });
 
-      // Auth modal
       document.getElementById('authOpenBtn').addEventListener('click', () => {
         if (state.authUser && supabaseClient) { if (state.mainTab !== 'profile') setMainTab('profile'); else openAuthModal('login'); }
         else openAuthModal('login');
@@ -3078,7 +3114,6 @@
         state.authUser = null; updateAuthUI(); showToast(t().authSuccessLogout); loadCloudDataForUser();
       });
 
-      // Guide modal
       const openGuide = () => document.getElementById('guideModal').classList.remove('hidden');
       const closeGuide = () => document.getElementById('guideModal').classList.add('hidden');
       document.getElementById('openGuideBtn').addEventListener('click', openGuide);
@@ -3086,7 +3121,6 @@
       document.getElementById('closeGuideBtn').addEventListener('click', closeGuide);
       document.getElementById('guideDoneBtn').addEventListener('click', closeGuide);
 
-      // Match overlay
       document.getElementById('matchContinueBtn').addEventListener('click', () => document.getElementById('matchOverlay').classList.add('hidden'));
       document.getElementById('matchIcebreakerBtn').addEventListener('click', () => {
         document.getElementById('matchOverlay').classList.add('hidden');
@@ -3109,12 +3143,10 @@
         }
       });
 
-      // Swipe gestures
       attachSwipeGesture(document.getElementById('discoverCard'), dir => handleDiscoverAction(dir));
       attachSwipeGesture(document.getElementById('swipeCardBox'), dir => handleMovieSwipe(dir));
       document.getElementById('discoverResetBtn').addEventListener('click', () => { state.discoverIndex = 0; state.photoIndex = 0; renderDiscoverCard(); });
 
-      // Chat controls
       document.getElementById('matchSubTabChat').addEventListener('click', () => setMatchSubTab('chat'));
       document.getElementById('matchSubTabInfo').addEventListener('click', () => setMatchSubTab('info'));
       document.getElementById('chatSendBtn').addEventListener('click', () => sendChatMessage(document.getElementById('chatInput').value, 'text'));
@@ -3129,7 +3161,6 @@
         sendChatMessage(film, 'film');
       });
 
-      // Play tab actions
       document.getElementById('loadDemoBtn').addEventListener('click', () => {
         state.personA.films = DEMO_A.map(f => ({ ...f }));
         state.personB.films = DEMO_B.map(f => ({ ...f }));
@@ -3149,7 +3180,7 @@
       document.getElementById('diaryLikeToggle').addEventListener('click', () => { state.diaryLiked = !state.diaryLiked; document.getElementById('diaryLikeToggle').classList.toggle('text-lb-orange', state.diaryLiked); });
       document.getElementById('sendWinnerToChatBtn').addEventListener('click', () => {
         if (!state.currentWinner) return;
-        if (!state.matchedIds.length) return showToast('Önce Keşfet\'ten biriyle eşleş!');
+        if (!state.matchedIds.length) return showToast(t().matchFirstToast);
         if (!state.activeMatchId) state.activeMatchId = state.matchedIds[0];
         sendChatMessage(state.currentWinner.title, 'film');
         state.matchSubTab = 'chat'; setMainTab('matches');
@@ -3160,7 +3191,6 @@
         showToast(t().diarySavedToast);
       });
 
-      // CSV & manual add
       document.getElementById('csvInputA').addEventListener('change', e => { if (e.target.files[0]) parseCsvFile(e.target.files[0], 'A'); });
       document.getElementById('csvInputB').addEventListener('change', e => { if (e.target.files[0]) parseCsvFile(e.target.files[0], 'B'); });
       document.getElementById('manualAddBtnA').addEventListener('click', () => {
@@ -3172,13 +3202,11 @@
         state.personB.films.unshift({ title: inp.value.trim(), rating: 4 }); inp.value = ''; renderFilmLists(); rebuildWheelPool(); drawWheel();
       });
 
-      // Autocomplete bars
       attachAutocomplete('quickFilmInput', 'quickFilmDropdown', addFilmToWheel);
       document.getElementById('quickFilmAddBtn').addEventListener('click', () => addFilmToWheel(document.getElementById('quickFilmInput').value, null));
       attachAutocomplete('top4InputA', 'top4DropdownA', addTop4Film);
       document.getElementById('top4AddBtnA').addEventListener('click', () => addTop4Film(document.getElementById('top4InputA').value, null));
 
-      // Profile photo upload & save
       document.getElementById('profilePhotoFileInput').addEventListener('change', e => { if (e.target.files[0]) handleProfilePhotoSelected(e.target.files[0]); e.target.value = ''; });
       document.getElementById('saveProfileBtn').addEventListener('click', async () => {
         state.userProfile = {
@@ -3222,7 +3250,6 @@
 
       window.addEventListener('resize', () => { if (state.mainTab === 'play') drawWheel(); });
 
-      // Initial render
       applyLanguage();
       renderFilmLists();
       renderTop4A();
