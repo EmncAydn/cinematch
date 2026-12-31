@@ -102,6 +102,27 @@
       transform: translateX(120%) rotate(14deg);
       opacity: 0;
     }
+    /* Top 4 Reorder Animation */
+    .top4-slot {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .top4-slot.is-dragging {
+      opacity: 0.45;
+      transform: scale(0.94);
+    }
+    .top4-slot.is-drag-over {
+      transform: scale(1.06);
+      border-color: #e5b869 !important;
+      box-shadow: 0 0 18px rgba(229, 184, 105, 0.45);
+    }
+    @keyframes top4Swap {
+      0% { transform: scale(0.88); box-shadow: 0 0 0 rgba(229, 184, 105, 0); }
+      55% { transform: scale(1.06); box-shadow: 0 0 22px rgba(229, 184, 105, 0.55); }
+      100% { transform: scale(1); box-shadow: 0 0 0 rgba(229, 184, 105, 0); }
+    }
+    .top4-swap-anim {
+      animation: top4Swap 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
     /* Easter Egg Animations */
     @keyframes eeFade {
       0% { opacity: 0; transform: scale(0.88); }
@@ -585,7 +606,6 @@
           <div class="soft-panel rounded-2xl p-4 space-y-2.5">
             <div class="flex items-center justify-between">
               <span id="matchedTop4Title" class="text-[11px] font-black uppercase tracking-wider text-lb-green"></span>
-              <span class="text-[10px] font-bold text-lb-green">🔓</span>
             </div>
             <div id="matchedTop4Grid" class="grid grid-cols-4 gap-2"></div>
           </div>
@@ -1233,8 +1253,8 @@
           { id: 'casual', label: 'Akışına bırak / Tanışma' },
           { id: 'friends', label: 'Sinema arkadaşı' }
         ],
-        profileStyleLabel: '1. Hangi tarz film izlersin?',
-        profileGenresLabel: '2. İlgilendiğin türler? (Birden fazla seç)',
+        profileStyleLabel: 'Hangi tarz film izlersin?',
+        profileGenresLabel: 'İlgilendiğin türler? (Birden fazla seç)',
         profileQuizHint: 'Değişiklikleri kaydedince Keşfet uyum yüzdeleri ve profilin anında güncellenir.',
         saveProfileBtn: 'Profili Kaydet',
         profileSavedToast: 'Profilin kaydedildi! Uyum skorları güncellendi.',
@@ -1407,8 +1427,8 @@
           { id: 'casual', label: 'Casual / Seeing where it goes' },
           { id: 'friends', label: 'Movie buddy' }
         ],
-        profileStyleLabel: '1. What style of films do you watch?',
-        profileGenresLabel: '2. Genres you love? (Select multiple)',
+        profileStyleLabel: 'What style of films do you watch?',
+        profileGenresLabel: 'Genres you love? (Select multiple)',
         profileQuizHint: 'Saving updates your match scores and cloud profile instantly.',
         saveProfileBtn: 'Save Profile',
         profileSavedToast: 'Profile saved! Compatibility scores updated.',
@@ -1831,14 +1851,14 @@
       const bar = document.getElementById('cloudStatusBar');
       const statusText = document.getElementById('cloudStatusText');
       const signOutBtn = document.getElementById('authSignOutBtn');
+      // Keep the "signed in as" status bar hidden as requested
+      if (bar) bar.classList.add('hidden');
       if (state.authUser) {
         if (openBtn) openBtn.textContent = dict.authBtnAccount;
-        if (bar) bar.classList.remove('hidden');
         if (statusText) statusText.textContent = dict.authLoggedInAs(state.userProfile.name || 'User', state.authUser.email || '');
         if (signOutBtn) signOutBtn.textContent = dict.authSignOut;
       } else {
         if (openBtn) openBtn.textContent = dict.authBtnLogin;
-        if (bar) bar.classList.add('hidden');
       }
     }
 
@@ -2489,21 +2509,7 @@
         return `<button type="button" onclick="toggleProfileGenre('${g.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-lb-orange text-white border-lb-orange' : 'bg-white/[0.04] text-lb-muted border-white/[0.1] hover:text-lb-text'}">${state.lang === 'tr' ? g.tr : g.en}</button>`;
       }).join('');
     }
-
-    window.selectProfileStyle = function(id) {
-      state.userProfile.style = id;
-      renderProfileForm();
-    };
-
-    window.toggleProfileGenre = function(id) {
-      const set = new Set(state.userProfile.genres || []);
-      if (set.has(id)) set.delete(id);
-      else set.add(id);
-      state.userProfile.genres = Array.from(set);
-      renderProfileForm();
-    };
-
-    function renderTop4A() {
+    function renderTop4A(highlightIdx = -1) {
       const grid = document.getElementById('top4GridA');
       const cnt = document.getElementById('top4CountA');
       if (cnt) cnt.textContent = `${state.top4A.length} / 4`;
@@ -2514,13 +2520,27 @@
         const title = item ? (typeof item === 'string' ? item : item.title) : '';
         const poster = title ? state.posterCache[normalizeTitle(title)] : null;
         const slot = document.createElement('div');
-        slot.className = 'relative aspect-[2/3] rounded-xl overflow-hidden bg-black/45 border border-lb-green/20 flex flex-col items-center justify-center p-1 text-center group';
+        slot.className = `top4-slot relative aspect-[2/3] rounded-xl overflow-hidden bg-black/45 border border-lb-green/20 flex flex-col items-center justify-center p-1 text-center group ${i === highlightIdx ? 'top4-swap-anim' : ''}`;
         if (title) {
           slot.draggable = true;
-          slot.ondragstart = (e) => e.dataTransfer.setData('text/plain', String(i));
-          slot.ondragover = (e) => e.preventDefault();
+          slot.ondragstart = (e) => {
+            e.dataTransfer.setData('text/plain', String(i));
+            slot.classList.add('is-dragging');
+          };
+          slot.ondragend = () => {
+            slot.classList.remove('is-dragging');
+            grid.querySelectorAll('.top4-slot').forEach(el => el.classList.remove('is-drag-over'));
+          };
+          slot.ondragover = (e) => {
+            e.preventDefault();
+            slot.classList.add('is-drag-over');
+          };
+          slot.ondragleave = () => {
+            slot.classList.remove('is-drag-over');
+          };
           slot.ondrop = (e) => {
             e.preventDefault();
+            slot.classList.remove('is-drag-over');
             const fromIdx = parseInt(e.dataTransfer.getData('text/plain'), 10);
             if (!isNaN(fromIdx) && fromIdx !== i) moveTop4Film(fromIdx, i);
           };
@@ -2544,7 +2564,7 @@
       const [moved] = state.top4A.splice(from, 1);
       state.top4A.splice(to, 0, moved);
       saveTop4();
-      renderTop4A();
+      renderTop4A(to);
       syncUserProfileToSupabase();
     };
 
@@ -2594,11 +2614,31 @@
       }
       listEl.innerHTML = matches.map(p => {
         const active = state.activeMatchId === p.id;
-        return `<button type="button" onclick="selectActiveMatch('${p.id}')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition ${active ? 'bg-lb-green text-lb-bg border-lb-green' : 'bg-white/[0.04] text-lb-text border-white/[0.1] hover:border-lb-green/40'}">${p.name} • ${computeCompatibility(p)}%</button>`;
+        return `
+          <div class="inline-flex items-center rounded-xl border transition ${active ? 'bg-lb-green text-lb-bg border-lb-green' : 'bg-transparent text-lb-text border-lb-green hover:bg-lb-green/10'}">
+            <button type="button" onclick="selectActiveMatch('${p.id}')" class="pl-3.5 pr-2 py-2 text-xs font-extrabold">${p.name} • ${computeCompatibility(p)}%</button>
+            <button type="button" onclick="event.stopPropagation(); removeMatch('${p.id}')" title="${state.lang === 'tr' ? 'Eşleşmeyi kaldır' : 'Remove match'}" class="pr-2.5 pl-1 py-2 text-xs font-black opacity-75 hover:opacity-100 ${active ? 'hover:text-black' : 'hover:text-red-400'}">×</button>
+          </div>`;
       }).join('');
       if (!state.activeMatchId && matches[0]) selectActiveMatch(matches[0].id);
       else if (state.activeMatchId) updateCompatibilityUI();
     }
+
+    window.removeMatch = async function(id) {
+      state.matchedIds = state.matchedIds.filter(mid => mid !== id);
+      localStorage.setItem('cinematch_matched_ids', JSON.stringify(state.matchedIds));
+      if (supabaseClient && state.authUser && state.matchRecordIds[id]) {
+        try {
+          await supabaseClient.from('matches').delete().eq('id', state.matchRecordIds[id]);
+        } catch (e) { /* ignore */ }
+        delete state.matchRecordIds[id];
+      }
+      if (state.activeMatchId === id) {
+        state.activeMatchId = state.matchedIds[0] || null;
+      }
+      renderPrivateMatchesSection();
+      showToast(state.lang === 'tr' ? 'Eşleşme kaldırıldı.' : 'Match removed.');
+    };
 
     window.selectActiveMatch = function(id) {
       state.activeMatchId = id;
@@ -2623,6 +2663,7 @@
           }).join('');
         }
       });
+      renderPrivateMatchesSection();
       updateCompatibilityUI();
       renderDiary();
     };
