@@ -194,12 +194,12 @@
   <!-- Generic Toast Notification -->
   <div id="appToast" class="hidden fixed bottom-24 md:bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-lb-surface border border-lb-green/30 text-xs font-bold text-lb-text shadow-2xl whitespace-nowrap max-w-[92vw] truncate"></div>
 
-  <!-- Header -->
+  <!-- Header (Ultra-clean on mobile: Logo + Filter + Login/Account) -->
   <header class="sticky top-0 z-30 border-b border-lb-green/15 bg-lb-bg/88 backdrop-blur-lg">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2 sm:gap-3">
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
         <button type="button" data-main-tab="profile" class="main-tab-btn hidden md:flex shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition whitespace-nowrap items-center gap-1 border border-white/[0.1]"></button>
-        <div class="flex items-center gap-2.5 min-w-0">
+        <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 min-w-0 text-left group active:scale-95 transition" title="Keşfet'e dön">
           <div class="w-8 h-8 rounded-xl bg-[#161519] border border-white/10 shadow-[0_0_16px_rgba(244,63,94,0.28)] flex items-center justify-center shrink-0 overflow-hidden">
             <img src="./icon.png" alt="CineMatch" class="w-full h-full object-cover" onerror="this.style.display='none'" />
           </div>
@@ -208,11 +208,11 @@
               Cine<span class="neon-text">Match</span>
             </h1>
           </div>
-        </div>
+        </button>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="openFilterBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-[11px] sm:text-xs font-bold text-lb-text transition flex items-center gap-1" title="Filtre">
+        <button id="openFilterBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-xs font-bold text-lb-text transition flex items-center gap-1" title="Filtre">
           <span>⚙️</span>
           <span id="filterBtnText" class="hidden sm:inline">Filtre</span>
         </button>
@@ -221,9 +221,10 @@
           <span>📄</span>
           <span id="guideBtnText"></span>
         </button>
-        <div class="inline-flex items-center p-0.5 rounded-xl bg-black/40 border border-white/[0.1]" role="group" aria-label="Language">
-          <button type="button" id="langTrBtn" data-lang="tr" class="px-2.5 py-1 rounded-lg text-[11px] font-black transition">TR</button>
-          <button type="button" id="langEnBtn" data-lang="en" class="px-2.5 py-1 rounded-lg text-[11px] font-black transition">EN</button>
+        <!-- Desktop language switcher (moved inside Profile tab on mobile) -->
+        <div class="hidden sm:inline-flex items-center p-0.5 rounded-xl bg-black/40 border border-white/[0.1]" role="group" aria-label="Language">
+          <button type="button" data-lang="tr" class="lang-btn px-2.5 py-1 rounded-lg text-[11px] font-black transition">TR</button>
+          <button type="button" data-lang="en" class="lang-btn px-2.5 py-1 rounded-lg text-[11px] font-black transition">EN</button>
         </div>
       </div>
     </div>
@@ -646,10 +647,16 @@
           <span>←</span>
           <span id="profileBackText"></span>
         </button>
-        <button id="openGuideBtnMobile" type="button" class="sm:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.05] border border-white/[0.1] text-xs font-bold text-lb-muted">
-          <span>📄</span>
-          <span>CSV</span>
-        </button>
+        <div class="flex sm:hidden items-center gap-2">
+          <div class="inline-flex items-center p-0.5 rounded-xl bg-black/40 border border-white/[0.1]" role="group" aria-label="Language">
+            <button type="button" data-lang="tr" class="lang-btn px-2.5 py-1 rounded-lg text-[11px] font-black transition">TR</button>
+            <button type="button" data-lang="en" class="lang-btn px-2.5 py-1 rounded-lg text-[11px] font-black transition">EN</button>
+          </div>
+          <button id="openGuideBtnMobile" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/[0.1] text-xs font-bold text-lb-muted">
+            <span>📄</span>
+            <span>CSV</span>
+          </button>
+        </div>
       </div>
 
       <!-- Photo Upload Manager (up to 6 photos) -->
@@ -657,7 +664,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 id="photosHeading" class="text-lg sm:text-xl font-bold text-lb-text">Fotoğraflarım</h2>
-            <p id="photosSubheading" class="text-xs text-lb-muted mt-0.5">Keşfet kartında hikaye tarzında görünür (maks. 6 fotoğraf).</p>
+            <p id="photosSubheading" class="text-xs text-lb-muted mt-0.5">Burada eklediğin fotoğraflar profilinde saklanır ve Keşfet kartında görünür (maks. 6).</p>
           </div>
           <span id="photosCount" class="text-xs font-bold px-2.5 py-1 rounded-full bg-lb-green/15 text-lb-green border border-lb-green/30 shrink-0">0 / 6</span>
         </div>
@@ -1198,6 +1205,11 @@
         privateMatchesHeading: 'Eşleşmeler & Sohbet',
         privateMatchesSubheading: "Bir eşleşme seçerek sohbet et, Top 4 ve Story Card'ı incele.",
         matchedOpenWheelBtn: '🎡 Çark', matchedTop4Suffix: 'Top 4',
+        matchSubTabChat: '💬 Sohbet', matchSubTabInfo: '🎬 Profil',
+        chatSendFilmCardBtn: '🎬 Film Önerisi Gönder', chatQuickIcebreakerBtn: '✨ Buz Kırıcı Soru',
+        chatPlaceholder: 'Mesaj yaz...', chatSendBtn: 'Gönder',
+        chatFilmCardLabel: '🎬 Film Önerisi',
+        chatMatchedEmpty: (n) => `${n} ile eşleştin! İlk mesajı at:`,
         guideTitle: 'Letterboxd CSV Nasıl İndirilir?',
         guideSteps: [
           'Bilgisayardan letterboxd.com hesabına giriş yap.',
@@ -1281,6 +1293,11 @@
         privateMatchesHeading: 'Matches & Chat',
         privateMatchesSubheading: 'Select a match to chat, view Top 4 and download Story Card.',
         matchedOpenWheelBtn: '🎡 Wheel', matchedTop4Suffix: 'Top 4',
+        matchSubTabChat: '💬 Chat', matchSubTabInfo: '🎬 Profile',
+        chatSendFilmCardBtn: '🎬 Suggest a Movie', chatQuickIcebreakerBtn: '✨ Icebreaker Question',
+        chatPlaceholder: 'Write a message...', chatSendBtn: 'Send',
+        chatFilmCardLabel: '🎬 Movie Suggestion',
+        chatMatchedEmpty: (n) => `You matched with ${n}! Send the first message:`,
         guideTitle: 'How to Export Letterboxd CSV',
         guideSteps: [
           'Sign in to letterboxd.com on your browser.',
@@ -1318,7 +1335,7 @@
       try { return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
     }
 
-    const POSTER_CACHE_KEY = 'cinematch_posters_v2';
+    const POSTER_CACHE_KEY = 'cinematch_posters_v3';
 
     const state = {
       lang: localStorage.getItem('cinematch_lang') || 'tr',
@@ -1502,12 +1519,8 @@
       if (!key) return null;
       if (state.posterCache[key]) return state.posterCache[key];
       try {
-        let results = await fetchTmdbSearch(title);
-        let match = pickBestTmdbMatch(results, title, year);
-        if (!match || !match.poster_path) {
-          const fallbackResults = await fetchTmdbSearch(title, 'en-US');
-          match = pickBestTmdbMatch(fallbackResults, title, year);
-        }
+        const results = await fetchTmdbSearch(title, 'en-US');
+        const match = pickBestTmdbMatch(results, title, year);
         if (match && match.poster_path) {
           const url = `https://image.tmdb.org/t/p/w342${match.poster_path}`;
           state.posterCache[key] = url;
@@ -1545,7 +1558,8 @@
       if (!results.length) results = await fetchTmdbSearch(title, 'en-US');
       if (!results.length) return null;
       const r = pickBestTmdbMatch(results, title, year) || results[0];
-      const posterUrl = r.poster_path ? `https://image.tmdb.org/t/p/w342${r.poster_path}` : null;
+      const enPosterUrl = await fetchPosterForTitle(title, year || (r.release_date ? r.release_date.slice(0, 4) : ''));
+      const posterUrl = enPosterUrl || (r.poster_path ? `https://image.tmdb.org/t/p/w342${r.poster_path}` : null);
       if (posterUrl) { state.posterCache[normalizeTitle(title)] = posterUrl; savePosterCache(); }
       return {
         posterUrl,
@@ -1870,8 +1884,10 @@
     function applyLanguage() {
       const tr = t();
       document.documentElement.lang = tr.htmlLang;
-      document.getElementById('langTrBtn').className = `px-2.5 py-1 rounded-lg text-[11px] font-black transition ${state.lang === 'tr' ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
-      document.getElementById('langEnBtn').className = `px-2.5 py-1 rounded-lg text-[11px] font-black transition ${state.lang === 'en' ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.dataset.lang === state.lang;
+        btn.className = `lang-btn px-2.5 py-1 rounded-lg text-[11px] font-black transition ${active ? 'bg-lb-green text-lb-bg' : 'text-lb-muted hover:text-lb-text'}`;
+      });
 
       document.getElementById('guideBtnText').textContent = tr.guideBtn;
       document.getElementById('filterBtnText').textContent = tr.filterBtn;
@@ -1972,6 +1988,12 @@
       document.getElementById('privateMatchesHeading').textContent = tr.privateMatchesHeading;
       document.getElementById('privateMatchesSubheading').textContent = tr.privateMatchesSubheading;
       document.getElementById('matchedOpenWheelBtn').textContent = tr.matchedOpenWheelBtn;
+      document.getElementById('matchSubTabChat').textContent = tr.matchSubTabChat;
+      document.getElementById('matchSubTabInfo').textContent = tr.matchSubTabInfo;
+      document.getElementById('chatSendFilmCardBtn').textContent = tr.chatSendFilmCardBtn;
+      document.getElementById('chatQuickIcebreakerBtn').textContent = tr.chatQuickIcebreakerBtn;
+      document.getElementById('chatInput').placeholder = tr.chatPlaceholder;
+      document.getElementById('chatSendBtn').textContent = tr.chatSendBtn;
 
       document.getElementById('compatHeading').textContent = tr.compatHeading;
       document.getElementById('personalityLabel').textContent = tr.personalityLabel;
@@ -2072,7 +2094,6 @@
       if (Array.isArray(profile.photos) && profile.photos.length) {
         return profile.photos.map(url => ({ type: 'photo', url }));
       }
-      // Stylish cinema slides fallback using initial & favorite films
       const slides = [{ type: 'gradient', bg: 'from-[#3a1626] via-[#1c131d] to-[#0e0c11]', icon: (profile.initial || profile.name || 'S')[0].toUpperCase(), caption: profile.archetypeTr || 'Sinefil' }];
       const firstTop = (profile.top4 || []).slice(0, 2);
       firstTop.forEach((item, idx) => {
@@ -2145,7 +2166,6 @@
       document.getElementById('discoverArchetype').textContent = getCinemaArchetype(profile);
       document.getElementById('discoverCompat').textContent = `${computeCompatibility(profile).score}%`;
 
-      // Top 4 grid
       const grid = document.getElementById('discoverTop4Grid');
       const top4 = (profile.top4 || []).slice(0, 4);
       const renderGrid = () => {
@@ -2162,7 +2182,6 @@
         if (curList[state.discoverIndex] === profile) { renderGrid(); renderDiscoverPhotos(profile); }
       });
 
-      // Hinge-style prompts list
       const tr = t();
       const prompts = [];
       const p1 = state.lang === 'tr' ? (profile.promptTr || profile.bio) : (profile.promptEn || profile.bio);
@@ -2290,7 +2309,7 @@
         box.innerHTML = `
           <div class="h-full flex flex-col items-center justify-center text-center gap-2 px-4">
             <div class="text-3xl">🎬</div>
-            <p class="text-xs text-lb-muted">${escapeHtml(p.name)} ile eşleştin! İlk mesajı at:</p>
+            <p class="text-xs text-lb-muted">${escapeHtml(t().chatMatchedEmpty(p.name))}</p>
             <button type="button" id="useStarterChatBtn" class="px-3 py-1.5 rounded-xl bg-lb-green/15 border border-lb-green/35 text-[11px] font-bold text-lb-green hover:bg-lb-green/25 transition">${escapeHtml(starter)}</button>
           </div>
         `;
@@ -2304,7 +2323,7 @@
           return `
             <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
               <div class="max-w-[80%] rounded-2xl p-3 border ${mine ? 'bg-lb-orange/20 border-lb-orange/40' : 'bg-white/[0.06] border-white/15'} space-y-1">
-                <div class="text-[9px] font-black uppercase tracking-widest text-lb-green">🎬 Film Önerisi</div>
+                <div class="text-[9px] font-black uppercase tracking-widest text-lb-green">${escapeHtml(t().chatFilmCardLabel)}</div>
                 <div class="text-sm font-bold text-lb-text">${escapeHtml(m.text)}</div>
                 <div class="text-[9px] text-lb-muted">${escapeHtml(m.time || '')}</div>
               </div>
@@ -2336,7 +2355,6 @@
       if (input) input.value = '';
       haptic(12);
 
-      // Gentle simulated reply for demo profiles so chat feels alive
       if (p.isDemo && state.messagesByMatch[p.id].length <= 3) {
         setTimeout(() => {
           const reply = type === 'film'
@@ -2670,7 +2688,6 @@
       if (!title) return;
       if (state.top4A.length >= 4) return showToast(state.lang === 'tr' ? 'Top 4 listesi dolu (en fazla 4 film).' : 'Top 4 is full (max 4 films).');
       if (state.top4A.some(x => normalizeTitle(typeof x === 'string' ? x : x.title) === normalizeTitle(title))) return;
-      if (item && item.posterFull) { state.posterCache[normalizeTitle(title)] = item.posterFull; savePosterCache(); }
       state.top4A.push(title);
       document.getElementById('top4InputA').value = '';
       saveTop4(); renderTop4A();
@@ -2927,9 +2944,9 @@
       if (!title) return;
       const year = item && item.year ? item.year : '';
       if (!state.sharedWatchlist.some(f => normalizeTitle(f.title) === normalizeTitle(title))) state.sharedWatchlist.unshift({ title, year });
-      if (item && item.posterFull) { state.posterCache[normalizeTitle(title)] = item.posterFull; savePosterCache(); }
       document.getElementById('quickFilmInput').value = '';
       rebuildWheelPool(); drawWheel(); renderSwipeCard();
+      fetchPosterForTitle(title, year);
       const egg = findEasterEgg(title); if (egg) triggerEasterEgg(egg);
       showToast(`"${title}" eklendi!`);
     }
@@ -2941,9 +2958,17 @@
       document.getElementById('personAName').value = state.userProfile.name || 'Sen';
       document.getElementById('personBName').value = DEMO_PROFILES[0].name;
 
-      // Language
-      document.getElementById('langTrBtn').addEventListener('click', () => { state.lang = 'tr'; localStorage.setItem('cinematch_lang', 'tr'); applyLanguage(); });
-      document.getElementById('langEnBtn').addEventListener('click', () => { state.lang = 'en'; localStorage.setItem('cinematch_lang', 'en'); applyLanguage(); });
+      // Logo click -> Discover
+      document.getElementById('brandHomeBtn').addEventListener('click', () => setMainTab('discover'));
+
+      // Language buttons (Desktop Header + Mobile Profile Tab)
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lang = btn.dataset.lang;
+          localStorage.setItem('cinematch_lang', state.lang);
+          applyLanguage();
+        });
+      });
 
       // Nav tabs
       document.querySelectorAll('[data-main-tab]').forEach(btn => btn.addEventListener('click', () => setMainTab(btn.dataset.mainTab)));
