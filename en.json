@@ -1,0 +1,3 @@
+{
+  "cinematch_pwa_manifest (1)": "{\n  \"name\": \"CineMatch\",\n  \"short_name\": \"CineMatch\",\n  \"description\": \"Film zevkiyle eşleş, ortak film çarkını çevir.\",\n  \"start_url\": \"./index.html\",\n  \"display\": \"standalone\",\n  \"orientation\": \"portrait\",\n  \"background_color\": \"#0c0b0e\",\n  \"theme_color\": \"#0c0b0e\",\n  \"icons\": [\n    {\n      \"src\": \"./icon.png\",\n      \"sizes\": \"512x512\",\n      \"type\": \"image/png\",\n      \"purpose\": \"any maskable\"\n    }\n  ]\n}"
+}
